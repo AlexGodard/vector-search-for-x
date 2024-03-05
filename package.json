@@ -1,0 +1,47 @@
+{
+  "name": "@acme/tweetmind",
+  "displayName": "Example dir",
+  "version": "0.0.1",
+  "description": "A basic Plasmo extension.",
+  "author": "Plasmo Corp. <foss@plasmo.com>",
+  "scripts": {
+    "dev": "plasmo dev",
+    "build": "plasmo build",
+    "package": "plasmo package",
+    "clean": "rm -rf .turbo node_modules",
+    "lint": "eslint .",
+    "format": "prettier --check \"**/*.{js,ts,json}\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "plasmo": "0.84.2",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  },
+  "devDependencies": {
+    "@acme/eslint-config": "^0.2.0",
+    "@acme/prettier-config": "^0.1.0",
+    "@acme/remix-config": "^0.1.0",
+    "@acme/tailwind-config": "^0.1.0",
+    "@acme/tsconfig": "^0.1.0",
+    "@ianvs/prettier-plugin-sort-imports": "4.1.1",
+    "@types/chrome": "0.0.262",
+    "@types/node": "20.11.24",
+    "@types/react": "18.2.62",
+    "@types/react-dom": "18.2.19",
+    "prettier": "3.2.5",
+    "typescript": "5.3.3"
+  },
+  "eslintConfig": {
+    "root": true,
+    "extends": [
+      "@acme/eslint-config/base"
+    ]
+  },
+  "prettier": "@acme/prettier-config",
+  "manifest": {
+    "host_permissions": [
+      "https://*/*"
+    ]
+  }
+}
