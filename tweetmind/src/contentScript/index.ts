@@ -382,7 +382,6 @@ async function handleTweet(tweetNode: Element) {
   // timelineResponse.data.home.home_timeline_urt.instructions[0].entries.forEach((tweet) => {
   //   tweetsById.set(tweet.sortIndex, tweet)
   // })
-  console.log(`Tweet found`, tweetData)
 
   // Here you can add code to store the tweet's information,
   // or send it to your background script for storage/synchronization.

@@ -53,6 +53,8 @@ export default defineManifest({
     'storage',
     'webRequest',
     'activeTab',
+    'tabs',
+    'webNavigation',
     'scripting',
     'declarativeNetRequest',
     'declarativeNetRequestFeedback',

@@ -6,6 +6,14 @@ chrome.runtime.onMessage.addListener((request) => {
   }
 })
 
+chrome.webNavigation.onHistoryStateUpdated.addListener(
+  (details) => {
+    console.log('Navigated to: ', details.url)
+    // Similar to the tabs API example, analyze the URL for query string changes.
+  },
+  { url: [{ urlMatches: 'http://*/*' }, { urlMatches: 'https://*/*' }] },
+)
+
 /*chrome.declarativeNetRequest.getDynamicRules().then((rules) => {
   console.log('Current rules: ', rules)
 })
