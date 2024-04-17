@@ -14,15 +14,19 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@langchain/openai": "^0.0.18",
-    "@plasmohq/storage": "^1.9.3",
+    "@langchain/openai": "^0.0.26",
     "@plasmohq/messaging": "^0.6.2",
-    "langchain": "^0.1.25",
-    "plasmo": "0.85.0",
+    "@plasmohq/storage": "^1.9.3",
+    "date-fns": "^3.6.0",
+    "dexie": "^4.0.1",
+    "langchain": "^0.1.32",
+    "plasmo": "0.85.2",
     "qs": "^6.12.0",
     "react": "18.2.0",
     "react-dom": "18.2.0",
-    "zod": "^3.22.4"
+    "zod": "^3.22.4",
+    "tailwindcss": "^3.4.3",
+    "@uidotdev/usehooks": "^2.4.1"
   },
   "devDependencies": {
     "@acme/eslint-config": "^0.2.0",
@@ -30,13 +34,15 @@
     "@acme/remix-config": "^0.1.0",
     "@acme/tailwind-config": "^0.1.0",
     "@acme/tsconfig": "^0.1.0",
-    "@ianvs/prettier-plugin-sort-imports": "4.1.1",
-    "@types/chrome": "0.0.263",
-    "@types/node": "20.11.25",
-    "@types/react": "18.2.64",
-    "@types/react-dom": "18.2.21",
+    "@ianvs/prettier-plugin-sort-imports": "4.2.1",
+    "@types/chrome": "0.0.265",
+    "@types/node": "20.12.4",
+    "@types/react": "18.2.74",
+    "@types/react-dom": "18.2.24",
     "prettier": "3.2.5",
-    "typescript": "5.4.2"
+    "typescript": "5.4.4",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.38"
   },
   "eslintConfig": {
     "root": true,
@@ -47,10 +53,11 @@
   "prettier": "@acme/prettier-config",
   "manifest": {
     "host_permissions": [
-      "https://*/*"
+      "https://twitter.com/*"
     ],
     "permissions": [
-      "unlimitedStorage"
+      "unlimitedStorage",
+      "tabs"
     ]
   }
 }
