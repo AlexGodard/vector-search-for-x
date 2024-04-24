@@ -6,46 +6,7 @@ import {
   waitForElementInsideParent,
 } from "~contents/utils";
 import type { Tweet } from "~shared/tweets";
-
-const storage = new Storage({
-  area: "local",
-  copiedKeyList: [
-    "photoElement",
-    "tweetElement",
-    "loadingElement",
-    "verifiedBadge",
-    "avatarElement",
-    "goldVerifiedBadge",
-  ],
-});
-
-void (async () => {
-  try {
-    const el = await waitForElementInsideParent(
-      document.body,
-      "div[data-testid=tweetPhoto] > img",
-      6000,
-      (element) => {
-        // Need to check that there isn't 2 photos in the DOM.
-        return (
-          element.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.querySelectorAll(
-            "img",
-          ).length === 1
-        );
-      },
-    );
-
-    // Make sure, from the href, that it's only one photo
-
-    const element =
-      el.parentElement.parentElement.parentElement.parentElement.parentElement
-        .parentElement.parentElement.parentElement.parentElement.parentElement;
-    console.log("Saved photo element to storage");
-    await storage.set("photoElement", element.outerHTML);
-  } catch (e) {
-    console.log("Didn't find photo element in the DOM");
-  }
-})();
+import { localStorage, storage } from "~storage";
 
 void (async () => {
   const el = await waitForElementInsideParent(
@@ -54,7 +15,7 @@ void (async () => {
   );
   const clone = el.cloneNode(true) as HTMLDivElement;
   clone.id = "loading-element";
-  await storage.set("loadingElement", clone.outerHTML);
+  await localStorage.set("loadingElement", clone.outerHTML);
 })();
 
 void (async () => {
@@ -63,7 +24,7 @@ void (async () => {
     'svg[data-testid="icon-verified"] path[fill="#d18800"]',
     60000,
   );
-  await storage.set(
+  await localStorage.set(
     "goldVerifiedBadge",
     (el.parentNode.parentNode.parentNode as HTMLElement).outerHTML,
   );
@@ -83,7 +44,7 @@ void (async () => {
       // This is just an example and might not directly apply to your use case.
       const clone = el.cloneNode(true) as HTMLElement; // Cloning the SVG itself
       // Store the clone's outerHTML in storage however you need to.
-      await storage.set("verifiedBadge", clone.outerHTML);
+      await localStorage.set("verifiedBadge", clone.outerHTML);
       return;
     }
   } catch (error) {
@@ -99,45 +60,11 @@ void (async () => {
   );
   const img = await waitForElementInsideParent(el, "img");
   const clone = el.cloneNode(true) as HTMLDivElement;
-  await storage.set("avatarElement", clone.outerHTML);
+  await localStorage.set("avatarElement", clone.outerHTML);
 })();
 
-if (!window.location.pathname.includes("/status/")) {
-  void (async () => {
-    try {
-      const el = (await waitForElementInsideParent(
-        document.body,
-        'article[data-testid="tweet"]',
-        6000,
-        (element) => {
-          const condition =
-            !element.querySelector("video") &&
-            !element.querySelector("[aria-labelledby]") &&
-            !element.classList.contains("search-result") &&
-            Boolean(element.querySelector('div[data-testid="tweetText"]'));
-          return condition;
-        },
-      )) as HTMLDivElement;
-
-      const element = el.parentElement.parentElement.cloneNode(
-        true,
-      ) as HTMLDivElement;
-      await storage.set("tweetElement", element.outerHTML);
-    } catch (e) {
-      console.log("Didn't find tweet element in the DOM");
-    }
-  })();
-}
-
-export const getTweetElement = async () => {
-  const elString = await storage.get("tweetElement");
-  const tempDiv = document.createElement("div");
-  tempDiv.innerHTML = elString;
-  return tempDiv.firstChild as HTMLDivElement;
-};
-
 export const getLoadingElement = async () => {
-  const elString = await storage.get("loadingElement");
+  const elString = await localStorage.get("loadingElement");
   const tempDiv = document.createElement("div");
   tempDiv.innerHTML = elString;
   const el = tempDiv.firstChild as HTMLDivElement;
@@ -145,29 +72,43 @@ export const getLoadingElement = async () => {
   return el;
 };
 
+export const getTweetWithoutPhotoElement = async () => {
+  const elString = await localStorage.get("tweetWithoutPhotoElement");
+  const tempDiv = document.createElement("div");
+  tempDiv.innerHTML = elString;
+  return tempDiv.firstChild as HTMLDivElement;
+};
+
+export const getTweetWithPhotoElement = async () => {
+  const elString = await localStorage.get("tweetWithPhotoElement");
+  const tempDiv = document.createElement("div");
+  tempDiv.innerHTML = elString;
+  return tempDiv.firstChild as HTMLDivElement;
+};
+
 export const getPhotoElement = async () => {
-  const elString = await storage.get("photoElement");
+  const elString = await localStorage.get("photoElement");
   const tempDiv = document.createElement("div");
   tempDiv.innerHTML = elString;
   return tempDiv.firstChild as HTMLDivElement;
 };
 
 export const getVerifiedBadge = async () => {
-  const elString = await storage.get("verifiedBadge");
+  const elString = await localStorage.get("verifiedBadge");
   const tempDiv = document.createElement("div");
   tempDiv.innerHTML = elString;
   return tempDiv.firstChild as HTMLDivElement;
 };
 
 export const getGoldVerifiedBadge = async () => {
-  const elString = await storage.get("goldVerifiedBadge");
+  const elString = await localStorage.get("goldVerifiedBadge");
   const tempDiv = document.createElement("div");
   tempDiv.innerHTML = elString;
   return tempDiv.firstChild as HTMLDivElement;
 };
 
 export const getAvatarElement = async () => {
-  const elString = await storage.get("avatarElement");
+  const elString = await localStorage.get("avatarElement");
   const tempDiv = document.createElement("div");
   tempDiv.innerHTML = elString;
   return tempDiv.firstChild as HTMLDivElement;
@@ -197,41 +138,9 @@ export const getAvatar = async (avatarUrl: string) => {
   return avatarElement;
 };
 
-export const getPhoto = async (media: Tweet["mediaElements"][0]) => {
-  const photoElement = (await getPhotoElement()).cloneNode(
-    true,
-  ) as HTMLDivElement;
-  if (!photoElement) {
-    return;
-  }
-  try {
-    const img = photoElement
-      .querySelector("img")
-      .cloneNode(true) as HTMLImageElement;
-    img.className = "";
-    img.style.width = "100%";
-    img.src = media.src;
-    img.alt = media.alt;
-    console.log(photoElement, "PHOTO ELEMENT");
-    photoElement.children[0].children[0].children[0].innerHTML = "";
-    photoElement.children[0].children[0].children[0].appendChild(img);
-    // @ts-ignore
-    photoElement.children[0].children[0].children[0].style = "";
-    photoElement.children[0].children[0].replaceChildren(
-      photoElement.children[0].children[0].children[0],
-    );
-
-    photoElement.style.marginTop = "12px";
-    photoElement.id = "photo-element";
-    return photoElement;
-  } catch (e) {
-    console.log("Error setting photo:", e, photoElement);
-    throw e;
-  }
-};
-
-export const getBody = (tweetElement: HTMLDivElement, content: string) => {
-  const bodyElement = tweetElement
+export const getBody = async (content: string) => {
+  console.log("GETTING BODY WITHOUT PHOTO");
+  const bodyElement = (await getTweetWithoutPhotoElement())
     .querySelector('div[data-testid="tweetText"]')
     .cloneNode(true) as HTMLDivElement;
   bodyElement.textContent = content;
@@ -239,9 +148,28 @@ export const getBody = (tweetElement: HTMLDivElement, content: string) => {
   return bodyElement;
 };
 
+export const getBodyWithPhoto = async (content: string, imageSrc: string) => {
+  const tweetWithPhotoElement = await getTweetWithPhotoElement();
+  const clone = tweetWithPhotoElement.cloneNode(true) as HTMLDivElement;
+  const bodyElement = clone.querySelector('div[data-testid="tweetText"]');
+  bodyElement.textContent = content;
+  bodyElement.id = "injected-body-photo";
+  const img = clone.querySelectorAll("img").item(1);
+  img.src = imageSrc;
+  (img.previousElementSibling as HTMLDivElement).style.backgroundImage =
+    `url(${imageSrc})`;
+
+  const newDiv = document.createElement("div");
+  newDiv.replaceChildren(
+    bodyElement.parentElement,
+    bodyElement.parentElement.nextElementSibling,
+  );
+  return newDiv;
+};
+
 export const getUserName = async (
   tweetElement: HTMLDivElement,
-  tweet: Tweet,
+  tweet: Tweet & { score: number },
 ) => {
   const userNameElement = tweetElement
     .querySelector('div[data-testid="User-Name"]')
@@ -266,6 +194,15 @@ export const getUserName = async (
       await getVerifiedBadge()
     ).outerHTML;
   }
+
+  if (tweet.score && (await storage.get("displayScores"))) {
+    const dot = aTags[2].parentElement.previousElementSibling.cloneNode(true);
+    const scoreElement = aTags[2].parentElement.cloneNode(true);
+    aTags[2].parentElement.append(dot);
+    aTags[2].parentElement.append(scoreElement);
+    scoreElement.firstChild.firstChild.replaceWith(tweet.score.toFixed(2));
+  }
+
   return userNameElement;
 };
 

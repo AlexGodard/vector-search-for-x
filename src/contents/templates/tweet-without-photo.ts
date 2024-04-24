@@ -1,0 +1,34 @@
+import { waitForElementInsideParent } from "~contents/utils";
+import { localStorage, storage } from "~storage";
+
+if (!window.location.pathname.includes("/status/")) {
+  void (async () => {
+    try {
+      const el = (await waitForElementInsideParent(
+        document.body,
+        'article[data-testid="tweet"]',
+        6000,
+        (element) => {
+          const condition =
+            element.querySelectorAll('div[data-testid="Tweet-User-Avatar"]')
+              .length === 1 &&
+            // !element.querySelector("video") &&
+            // !element.querySelector("[aria-labelledby]") &&
+            !element.classList.contains("search-result") &&
+            Boolean(element.querySelector('div[data-testid="tweetText"]')) &&
+            !element.querySelector(
+              'div[data-testid="tweet-text-show-more-link"]',
+            );
+          return condition;
+        },
+      )) as HTMLDivElement;
+
+      const element = el.parentElement.parentElement.cloneNode(
+        true,
+      ) as HTMLDivElement;
+      await localStorage.set("tweetWithoutPhotoElement", element.outerHTML);
+    } catch (e) {
+      console.log("Didn't find tweetWithoutPhotoElement element in the DOM");
+    }
+  })();
+}

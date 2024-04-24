@@ -7,18 +7,17 @@ import { MemoryVectorStore } from "langchain/vectorstores/memory";
 import qs from "qs";
 import { z } from "zod";
 
-import { db, sendMessageAsync } from "..";
+import { db } from "..";
 
 export const retrieveResults = async (
   searchQuery: string,
   tabId: number,
   filters: {
-    hasMedia?: boolean;
+    contentFilter?: "has-media" | "text-only";
     nameFilter?: string;
+    followingFilter?: boolean;
   } = {},
 ) => {
-  await sendMessageAsync(tabId, { type: "loading" });
-
   const allTweets = (await db.tweets.toArray()).filter((tweet) =>
     Boolean(tweet.contentEmbedding),
   );
@@ -87,14 +86,19 @@ export const retrieveResults = async (
 
   await queryAnalyzer.pipe(prettyPrintRunnable).invoke({ query: searchQuery });
 
+  console.log(filters);
+
   // Retrieve relevant tweets based on the user-provided search query
   const relevantTweetsMeta = await vectorStore.similaritySearchVectorWithScore(
     await embeddings.embedQuery(searchQuery),
     1,
     (document) => {
       let conditions = [];
-      if (filters.hasMedia) {
+      if (filters.contentFilter === "has-media") {
         conditions.push(document.metadata.hasMedia);
+      }
+      if (filters.contentFilter === "text-only") {
+        conditions.push(!document.metadata.hasMedia);
       }
       if (filters.nameFilter) {
         conditions.push(
@@ -108,15 +112,25 @@ export const retrieveResults = async (
     },
   );
 
+  console.log("Relevant tweets meta", relevantTweetsMeta);
+
   const relevantTweets = await db.tweets
     .where("tweetId")
     .anyOf(relevantTweetsMeta.map(([tweet]) => tweet.metadata.tweetId))
     .toArray();
 
-  await sendMessageAsync(tabId, {
-    type: "fetched-relevant-tweets",
-    relevantTweets: relevantTweets,
+  // Reorder the tweets based on the order of the relevantTweetsMeta
+  const orderedTweets = relevantTweetsMeta.map(([tweet, score]) => {
+    const foundTweet = relevantTweets.find(
+      (t) => t.tweetId === tweet.metadata.tweetId,
+    );
+    return {
+      ...foundTweet,
+      score,
+    };
   });
+
+  return orderedTweets;
 };
 
 const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
@@ -125,23 +139,10 @@ const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
     strictNullHandling: true,
   });
   const searchQuery = query?.q;
-  if (typeof searchQuery === "string" && searchQuery) {
-    console.log("Calling retrieve results with...", searchQuery, req.body);
-    const message = await retrieveResults(
-      searchQuery,
-      req.sender.tab.id,
-      req.body,
-    );
-
-    console.log("Done searching!");
-    res.send({
-      message,
-    });
-  }
-
-  return res.send({
-    message: "No search query",
-  });
+  console.log("Calling retrieve results with...", searchQuery, req.body);
+  return res.send(
+    await retrieveResults(searchQuery as string, req.sender.tab.id, req.body),
+  );
 };
 
 export default handler;
