@@ -7,6 +7,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~components/ui/dialog";
+import { ScrollArea } from "~components/ui/scroll-area";
 import { localStorage } from "~storage";
 
 export const DebugDialog = () => {
@@ -35,36 +36,25 @@ export const DebugDialog = () => {
         </Button>
       </DialogTrigger>
       <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Debug</DialogTitle>
+        <ScrollArea className="max-h-[80vh]">
+          <DialogHeader>
+            <DialogTitle>Debug</DialogTitle>
+          </DialogHeader>
           <div className="space-y-2">
             <div>
               <div>Tweet Without Photo Element</div>
               <div
                 dangerouslySetInnerHTML={{ __html: tweetWithoutPhotoElement }}
               ></div>
-              {div && (
-                <ul>
-                  <li>
-                    element.querySelectorAll('div[data-testid="Tweet-User-Avatar"]').length
-                    === 1:
-                    {div?.querySelectorAll(
-                      'div[data-testid="Tweet-User-Avatar"]',
-                    ).length === 1}
-                  </li>
-                  <li>hasOnlyOneText: ${}</li>
-                  <li>Check if the tweet element is correct</li>
-                </ul>
-              )}
             </div>
             <div>
-              <div>Tweet With Photo Element</div>
+              <div>Tweet with Photo Element</div>
               <div
                 dangerouslySetInnerHTML={{ __html: tweetWithPhotoElement }}
               ></div>
             </div>
           </div>
-        </DialogHeader>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );

@@ -12,8 +12,9 @@ if (!window.location.pathname.includes("/status/")) {
           const condition =
             element.querySelectorAll('div[data-testid="Tweet-User-Avatar"]')
               .length === 1 &&
+            !element.querySelector('div[data-testid="tweetPhoto"]') &&
             // !element.querySelector("video") &&
-            // !element.querySelector("[aria-labelledby]") &&
+            !element.querySelector("div[aria-labelledby][id]") &&
             !element.classList.contains("search-result") &&
             Boolean(element.querySelector('div[data-testid="tweetText"]')) &&
             !element.querySelector(
