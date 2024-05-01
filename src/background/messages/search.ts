@@ -44,54 +44,54 @@ export const retrieveResults = async (
     ),
   );
 
-  const system = `You are an expert at converting user questions into Twitter search queries.
-  You have access to Twitter's database of tweets.
-  Given a question, return a structured query optimized to retrieve the most relevant tweets.
-  If there are acronyms or words you are not familiar with, do not try to rephrase them.`;
+  // const system = `You are an expert at converting user questions into Twitter search queries.
+  // You have access to Twitter's database of tweets.
+  // Given a question, return a structured query optimized to retrieve the most relevant tweets.
+  // If there are acronyms or words you are not familiar with, do not try to rephrase them.`;
+  //
+  // const prompt = ChatPromptTemplate.fromMessages([
+  //   ["system", system],
+  //   ["human", "{query}"],
+  // ]);
 
-  const prompt = ChatPromptTemplate.fromMessages([
-    ["system", system],
-    ["human", "{query}"],
-  ]);
+  // const llm = new ChatOpenAI({
+  //   modelName: "gpt-3.5-turbo-0125",
+  //   temperature: 0,
+  //   openAIApiKey: "OPENAI_API_KEY_REMOVED",
+  // });
+  //
+  // const searchSchema = z
+  //   .object({
+  //     query: z.string().describe("Twitter search query"),
+  //   })
+  //   .describe("Schema for Twitter search queries");
 
-  const llm = new ChatOpenAI({
-    modelName: "gpt-3.5-turbo-0125",
-    temperature: 0,
-    openAIApiKey: "OPENAI_API_KEY_REMOVED",
-  });
+  // const prettyPrint = (obj: z.infer<typeof searchSchema>) => {
+  //   for (const field in obj) {
+  //     if (obj[field] !== undefined) {
+  //       console.log(`${field}: ${JSON.stringify(obj[field], null, 2)}`);
+  //     }
+  //   }
+  // };
+  //
+  // const prettyPrintRunnable = new RunnableLambda({
+  //   func: prettyPrint,
+  // }).withConfig({ runName: "prettyPrint" });
+  //
+  // const llmWithTools = llm.withStructuredOutput(searchSchema, {
+  //   name: "TweetSearch",
+  // });
 
-  const searchSchema = z
-    .object({
-      query: z.string().describe("Twitter search query"),
-    })
-    .describe("Schema for Twitter search queries");
-
-  const prettyPrint = (obj: z.infer<typeof searchSchema>) => {
-    for (const field in obj) {
-      if (obj[field] !== undefined) {
-        console.log(`${field}: ${JSON.stringify(obj[field], null, 2)}`);
-      }
-    }
-  };
-
-  const prettyPrintRunnable = new RunnableLambda({
-    func: prettyPrint,
-  }).withConfig({ runName: "prettyPrint" });
-
-  const llmWithTools = llm.withStructuredOutput(searchSchema, {
-    name: "TweetSearch",
-  });
-
-  const queryAnalyzer = prompt.pipe(llmWithTools);
-
-  await queryAnalyzer.pipe(prettyPrintRunnable).invoke({ query: searchQuery });
+  // const queryAnalyzer = prompt.pipe(llmWithTools);
+  //
+  // await queryAnalyzer.pipe(prettyPrintRunnable).invoke({ query: searchQuery });
 
   console.log(filters);
 
   // Retrieve relevant tweets based on the user-provided search query
   const relevantTweetsMeta = await vectorStore.similaritySearchVectorWithScore(
     await embeddings.embedQuery(searchQuery),
-    1,
+    10,
     (document) => {
       let conditions = [];
       if (filters.contentFilter === "has-media") {
@@ -134,14 +134,9 @@ export const retrieveResults = async (
 };
 
 const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
-  const query = qs.parse(new URL(req.sender.url).search, {
-    ignoreQueryPrefix: true,
-    strictNullHandling: true,
-  });
-  const searchQuery = query?.q;
-  console.log("Calling retrieve results with...", searchQuery, req.body);
+  console.log("Calling retrieve results with...", req.body);
   return res.send(
-    await retrieveResults(searchQuery as string, req.sender.tab.id, req.body),
+    await retrieveResults(req.body.q, req.sender.tab.id, req.body),
   );
 };
 

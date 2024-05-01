@@ -332,10 +332,13 @@ async function handleTweet(tweetNode: Element) {
   try {
     // Validate the data
     const tweet = tweetSchema.parse(tweetData);
-    if (!window.location.href.includes("status")) {
+    if (
+      !window.location.href.includes("status") &&
+      !window.location.href.includes("/search")
+    ) {
       await sendToBackground({ name: "upsertTweet", body: tweet });
+      console.log("Tweet saved", tweet);
     }
-    console.log("Tweet saved", tweet);
   } catch (error) {
     console.log(error);
     if (error instanceof z.ZodError && error.errors.length < 4) {

@@ -22,7 +22,6 @@ export const SettingsDialog = () => {
     key: "displayScores",
     instance: storage,
   });
-  console.log(displayScores, "DISPLAY SCORES");
   const [openaiApiKey, setOpenaiApiKey] = useStorage({
     key: "openaiApiKey",
     instance: storage,

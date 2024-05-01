@@ -116,7 +116,6 @@ export const getAvatarElement = async () => {
 
 export const getAvatar = async (avatarUrl: string) => {
   const avatarElement = await getAvatarElement();
-  console.log(avatarElement, "AVATAR ELEMENT");
   if (!avatarElement) {
     return;
   }
@@ -139,7 +138,6 @@ export const getAvatar = async (avatarUrl: string) => {
 };
 
 export const getBody = async (content: string) => {
-  console.log("GETTING BODY WITHOUT PHOTO");
   const bodyElement = (await getTweetWithoutPhotoElement())
     .querySelector('div[data-testid="tweetText"]')
     .cloneNode(true) as HTMLDivElement;
@@ -176,6 +174,11 @@ export const getUserName = async (
     .cloneNode(true) as HTMLDivElement;
   const aTags = userNameElement.querySelectorAll("a");
   aTags[0].href = tweet.username;
+  aTags[0].querySelector("img")?.remove();
+  aTags[0]
+    .querySelector('svg[data-testid="icon-verified"]')
+    ?.closest("div[dir]")
+    ?.remove();
   setDeepestFirstBranchLeafText(aTags[0], tweet.displayName);
   aTags[1].href = tweet.username;
   setDeepestFirstBranchLeafText(aTags[1], "@" + tweet.username);
@@ -196,6 +199,10 @@ export const getUserName = async (
   }
 
   if (tweet.score && (await storage.get("displayScores"))) {
+    // console.log(
+    //   aTags[2].parentElement,
+    //   aTags[2].parentElement.previousElementSibling,
+    // );
     const dot = aTags[2].parentElement.previousElementSibling.cloneNode(true);
     const scoreElement = aTags[2].parentElement.cloneNode(true);
     aTags[2].parentElement.append(dot);

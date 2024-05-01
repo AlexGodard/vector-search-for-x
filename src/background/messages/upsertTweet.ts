@@ -16,7 +16,7 @@ const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
   ) {
     // No need to generate embeddings if the content hasn't changed
     await db.tweets.put({ ...existingTweet, ...tweet });
-    return;
+    return res.send({});
   }
   if (tweet.content) {
     const embeddings = new OpenAIEmbeddings({
@@ -33,7 +33,7 @@ const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
     );
 
     await db.tweets.put({ ...tweet, contentEmbedding: documentRes[0] });
-    return;
+    return res.send({});
   }
 };
 

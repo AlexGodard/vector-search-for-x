@@ -10,10 +10,10 @@ import "~contents/templates/tweet-with-photo";
 import "~contents/capture-tweets";
 import "~styles.css";
 
+import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import {
   QueryClient,
   QueryClientProvider,
-  useMutation,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
@@ -23,73 +23,69 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "~components/ui/accordion";
-import { Button } from "~components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "~components/ui/dialog";
 import { Input } from "~components/ui/input";
+import { DebugDialog } from "~contents/debug-dialog";
 import {
   getAvatar,
   getBase,
   getBody,
   getBodyWithPhoto,
-  getGoldVerifiedBadge,
   getInteractionsSection,
   getLoadingElement,
-  getPhotoElement,
   getTweetWithoutPhotoElement,
-  getTweetWithPhotoElement,
   getUserName,
-  getVerifiedBadge,
 } from "~contents/dom-elements";
 import { SettingsDialog } from "~contents/settings-dialog";
 import useUrl from "~hooks/use-location";
+import type { Tweet } from "~shared/tweets";
 import { storage } from "~storage";
 import { cn } from "~utils";
-import { data } from "autoprefixer";
+import { cx } from "class-variance-authority";
 import cssText from "data-text:~styles.css";
 import type {
   PlasmoCSConfig,
-  PlasmoGetInlineAnchor,
   PlasmoGetRootContainer,
+  PlasmoGetShadowHostId,
 } from "plasmo";
+import qs from "qs";
 
 export const config: PlasmoCSConfig = {
-  matches: ["https://twitter.com/search?q*"],
+  matches: ["https://twitter.com/*"],
 };
 
 export const getRootContainer: PlasmoGetRootContainer = () =>
   new Promise((resolve) => {
     const checkInterval = setInterval(() => {
+      console.log("Checking for container...");
       const rootContainerParent = document.querySelector(
         `div[data-testid='primaryColumn'] > div`,
       );
-      if (rootContainerParent) {
+      if (
+        rootContainerParent &&
+        window.location.pathname === "/search" &&
+        (!window.location.search.includes("&f=") ||
+          window.location.search.includes("&f=top"))
+      ) {
+        console.log("Checking for container... found it");
         clearInterval(checkInterval);
         const rootContainer = document.createElement("div");
         rootContainer.style.width = "100%";
         const allNodes = rootContainerParent.childNodes;
-        rootContainerParent.replaceChildren(
+        console.log(allNodes[0], allNodes[1], rootContainer, allNodes[2]);
+        const children = [
           allNodes[0],
           allNodes[1],
           rootContainer,
           allNodes[2],
-        );
+        ].filter(Boolean);
+        rootContainerParent.replaceChildren(...children);
         rootContainer.appendChild(getStyle());
         resolve(rootContainer);
       }
     }, 137);
   });
 
-// export const getInlineAnchor: PlasmoGetInlineAnchor = () => ({
-//   element: document.querySelector("#wrapper"),
-//   insertPosition: "beforebegin",
-// });
+export const getShadowHostId: PlasmoGetShadowHostId = () => "plasmo-overlayaa";
 
 export const getStyle = () => {
   const style = document.createElement("style");
@@ -97,14 +93,13 @@ export const getStyle = () => {
   return style;
 };
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { refetchOnWindowFocus: false } },
+});
 
 const PlasmoOverlay = () => {
   const [opened, setOpened] = useState(false);
   const ref = useRef();
-  const url = useUrl();
-
-  console.log(url);
 
   const [loaded, setLoaded] = useStorage<boolean | undefined>({
     key: "loaded",
@@ -132,6 +127,20 @@ const PlasmoOverlay = () => {
   const [nameFilter, setNameFilter] = useState("");
   const [followingFilter, setFollowingFilter] = useState<boolean>(false);
   const debouncedNameFilter = useDebounce(nameFilter, 500);
+  const [url, setUrl] = useState<string>(window.location.href);
+  const isOnTopTab =
+    url.includes("/search?") &&
+    (!url.includes("&f=") || url.includes("&f=top"));
+  const query = qs.parse(new URL(url).search, {
+    ignoreQueryPrefix: true,
+    strictNullHandling: true,
+  });
+
+  useEffect(() => {
+    if (!isOnTopTab) {
+      setOpened(false);
+    }
+  }, [isOnTopTab]);
 
   const loadingElement = useQuery({
     queryKey: ["elements"],
@@ -140,21 +149,42 @@ const PlasmoOverlay = () => {
     },
   });
 
+  const q = query?.q;
+
+  console.log([
+    "search",
+    debouncedNameFilter,
+    contentFilter,
+    followingFilter,
+    url,
+    q,
+  ]);
   const searchQuery = useQuery({
-    queryKey: ["search", debouncedNameFilter, contentFilter, followingFilter],
-    queryFn: () =>
-      sendToBackground({
+    queryKey: [
+      "search",
+      debouncedNameFilter,
+      contentFilter,
+      followingFilter,
+      q,
+    ],
+    queryFn: () => {
+      return sendToBackground({
         name: "search",
         body: {
+          q,
           nameFilter: debouncedNameFilter,
           contentFilter,
           followingFilter,
         },
-      }),
+      });
+    },
+    staleTime: 0,
     enabled: opened,
   });
 
-  const [searchResults, setSearchResults] = useState<HTMLAnchorElement[]>([]);
+  const [searchResults, setSearchResults] = useState<
+    { tweet: Tweet; element: HTMLElement }[] | undefined
+  >(undefined);
 
   useEffect(() => {
     const section = [
@@ -190,7 +220,7 @@ const PlasmoOverlay = () => {
     const work = async () => {
       if (searchQuery.data) {
         // Nuke the loading spinner, if present
-        const searchResultElements: Node[] = [];
+        const searchResultElements = [];
         const tweetTemplate = await getTweetWithoutPhotoElement();
         for (const tweet of searchQuery.data) {
           // Create a div
@@ -207,15 +237,6 @@ const PlasmoOverlay = () => {
 
           tweetElement.addEventListener("mouseenter", onMouseEnter);
           tweetElement.addEventListener("mouseleave", onMouseLeave);
-          // const anchor = document.createElement("a");
-          // anchor.href = `https://twitter.com/${tweet.username}/status/${tweet.tweetId}`;
-          // anchor.setAttribute(
-          //   "style",
-          //   "text-decoration: none; color: inherit;",
-          // );
-          // anchor.classList.add("search-result-tweet");
-          // anchor.appendChild(tweetElement);
-          console.log("Appending shit to anchor");
 
           tweetElement.children[0].children[0].children[0].children[0].innerHTML = `
           <div style="display: flex; padding-top: 12px;">
@@ -227,19 +248,51 @@ const PlasmoOverlay = () => {
             </div>
           </div>
         `;
-          searchResultElements.push(tweetElement);
+          searchResultElements.push({
+            element: tweetElement,
+            tweet,
+          });
         }
-        setSearchResults(searchResultElements as HTMLAnchorElement[]);
+        setSearchResults(searchResultElements);
       }
     };
 
     void work();
-  }, [searchQuery.fetchStatus]);
+  }, [searchQuery.data]);
 
-  console.log(searchQuery, searchResults);
+  // Set up chrome event listener
+  // chrome.runtime.onMessage.addListener(handleMessage);
+  useEffect(() => {
+    function handleMessage(request, sender, sendResponse) {
+      console.log("Message received:", request);
+      if (request.type === "url-changed") {
+        setUrl(request.url);
+      }
+      // You can conditionally send a response back
+      sendResponse({ status: "Message received" });
+    }
+    console.log("Added message listener");
+
+    // Add message listener
+    chrome.runtime.onMessage.addListener(handleMessage);
+
+    // Clean up
+    return () => {
+      chrome.runtime.onMessage.removeListener(handleMessage);
+    };
+  }, []); // Empty dependency array ensures this effect runs only once
+
+  console.log(searchQuery.fetchStatus, searchQuery.status);
+
   return (
     <ThemeProvider>
-      <div className="w-full">
+      <div
+        className={cx(
+          "w-full overflow-hidden transition-[height]",
+          isOnTopTab && !opened && "h-[60px]",
+          !isOnTopTab && "h-0",
+        )}
+      >
         <div className={cn("z-0 w-full")}>
           <Accordion
             type="single"
@@ -267,6 +320,7 @@ const PlasmoOverlay = () => {
                         value={nameFilter}
                       />
                       <SettingsDialog />
+                      <DebugDialog />
                     </div>
                     <div className="flex space-x-4 py-4">
                       <div className="items-top flex space-x-2">
@@ -321,20 +375,39 @@ const PlasmoOverlay = () => {
                         }}
                       ></div>
                     ) : null}
-                    {searchQuery.isError ? "Error fetching tweets" : null}
-                    {searchQuery.isSuccess && searchQuery.data?.length === 0
-                      ? "No tweets found"
-                      : null}
+                    {searchQuery.isError ? (
+                      <div className="flex h-36 w-full flex-col items-center justify-center">
+                        <MagnifyingGlassIcon className="h-16 w-16 text-gray-400" />
+                        <h3 className="mt-2 text-xl font-semibold">
+                          Error fetching tweets.
+                        </h3>
+                      </div>
+                    ) : null}
+                    {searchQuery.isSuccess &&
+                    !searchQuery.isFetching &&
+                    searchQuery.data?.length === 0 ? (
+                      <div className="flex h-36 w-full flex-col items-center justify-center">
+                        <MagnifyingGlassIcon className="h-16 w-16 text-gray-400" />
+                        <h3 className="mt-2 text-xl font-semibold">
+                          No results.
+                        </h3>
+                      </div>
+                    ) : null}
                     {!searchQuery.isFetching &&
+                      searchResults &&
                       searchResults.map((searchResult, i) => {
                         return (
-                          <div
+                          <a
+                            href={searchResult.tweet.href}
                             key={i}
                             id={`search-result-${i}`}
-                            dangerouslySetInnerHTML={{
-                              __html: searchResult.outerHTML,
-                            }}
-                          ></div>
+                          >
+                            <div
+                              dangerouslySetInnerHTML={{
+                                __html: searchResult.element.outerHTML,
+                              }}
+                            ></div>
+                          </a>
                         );
                       })}
                   </div>

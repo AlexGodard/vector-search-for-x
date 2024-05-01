@@ -37,7 +37,6 @@ if (!window.location.pathname.includes("/status/")) {
       console.log(el, el.closest('article[data-testid="tweet"]'));
       const element = el.closest('article[data-testid="tweet"]');
       console.log("Saved tweetWithPhotoElement element to storage");
-      console.log(element.parentElement.parentElement.outerHTML);
       await localStorage.set(
         "tweetWithPhotoElement",
         element.parentElement.parentElement.outerHTML,
