@@ -34,7 +34,6 @@ if (!window.location.pathname.includes("/status/")) {
 
       // Make sure, from the href, that it's only one photo
 
-      console.log(el, el.closest('article[data-testid="tweet"]'));
       const element = el.closest('article[data-testid="tweet"]');
       console.log("Saved tweetWithPhotoElement element to storage");
       await localStorage.set(

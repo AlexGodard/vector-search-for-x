@@ -222,7 +222,7 @@ const PlasmoOverlay = () => {
         // Nuke the loading spinner, if present
         const searchResultElements = [];
         const tweetTemplate = await getTweetWithoutPhotoElement();
-        for (const tweet of searchQuery.data) {
+        for (const tweet of searchQuery.data as Tweet[]) {
           // Create a div
           const tweetElement = getBase(tweetTemplate);
 
@@ -243,7 +243,19 @@ const PlasmoOverlay = () => {
             <div style="margin-right: 8px;">${(await getAvatar(tweet.avatarUrl)).outerHTML}</div>
             <div style="padding-bottom: 12px; width: 100%">
               ${(await getUserName(tweetTemplate, tweet)).outerHTML}
-              ${(tweet.mediaElements.length > 0 ? await getBodyWithPhoto(tweet.content, tweet.mediaElements[0].src) : await getBody(tweet.content)).outerHTML}
+              ${
+                (tweet.mediaElements.length > 0
+                  ? await getBodyWithPhoto(
+                      tweet.content,
+                      tweet.mediaElements.find(
+                        (mediaElement) =>
+                          mediaElement.type === "photo" &&
+                          !mediaElement.src.includes("blob"),
+                      ).src,
+                    )
+                  : await getBody(tweet.content)
+                ).outerHTML
+              }
               ${getInteractionsSection(tweetTemplate, tweet.interactions).outerHTML}
             </div>
           </div>

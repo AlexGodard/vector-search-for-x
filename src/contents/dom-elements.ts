@@ -167,7 +167,7 @@ export const getBodyWithPhoto = async (content: string, imageSrc: string) => {
 
 export const getUserName = async (
   tweetElement: HTMLDivElement,
-  tweet: Tweet & { score: number },
+  tweet: Tweet & { score?: number },
 ) => {
   const userNameElement = tweetElement
     .querySelector('div[data-testid="User-Name"]')
