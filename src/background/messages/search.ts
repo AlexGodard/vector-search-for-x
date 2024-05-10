@@ -3,6 +3,7 @@ import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { RunnableLambda } from "@langchain/core/runnables";
 import { ChatOpenAI, OpenAIEmbeddings } from "@langchain/openai";
 import type { PlasmoMessaging } from "@plasmohq/messaging";
+import { sentry } from "~lib/sentry";
 import { storage } from "~storage";
 import { MemoryVectorStore } from "langchain/vectorstores/memory";
 import qs from "qs";
@@ -25,6 +26,7 @@ export const retrieveResults = async (
     };
   },
 ) => {
+  throw new Error("Daym");
   const key =
     filters.settings.openaiEmbeddingModel === "text-embedding-3-small"
       ? "contentEmbedding"
@@ -98,7 +100,6 @@ export const retrieveResults = async (
   //
   // await queryAnalyzer.pipe(prettyPrintRunnable).invoke({ query: searchQuery });
 
-  console.log(filters, searchQuery);
   let embeddedSearchTerm: number[];
   try {
     embeddedSearchTerm = await embeddings.embedQuery(searchQuery);
@@ -131,8 +132,6 @@ export const retrieveResults = async (
     },
   );
 
-  console.log("Relevant tweets meta", embeddedSearchTerm, relevantTweetsMeta);
-
   const relevantTweets = await db.tweets
     .where("tweetId")
     .anyOf(relevantTweetsMeta.map(([tweet]) => tweet.metadata.tweetId))
@@ -155,7 +154,6 @@ export const retrieveResults = async (
 };
 
 const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
-  console.log("Calling retrieve results with...", req.body);
   try {
     const results = await retrieveResults(
       req.body.q,
@@ -164,6 +162,7 @@ const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
     );
     return res.send({ data: results });
   } catch (e) {
+    sentry.captureException(e);
     console.error("Failed to retrieve results", e);
     return res.send({ error: e.message });
   }

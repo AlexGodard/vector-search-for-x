@@ -8,10 +8,7 @@ const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
       : "contentEmbeddingLarge";
 
   const allTweets = await db.tweets.toArray();
-  console.log(allTweets.length);
   const tweetsWithoutEmbeddings = allTweets.filter((tweet) => !tweet[key]);
-
-  console.log("Found tweets without embeddings:", tweetsWithoutEmbeddings);
 
   return res.send({
     count: tweetsWithoutEmbeddings.length,

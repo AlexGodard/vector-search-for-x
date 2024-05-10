@@ -55,7 +55,6 @@ export const observeDOM = (Component: React.FC) => {
       (!window.location.search.includes("&f=") ||
         window.location.search.includes("&f=top"))
     ) {
-      console.log("Should have rendered component here...");
       renderComponent(rootContainerParent, Component);
     }
 
@@ -87,8 +86,6 @@ export const renderComponent = (
   ].filter(Boolean);
   rootContainerParent.replaceChildren(...children);
   rootContainer.appendChild(getStyle()); // Assuming getStyle() returns the necessary style elements
-
-  console.log(rootContainer, getStyle());
 
   // Create a React root with the new div and render the component into it
   const root = createRoot(rootContainer);

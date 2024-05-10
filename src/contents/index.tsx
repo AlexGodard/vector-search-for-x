@@ -22,6 +22,8 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import DebugDialog from "~components/debug-dialog";
+import SettingsDialog from "~components/settings-dialog";
 import {
   Accordion,
   AccordionContent,
@@ -29,7 +31,6 @@ import {
   AccordionTrigger,
 } from "~components/ui/accordion";
 import { Input } from "~components/ui/input";
-import { DebugDialog } from "~contents/debug-dialog";
 import {
   getAvatar,
   getBase,
@@ -40,7 +41,6 @@ import {
   getTweetWithoutPhotoElement,
   getUserName,
 } from "~contents/dom-elements";
-import { SettingsDialog } from "~contents/settings-dialog";
 import { coreGetRootContainer, renderComponent } from "~core/core";
 import { useSettings } from "~hooks/useSettings";
 import type { Tweet } from "~shared/tweets";
@@ -151,8 +151,6 @@ const PlasmoOverlay = () => {
   const searchQuery = useQuery({
     queryKey,
     queryFn: async () => {
-      console.log("And I'm clearing them here!!");
-
       setSearchResults(undefined);
       const result = await sendToBackground({
         name: "search",
@@ -242,7 +240,6 @@ const PlasmoOverlay = () => {
             tweet,
           });
         }
-        console.log("I'm setting search results!!", searchResultElements);
         setSearchResults(searchResultElements);
       }
     };
@@ -254,7 +251,6 @@ const PlasmoOverlay = () => {
   // chrome.runtime.onMessage.addListener(handleMessage);
   useEffect(() => {
     function handleMessage(request, sender, sendResponse) {
-      console.log("Message received:", request);
       if (request.type === "url-changed") {
         setUrl(request.url);
       }
@@ -270,20 +266,6 @@ const PlasmoOverlay = () => {
       chrome.runtime.onMessage.removeListener(handleMessage);
     };
   }, []); // Empty dependency array ensures this effect runs only once
-
-  console.log(
-    theme.theme,
-    searchQuery,
-    {
-      isLoading: searchQuery.isLoading,
-      isFetching: searchQuery.isFetching,
-      isError: searchQuery.isError,
-      isSuccess: searchQuery.isSuccess,
-      data: searchQuery.data,
-      error: searchQuery.error,
-    },
-    searchResults,
-  );
 
   if (!loaded || !settings) {
     return null;
@@ -304,7 +286,6 @@ const PlasmoOverlay = () => {
             collapsible
             value={opened ? "item-1" : ""}
             onValueChange={(value) => {
-              console.log(value);
               setOpened(!!value);
             }}
           >
@@ -324,7 +305,6 @@ const PlasmoOverlay = () => {
                 <div ref={ref} className="divide-y">
                   <div className="p-4">
                     <div className="flex w-full justify-between space-x-4">
-                      <button onClick={() => shit()}>Bug</button>
                       <Input
                         type="handle"
                         id="handle"

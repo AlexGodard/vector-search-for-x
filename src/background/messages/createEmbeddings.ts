@@ -13,7 +13,6 @@ const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
       : "contentEmbeddingLarge";
 
   const allTweets = await db.tweets.toArray();
-  console.log(allTweets.length);
   const tweetsWithoutEmbeddings = allTweets.filter((tweet) => !tweet[key]);
 
   const settings = await getSettings();
@@ -43,8 +42,6 @@ const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
       },
     })),
   );
-
-  console.log("Updated embeddings for", bulkUpdateResult, "tweets");
 
   return res.send({
     count: bulkUpdateResult,

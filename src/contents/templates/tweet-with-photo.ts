@@ -4,7 +4,6 @@ import { localStorage, storage } from "~storage";
 if (!window.location.pathname.includes("/status/")) {
   void (async () => {
     try {
-      console.log("Looking for tweetWithPhotoElement element in the DOM");
       const el = await waitForElementInsideParent(
         document.body,
         "div[data-testid=tweetPhoto] > img",
@@ -36,7 +35,6 @@ if (!window.location.pathname.includes("/status/")) {
       // Make sure, from the href, that it's only one photo
 
       const element = el.closest('article[data-testid="tweet"]');
-      console.log("Saved tweetWithPhotoElement element to storage");
       await localStorage.set(
         "tweetWithPhotoElement",
         element.parentElement.parentElement.outerHTML,

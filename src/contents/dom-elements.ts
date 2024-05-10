@@ -21,15 +21,19 @@ void (async () => {
 })();
 
 void (async () => {
-  const el = await waitForElementInsideParent(
-    document.body,
-    'svg[data-testid="icon-verified"] path[fill="#d18800"]',
-    60000,
-  );
-  await localStorage.set(
-    "goldVerifiedBadge",
-    (el.parentNode.parentNode.parentNode as HTMLElement).outerHTML,
-  );
+  try {
+    const el = await waitForElementInsideParent(
+      document.body,
+      'svg[data-testid="icon-verified"] path[fill="#d18800"]',
+      600000,
+    );
+    await localStorage.set(
+      "goldVerifiedBadge",
+      (el.parentNode.parentNode.parentNode as HTMLElement).outerHTML,
+    );
+  } catch (error) {
+    console.warn("Failed to save gold verified badge:", error);
+  }
 })();
 
 void (async () => {
@@ -37,7 +41,7 @@ void (async () => {
     const el = await waitForElementInsideParent(
       document.body,
       'svg[data-testid="icon-verified"]',
-      60000,
+      600000,
     );
     const paths = el.querySelectorAll("path");
 
@@ -218,7 +222,6 @@ export const getUserName = async (
     //   aTags[2].parentElement,
     //   aTags[2].parentElement.previousElementSibling,
     // );
-    console.log(aTags[2]);
     const dot = aTags[2].parentElement.previousElementSibling.cloneNode(true);
     const scoreElement = aTags[2].parentElement.cloneNode(true);
     aTags[2].parentElement.append(dot);

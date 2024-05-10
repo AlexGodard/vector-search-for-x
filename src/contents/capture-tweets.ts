@@ -348,7 +348,6 @@ async function handleTweet(tweetNode: Element) {
       !window.location.href.includes("/search")
     ) {
       await sendToBackground({ name: "upsertTweet", body: tweet });
-      console.log("Tweet saved", tweet);
     }
   } catch (error) {
     console.warn(error);

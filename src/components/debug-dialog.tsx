@@ -10,7 +10,7 @@ import {
 import { ScrollArea } from "~components/ui/scroll-area";
 import { localStorage } from "~storage";
 
-export const DebugDialog = () => {
+const DebugDialog = () => {
   const [tweetWithoutPhotoElement] = useStorage({
     key: "tweetWithoutPhotoElement",
     instance: localStorage,
@@ -87,3 +87,5 @@ export const DebugDialog = () => {
     </Dialog>
   );
 };
+
+export default DebugDialog;

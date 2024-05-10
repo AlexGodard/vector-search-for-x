@@ -17,7 +17,7 @@ import { RadioGroup, RadioGroupItem } from "~components/ui/radio-group";
 import { storage } from "~storage";
 import { cx } from "class-variance-authority";
 
-export const RecreateEmbeddings = ({
+const RecreateEmbeddings = ({
   embeddingModel,
   open,
   onClose,
@@ -113,7 +113,6 @@ export const RecreateEmbeddings = ({
         <RadioGroup
           value={choice}
           onValueChange={(value) => {
-            console.log("New value");
             setChoice(value as any);
           }}
           className="w-full grid-cols-1"
@@ -192,3 +191,5 @@ export const RecreateEmbeddings = ({
     </Dialog>
   );
 };
+
+export default RecreateEmbeddings;

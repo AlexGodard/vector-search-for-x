@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { sendToBackground } from "@plasmohq/messaging";
 import { useStorage } from "@plasmohq/storage/dist/hook";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import RecreateEmbeddings from "~components/recreate-embeddings";
 import { Button } from "~components/ui/button";
 import { Checkbox } from "~components/ui/checkbox";
 import {
@@ -32,7 +33,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~components/ui/select";
-import { RecreateEmbeddings } from "~contents/recreate-embeddings";
 import { useSettings } from "~hooks/useSettings";
 import { storage } from "~storage";
 import { useForm } from "react-hook-form";
@@ -47,7 +47,7 @@ const formSchema = z.object({
   sendUsageStatistics: z.boolean(),
 });
 
-export const SettingsDialog = ({
+const SettingsDialog = ({
   label = "Settings",
   settings,
 }: {
@@ -112,7 +112,6 @@ export const SettingsDialog = ({
   async function onSubmit(values: z.infer<typeof formSchema>) {
     await setSettings(values);
     setOpen(false);
-    throw new Error("Oh nooooooo lol");
   }
 
   return (
@@ -184,10 +183,6 @@ export const SettingsDialog = ({
                                 | "text-embedding-3-small"
                                 | "text-embedding-3-large",
                             ) => {
-                              console.log(
-                                fetchTweetsWithoutEmbeddingsForOtherModel.data
-                                  .count,
-                              );
                               if (
                                 fetchTweetsWithoutEmbeddingsForOtherModel.data
                                   .count > 0
@@ -354,3 +349,5 @@ export const SettingsDialog = ({
     </>
   );
 };
+
+export default SettingsDialog;
