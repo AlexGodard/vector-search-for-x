@@ -5,12 +5,7 @@ import {
   waitForElementInsideParent,
 } from "~contents/utils";
 import { tweetSchema } from "~shared/tweets";
-import type { PlasmoCSConfig } from "plasmo";
 import { z } from "zod";
-
-export const config: PlasmoCSConfig = {
-  matches: ["https://twitter.com/*"],
-};
 
 const parseTweetElement = async (tweetElement: Element) => {
   const regex = new RegExp("UserAvatar-Container-.*");
@@ -56,10 +51,19 @@ const parseTweetElement = async (tweetElement: Element) => {
   )?.[3]?.textContent;
   const views = viewsAsString ? convertKStringToNumber(viewsAsString) : 0;
 
-  const verified = Boolean(
-    tweetElement.querySelector('[data-testid="icon-verified"]'),
+  const hasQuotedTweet =
+    tweetElement.querySelectorAll('[data-testid="Tweet-User-Avatar"]').length >
+    1;
+
+  const verifiedIcons = tweetElement.querySelectorAll(
+    '[data-testid="User-Name"] [data-testid="icon-verified"]',
   );
 
+  const goldVerified = Boolean(
+    verifiedIcons[0]?.querySelector('path[fill="#d18800"]'),
+  );
+
+  const verified = Boolean(verifiedIcons[0]);
   // Extracting social context to determine likedBy and repostedBy
   const socialContextElement = tweetElement.querySelector(
     '[data-testid="socialContext"]',
@@ -87,9 +91,9 @@ const parseTweetElement = async (tweetElement: Element) => {
 
   // await new Promise((resolve) => setTimeout(resolve, 1000))
 
-  const tweetPhotosElements = tweetElement.querySelectorAll(
-    '[data-testid="tweetPhoto"]',
-  );
+  const tweetPhotosElements = hasQuotedTweet
+    ? []
+    : tweetElement.querySelectorAll('[data-testid="tweetPhoto"]');
   const mediaElements = [];
   for (const [index, tweetPhotoElement] of Array.from(
     tweetPhotosElements,
@@ -99,7 +103,7 @@ const parseTweetElement = async (tweetElement: Element) => {
       waitForElementInsideParent(tweetPhotoElement, "video"),
     ]).catch((error) => {
       console.error("Error waiting for media element", error);
-      console.log(tweetPhotoElement, content);
+      console.warn(tweetPhotoElement, content);
       return undefined;
     });
 
@@ -175,6 +179,11 @@ const parseTweetElement = async (tweetElement: Element) => {
     const verified = Boolean(
       quotedTweetElement.querySelector('[data-testid="icon-verified"]'),
     );
+    const goldVerified = Boolean(
+      quotedTweetElement.querySelector(
+        '[data-testid="icon-verified"] path[fill="#d18800"]',
+      ),
+    );
     const quotedTweetPhotosElements = quotedTweetElement.querySelectorAll(
       '[data-testid="tweetPhoto"]',
     );
@@ -223,6 +232,7 @@ const parseTweetElement = async (tweetElement: Element) => {
       content,
       mediaElements: quoteTweetMediaElements,
       verified,
+      goldVerified,
     };
   }
 
@@ -304,6 +314,7 @@ const parseTweetElement = async (tweetElement: Element) => {
       retweets,
     },
     verified,
+    goldVerified,
     mediaElements,
     likedBy: likedByUsername
       ? { displayName: likedByDisplayName, username: likedByUsername }
@@ -340,7 +351,7 @@ async function handleTweet(tweetNode: Element) {
       console.log("Tweet saved", tweet);
     }
   } catch (error) {
-    console.log(error);
+    console.warn(error);
     if (error instanceof z.ZodError && error.errors.length < 4) {
       console.error("Validation failed", error, tweetData);
     }

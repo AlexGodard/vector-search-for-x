@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+const mediaElementSchema = z.object({
+  url: z.string().optional(),
+  alt: z.string().optional(),
+  src: z.string().url(),
+  thumbnail: z.string().url().optional(),
+  index: z.number(),
+  type: z.enum(["photo", "video"]),
+});
 export const tweetSchema = z
   .object({
     href: z.string(),
@@ -8,6 +16,7 @@ export const tweetSchema = z
     username: z.string(),
     displayName: z.string(),
     verified: z.boolean(),
+    goldVerified: z.boolean(),
     timestamp: z.string(),
     // It may just be a photo or a video, so it's optional
     content: z.string().optional(),
@@ -18,15 +27,7 @@ export const tweetSchema = z
       views: z.number().nonnegative(),
       retweets: z.number().nonnegative(),
     }),
-    mediaElements: z.array(
-      z.object({
-        url: z.string().optional(),
-        alt: z.string().optional(),
-        src: z.string().url(),
-        index: z.number(),
-        type: z.enum(["photo", "video"]),
-      }),
-    ),
+    mediaElements: z.array(mediaElementSchema),
     repostedBy: z
       .object({
         displayName: z.string(),
@@ -48,16 +49,9 @@ export const tweetSchema = z
         displayName: z.string(),
         timestamp: z.string(),
         content: z.string(),
-        mediaElements: z.array(
-          z.object({
-            url: z.string().optional(),
-            alt: z.string().optional(),
-            src: z.string().url(),
-            index: z.number(),
-            type: z.enum(["photo", "video"]),
-          }),
-        ),
+        mediaElements: z.array(mediaElementSchema),
         verified: z.boolean(),
+        goldVerified: z.boolean(),
       })
       .optional(),
     companyImage: z.string().url().optional(),
@@ -72,6 +66,7 @@ export const tweetSchema = z
       })
       .optional(),
     contentEmbedding: z.array(z.number()).optional(),
+    contentEmbeddingLarge: z.array(z.number()).optional(),
     isAd: z.boolean(),
   })
   .strict();

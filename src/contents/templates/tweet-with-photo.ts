@@ -10,6 +10,7 @@ if (!window.location.pathname.includes("/status/")) {
         "div[data-testid=tweetPhoto] > img",
         6000,
         (element) => {
+          const tweetElement = element.closest('article[data-testid="tweet"]');
           // For us to save it, there only has to be one photo in total
           // Need to check that there isn't 2 photos in the DOM.
           const arialLabel = element.closest(
@@ -25,7 +26,7 @@ if (!window.location.pathname.includes("/status/")) {
             hasOnlyOnePhoto &&
             hasOnlyOneText &&
             !element.classList.contains("search-result") &&
-            !element.querySelector(
+            !tweetElement.querySelector(
               'div[data-testid="tweet-text-show-more-link"]',
             )
           );

@@ -31,3 +31,6 @@ dist/
 
 # typescript
 .tsbuildinfo
+
+# Sentry Config File
+.sentryclirc

@@ -1,8 +1,8 @@
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useStorage } from "@plasmohq/storage/hook";
 import { storage } from "~storage";
 
-type Theme = "dark" | "light" | "dim";
+type Theme = "rgb(0, 0, 0)" | "rgb(21, 32, 43)" | "rgb(255, 255, 255)";
 
 type ThemeProviderProps = {
   children: React.ReactNode;
@@ -16,7 +16,7 @@ type ThemeProviderState = {
 };
 
 const initialState: ThemeProviderState = {
-  theme: "light",
+  theme: "rgb(255, 255, 255)",
   setTheme: () => null,
 };
 
@@ -24,7 +24,6 @@ const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
 export function ThemeProvider({
   children,
-  defaultTheme = "light",
   storageKey = "vite-ui-background-color",
   ...props
 }: ThemeProviderProps) {
@@ -32,23 +31,35 @@ export function ThemeProvider({
     key: storageKey,
     instance: storage,
   });
+  const [checkDOMUpdate, setCheckDOMUpdate] = useState(false);
 
   useEffect(() => {
-    const root = document.documentElement;
+    if (theme) {
+      const root = document.documentElement;
 
-    root.classList.remove("light", "dark", "dim");
+      root.classList.remove("light", "dark", "dim");
 
-    if (theme === "rgb(0, 0, 0)") {
-      root.classList.add("dark");
-    } else if (theme === "rgb(21, 32, 43)") {
-      root.classList.add("dim");
-    } else {
-      root.classList.add("light");
+      if (theme === "rgb(0, 0, 0)") {
+        root.classList.add("dark");
+      } else if (theme === "rgb(21, 32, 43)") {
+        root.classList.add("dim");
+      } else {
+        root.classList.add("light");
+      }
+      // Force re-check
+      setCheckDOMUpdate((prev) => !prev);
     }
   }, [theme]);
 
+  useEffect(() => {
+    const isThemeSet =
+      document.documentElement.classList.contains("dark") ||
+      document.documentElement.classList.contains("light") ||
+      document.documentElement.classList.contains("dim");
+  }, [checkDOMUpdate]); // Re-evaluate after state change has likely triggered DOM update
+
   const value = {
-    theme,
+    theme: checkDOMUpdate ? theme : undefined,
     setTheme,
   };
 

@@ -1,4 +1,3 @@
-import { Storage } from "@plasmohq/storage";
 import {
   formatCompactTimeAgo,
   setDeepestFirstBranchLeafText,
@@ -6,14 +5,17 @@ import {
   waitForElementInsideParent,
 } from "~contents/utils";
 import type { Tweet } from "~shared/tweets";
-import { localStorage, storage } from "~storage";
+import { localStorage } from "~storage";
+import { getSettings } from "~utils";
 
 void (async () => {
   const el = await waitForElementInsideParent(
     document.body,
-    "div[role=progressbar]",
+    "div[role=progressbar] > div > svg",
   );
-  const clone = el.cloneNode(true) as HTMLDivElement;
+  const clone = el.parentElement.parentElement.cloneNode(
+    true,
+  ) as HTMLDivElement;
   clone.id = "loading-element";
   await localStorage.set("loadingElement", clone.outerHTML);
 })();
@@ -57,6 +59,12 @@ void (async () => {
     document.body,
     'div[data-testid="Tweet-User-Avatar"]',
     600000,
+    (element) => {
+      const parent = element.closest('article[data-testid="tweet"]');
+      return !parent.querySelector(
+        'svg[data-testid="icon-verified"] path[fill="#d18800"]',
+      );
+    },
   );
   const img = await waitForElementInsideParent(el, "img");
   const clone = el.cloneNode(true) as HTMLDivElement;
@@ -86,13 +94,6 @@ export const getTweetWithPhotoElement = async () => {
   return tempDiv.firstChild as HTMLDivElement;
 };
 
-export const getPhotoElement = async () => {
-  const elString = await localStorage.get("photoElement");
-  const tempDiv = document.createElement("div");
-  tempDiv.innerHTML = elString;
-  return tempDiv.firstChild as HTMLDivElement;
-};
-
 export const getVerifiedBadge = async () => {
   const elString = await localStorage.get("verifiedBadge");
   const tempDiv = document.createElement("div");
@@ -114,24 +115,24 @@ export const getAvatarElement = async () => {
   return tempDiv.firstChild as HTMLDivElement;
 };
 
-export const getAvatar = async (avatarUrl: string) => {
+export const getAvatar = async (tweet: Tweet) => {
   const avatarElement = await getAvatarElement();
   if (!avatarElement) {
     return;
   }
   const img = avatarElement.querySelector("img");
-  img.src = avatarUrl;
+  img.src = tweet.avatarUrl;
 
   // Set the background image as well on the sibling div
   (img.previousElementSibling as HTMLElement).style.backgroundImage =
-    `url(${avatarUrl})`;
+    `url(${tweet.avatarUrl})`;
 
   // Also change the href
   const a = avatarElement.querySelector("a");
   if (a) {
-    a.href = avatarUrl;
+    a.href = tweet.username;
   } else {
-    console.log("a is null", avatarElement);
+    console.warn("a is null", avatarElement);
   }
 
   return avatarElement;
@@ -152,7 +153,9 @@ export const getBodyWithPhoto = async (content: string, imageSrc: string) => {
   const bodyElement = clone.querySelector('div[data-testid="tweetText"]');
   bodyElement.textContent = content;
   bodyElement.id = "injected-body-photo";
-  const img = clone.querySelectorAll("img").item(1);
+  const img = clone.querySelector(
+    'div[data-testid="tweetPhoto"] img',
+  ) as HTMLImageElement;
   img.src = imageSrc;
   (img.previousElementSibling as HTMLDivElement).style.backgroundImage =
     `url(${imageSrc})`;
@@ -174,11 +177,19 @@ export const getUserName = async (
     .cloneNode(true) as HTMLDivElement;
   const aTags = userNameElement.querySelectorAll("a");
   aTags[0].href = tweet.username;
-  aTags[0].querySelector("img")?.remove();
+  aTags[0].querySelectorAll("img").forEach((img) => img.remove());
   aTags[0]
     .querySelector('svg[data-testid="icon-verified"]')
     ?.closest("div[dir]")
     ?.remove();
+  Array.from(
+    aTags[0].querySelector("div[dir]").firstElementChild.children,
+  ).forEach((el, i) => {
+    if (i === 0) {
+      return;
+    }
+    el.remove();
+  });
   setDeepestFirstBranchLeafText(aTags[0], tweet.displayName);
   aTags[1].href = tweet.username;
   setDeepestFirstBranchLeafText(aTags[1], "@" + tweet.username);
@@ -189,20 +200,25 @@ export const getUserName = async (
       formatCompactTimeAgo(new Date(tweet.timestamp)),
     );
   } else {
-    console.log("aTags[2] is null", aTags);
+    console.warn("aTags[2] is null", aTags);
   }
 
-  if (tweet.verified) {
-    aTags[0].querySelectorAll("div > div > span")[1].innerHTML = (
-      await getVerifiedBadge()
-    ).outerHTML;
+  if (tweet.goldVerified) {
+    aTags[0].firstElementChild.appendChild(
+      (await getGoldVerifiedBadge()) || (await getVerifiedBadge()),
+    );
+  } else if (tweet.verified) {
+    aTags[0].firstElementChild.appendChild(await getVerifiedBadge());
   }
 
-  if (tweet.score && (await storage.get("displayScores"))) {
-    // console.log(
+  const settings = await getSettings();
+
+  if (tweet.score && settings.displayScores) {
+    // console.warn(
     //   aTags[2].parentElement,
     //   aTags[2].parentElement.previousElementSibling,
     // );
+    console.log(aTags[2]);
     const dot = aTags[2].parentElement.previousElementSibling.cloneNode(true);
     const scoreElement = aTags[2].parentElement.cloneNode(true);
     aTags[2].parentElement.append(dot);

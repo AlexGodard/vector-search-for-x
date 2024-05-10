@@ -19,23 +19,31 @@ export const DebugDialog = () => {
     key: "tweetWithPhotoElement",
     instance: localStorage,
   });
-
-  const getTweetWithoutPhotoElement = () => {
-    const tempDiv = document.createElement("div");
-    tempDiv.innerHTML = tweetWithoutPhotoElement;
-    return tempDiv.firstChild as HTMLDivElement;
-  };
-
-  const div = tweetWithoutPhotoElement ? getTweetWithoutPhotoElement() : null;
+  const [verifiedBadgeElement] = useStorage({
+    key: "verifiedBadge",
+    instance: localStorage,
+  });
+  const [goldVerifiedBadgeElement] = useStorage({
+    key: "goldVerifiedBadge",
+    instance: localStorage,
+  });
+  const [avatarElement] = useStorage({
+    key: "avatarElement",
+    instance: localStorage,
+  });
+  const [loadingElement] = useStorage({
+    key: "loadingElement",
+    instance: localStorage,
+  });
 
   return (
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="link" className="h-auto p-0 text-[rgb(29,155,240)]">
-          Debug
+          Debuggg
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-xl">
         <ScrollArea className="max-h-[80vh]">
           <DialogHeader>
             <DialogTitle>Debug</DialogTitle>
@@ -52,6 +60,26 @@ export const DebugDialog = () => {
               <div
                 dangerouslySetInnerHTML={{ __html: tweetWithPhotoElement }}
               ></div>
+            </div>
+            <div>
+              <div>Verified Badge Element</div>
+              <div
+                dangerouslySetInnerHTML={{ __html: verifiedBadgeElement }}
+              ></div>
+            </div>
+            <div>
+              <div>Gold Verified Badge Element</div>
+              <div
+                dangerouslySetInnerHTML={{ __html: goldVerifiedBadgeElement }}
+              ></div>
+            </div>
+            <div>
+              <div>Avatar Element</div>
+              <div dangerouslySetInnerHTML={{ __html: avatarElement }}></div>
+            </div>
+            <div>
+              <div>Loading Element</div>
+              <div dangerouslySetInnerHTML={{ __html: loadingElement }}></div>
             </div>
           </div>
         </ScrollArea>

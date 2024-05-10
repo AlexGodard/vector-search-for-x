@@ -2,15 +2,20 @@ import { useEffect, useRef, useState } from "react";
 import { sendToBackground } from "@plasmohq/messaging";
 import { useStorage } from "@plasmohq/storage/dist/hook";
 import { useDebounce } from "@uidotdev/usehooks";
-import { ThemeProvider } from "~components/theme-provider";
+import { ThemeProvider, useTheme } from "~components/theme-provider";
 import { Checkbox } from "~components/ui/checkbox";
 
+import "~contents/watch-color-scheme-changes";
 import "~contents/templates/tweet-without-photo";
 import "~contents/templates/tweet-with-photo";
 import "~contents/capture-tweets";
 import "~styles.css";
 
-import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
+import {
+  ExclamationTriangleIcon,
+  GearIcon,
+  MagnifyingGlassIcon,
+} from "@radix-ui/react-icons";
 import {
   QueryClient,
   QueryClientProvider,
@@ -36,7 +41,8 @@ import {
   getUserName,
 } from "~contents/dom-elements";
 import { SettingsDialog } from "~contents/settings-dialog";
-import useUrl from "~hooks/use-location";
+import { coreGetRootContainer, renderComponent } from "~core/core";
+import { useSettings } from "~hooks/useSettings";
 import type { Tweet } from "~shared/tweets";
 import { storage } from "~storage";
 import { cn } from "~utils";
@@ -44,48 +50,22 @@ import { cx } from "class-variance-authority";
 import cssText from "data-text:~styles.css";
 import type {
   PlasmoCSConfig,
-  PlasmoGetRootContainer,
   PlasmoGetShadowHostId,
+  PlasmoRender,
 } from "plasmo";
 import qs from "qs";
+
+import "~lib/sentry";
+
+import { sentry } from "~lib/sentry";
 
 export const config: PlasmoCSConfig = {
   matches: ["https://twitter.com/*"],
 };
 
-export const getRootContainer: PlasmoGetRootContainer = () =>
-  new Promise((resolve) => {
-    const checkInterval = setInterval(() => {
-      console.log("Checking for container...");
-      const rootContainerParent = document.querySelector(
-        `div[data-testid='primaryColumn'] > div`,
-      );
-      if (
-        rootContainerParent &&
-        window.location.pathname === "/search" &&
-        (!window.location.search.includes("&f=") ||
-          window.location.search.includes("&f=top"))
-      ) {
-        console.log("Checking for container... found it");
-        clearInterval(checkInterval);
-        const rootContainer = document.createElement("div");
-        rootContainer.style.width = "100%";
-        const allNodes = rootContainerParent.childNodes;
-        console.log(allNodes[0], allNodes[1], rootContainer, allNodes[2]);
-        const children = [
-          allNodes[0],
-          allNodes[1],
-          rootContainer,
-          allNodes[2],
-        ].filter(Boolean);
-        rootContainerParent.replaceChildren(...children);
-        rootContainer.appendChild(getStyle());
-        resolve(rootContainer);
-      }
-    }, 137);
-  });
-
-export const getShadowHostId: PlasmoGetShadowHostId = () => "plasmo-overlayaa";
+export const getRootContainer = () => coreGetRootContainer(App);
+export const render: PlasmoRender<any> = async ({ createRootContainer }) =>
+  renderComponent((await createRootContainer()) as HTMLElement, App);
 
 export const getStyle = () => {
   const style = document.createElement("style");
@@ -101,31 +81,41 @@ const PlasmoOverlay = () => {
   const [opened, setOpened] = useState(false);
   const ref = useRef();
 
-  const [loaded, setLoaded] = useStorage<boolean | undefined>({
-    key: "loaded",
+  const [settings, setSettings] = useSettings();
+  const [loaded, setLoaded] = useStorage({
+    key: "storage",
     instance: storage,
   });
+  const theme = useTheme();
 
   const client = useQueryClient();
-  const { data, isPending, isError } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["meta"],
     queryFn: () => sendToBackground({ name: "meta" }),
   });
 
   useEffect(() => {
     setLoaded(true);
-
-    sendToBackground({
-      name: "meta",
-    });
   }, []);
+
+  useEffect(() => {
+    if (loaded && !settings) {
+      setSettings({
+        openaiApiKey: "",
+        openaiEmbeddingModel: "text-embedding-3-large",
+        sendUsageStatistics: false,
+        displayScores: true,
+        maxNumberOfResults: 10,
+        hideResultsUnder: 0.2,
+      });
+    }
+  }, [loaded]);
 
   const [contentFilter, setContentFilter] = useStorage<
     "has-media" | "text-only" | undefined
   >({ key: "content-filter", instance: storage });
 
   const [nameFilter, setNameFilter] = useState("");
-  const [followingFilter, setFollowingFilter] = useState<boolean>(false);
   const debouncedNameFilter = useDebounce(nameFilter, 500);
   const [url, setUrl] = useState<string>(window.location.href);
   const isOnTopTab =
@@ -151,35 +141,35 @@ const PlasmoOverlay = () => {
 
   const q = query?.q;
 
-  console.log([
+  const queryKey = [
     "search",
     debouncedNameFilter,
     contentFilter,
-    followingFilter,
-    url,
     q,
-  ]);
+    JSON.stringify(settings),
+  ];
   const searchQuery = useQuery({
-    queryKey: [
-      "search",
-      debouncedNameFilter,
-      contentFilter,
-      followingFilter,
-      q,
-    ],
-    queryFn: () => {
-      return sendToBackground({
+    queryKey,
+    queryFn: async () => {
+      console.log("And I'm clearing them here!!");
+
+      setSearchResults(undefined);
+      const result = await sendToBackground({
         name: "search",
         body: {
           q,
           nameFilter: debouncedNameFilter,
           contentFilter,
-          followingFilter,
+          settings,
         },
       });
+      if (result.error) {
+        throw new Error(result.error);
+      }
+      return result.data;
     },
-    staleTime: 0,
-    enabled: opened,
+    staleTime: Infinity,
+    enabled: Boolean(opened && settings.openaiApiKey),
   });
 
   const [searchResults, setSearchResults] = useState<
@@ -209,16 +199,13 @@ const PlasmoOverlay = () => {
       section.style.height = "auto";
       section.style.overflow = "auto";
       section.style.opacity = "1";
-
-      // invalidate all queries
-      void client.invalidateQueries();
-      setSearchResults([]);
+      client.invalidateQueries({ queryKey: ["search"] });
     }
   }, [opened, ref]);
 
   useEffect(() => {
     const work = async () => {
-      if (searchQuery.data) {
+      if (!searchQuery.isFetching && searchQuery.isSuccess) {
         // Nuke the loading spinner, if present
         const searchResultElements = [];
         const tweetTemplate = await getTweetWithoutPhotoElement();
@@ -226,33 +213,23 @@ const PlasmoOverlay = () => {
           // Create a div
           const tweetElement = getBase(tweetTemplate);
 
-          function onMouseEnter(event: MouseEvent) {
-            (event.target as HTMLElement).style.backgroundColor =
-              "rgba(255, 255, 255, 0.03)"; // Change the background color
-          }
-
-          function onMouseLeave(event: MouseEvent) {
-            (event.target as HTMLElement).style.backgroundColor = "";
-          }
-
-          tweetElement.addEventListener("mouseenter", onMouseEnter);
-          tweetElement.addEventListener("mouseleave", onMouseLeave);
+          const srcs = tweet.mediaElements.map((mediaElement) => {
+            if (mediaElement.type === "photo") {
+              return mediaElement.src;
+            }
+            if (mediaElement.type === "video") {
+              return mediaElement.thumbnail;
+            }
+          });
 
           tweetElement.children[0].children[0].children[0].children[0].innerHTML = `
           <div style="display: flex; padding-top: 12px;">
-            <div style="margin-right: 8px;">${(await getAvatar(tweet.avatarUrl)).outerHTML}</div>
+            <div style="margin-right: 8px;">${(await getAvatar(tweet)).outerHTML}</div>
             <div style="padding-bottom: 12px; width: 100%">
               ${(await getUserName(tweetTemplate, tweet)).outerHTML}
               ${
-                (tweet.mediaElements.length > 0
-                  ? await getBodyWithPhoto(
-                      tweet.content,
-                      tweet.mediaElements.find(
-                        (mediaElement) =>
-                          mediaElement.type === "photo" &&
-                          !mediaElement.src.includes("blob"),
-                      ).src,
-                    )
+                (srcs.length > 0
+                  ? await getBodyWithPhoto(tweet.content, srcs[0])
                   : await getBody(tweet.content)
                 ).outerHTML
               }
@@ -265,12 +242,13 @@ const PlasmoOverlay = () => {
             tweet,
           });
         }
+        console.log("I'm setting search results!!", searchResultElements);
         setSearchResults(searchResultElements);
       }
     };
 
     void work();
-  }, [searchQuery.data]);
+  }, [searchQuery.isFetching, searchQuery.isSuccess, ...queryKey]);
 
   // Set up chrome event listener
   // chrome.runtime.onMessage.addListener(handleMessage);
@@ -283,7 +261,6 @@ const PlasmoOverlay = () => {
       // You can conditionally send a response back
       sendResponse({ status: "Message received" });
     }
-    console.log("Added message listener");
 
     // Add message listener
     chrome.runtime.onMessage.addListener(handleMessage);
@@ -294,18 +271,34 @@ const PlasmoOverlay = () => {
     };
   }, []); // Empty dependency array ensures this effect runs only once
 
-  console.log(searchQuery.fetchStatus, searchQuery.status);
+  console.log(
+    theme.theme,
+    searchQuery,
+    {
+      isLoading: searchQuery.isLoading,
+      isFetching: searchQuery.isFetching,
+      isError: searchQuery.isError,
+      isSuccess: searchQuery.isSuccess,
+      data: searchQuery.data,
+      error: searchQuery.error,
+    },
+    searchResults,
+  );
+
+  if (!loaded || !settings) {
+    return null;
+  }
 
   return (
-    <ThemeProvider>
-      <div
-        className={cx(
-          "w-full overflow-hidden transition-[height]",
-          isOnTopTab && !opened && "h-[60px]",
-          !isOnTopTab && "h-0",
-        )}
-      >
-        <div className={cn("z-0 w-full")}>
+    <div
+      className={cx(
+        "w-full overflow-hidden transition-[height]",
+        isOnTopTab && !opened && "h-[60px]",
+        !isOnTopTab && "h-0",
+      )}
+    >
+      <div className={cn("z-0 w-full")}>
+        {theme.theme && (
           <Accordion
             type="single"
             collapsible
@@ -316,13 +309,22 @@ const PlasmoOverlay = () => {
             }}
           >
             <AccordionItem value="item-1">
-              <AccordionTrigger className="border-b px-4 text-xl font-semibold">
+              <AccordionTrigger
+                className={cx("border-b px-4 text-xl font-semibold", {
+                  "hover:bg-[rgba(0,0,0,0.03)]":
+                    theme.theme === "rgb(255, 255, 255)",
+                  "hover:bg-[rgba(255,255,255,0.03)]":
+                    theme.theme === "rgb(21, 32, 43)" ||
+                    theme.theme === "rgb(0, 0, 0)",
+                })}
+              >
                 Vector Search
               </AccordionTrigger>
               <AccordionContent className="pb-0">
                 <div ref={ref} className="divide-y">
                   <div className="p-4">
                     <div className="flex w-full justify-between space-x-4">
+                      <button onClick={() => shit()}>Bug</button>
                       <Input
                         type="handle"
                         id="handle"
@@ -331,7 +333,7 @@ const PlasmoOverlay = () => {
                         onChange={(event) => setNameFilter(event.target.value)}
                         value={nameFilter}
                       />
-                      <SettingsDialog />
+                      <SettingsDialog settings={settings} />
                       <DebugDialog />
                     </div>
                     <div className="flex space-x-4 py-4">
@@ -375,7 +377,10 @@ const PlasmoOverlay = () => {
                       <div>
                         {isPending
                           ? "Loading post counts..."
-                          : data.count.toLocaleString() + " posts"}
+                          : data.count.toLocaleString() +
+                            " posts (" +
+                            settings.openaiEmbeddingModel +
+                            ")"}
                       </div>
                     </div>
                   </div>
@@ -387,11 +392,37 @@ const PlasmoOverlay = () => {
                         }}
                       ></div>
                     ) : null}
-                    {searchQuery.isError ? (
-                      <div className="flex h-36 w-full flex-col items-center justify-center">
-                        <MagnifyingGlassIcon className="h-16 w-16 text-gray-400" />
+                    {!settings.openaiApiKey && (
+                      <div className="flex h-36 w-full flex-col items-center justify-center p-6">
+                        <GearIcon className="h-16 w-16 text-gray-400" />
                         <h3 className="mt-2 text-xl font-semibold">
-                          Error fetching tweets.
+                          <div className="flex w-full flex-col justify-center">
+                            <div>Start by setting your OpenAI API Key</div>
+                            <SettingsDialog
+                              label="Open Settings"
+                              settings={settings}
+                            />
+                          </div>
+                        </h3>
+                      </div>
+                    )}
+                    {searchQuery.isError ? (
+                      <div className="flex h-36 w-full flex-col items-center justify-center p-6">
+                        <ExclamationTriangleIcon className="h-16 w-16 text-gray-400" />
+                        <h3 className="mt-2 text-xl font-semibold">
+                          {searchQuery.error.message.includes(
+                            "Incorrect API key provided",
+                          ) ? (
+                            <div className="flex w-full flex-col justify-center">
+                              <div>Please enter a valid OpenAI API Key</div>
+                              <SettingsDialog
+                                label="Open Settings"
+                                settings={settings}
+                              />
+                            </div>
+                          ) : (
+                            "Error fetching tweets."
+                          )}
                         </h3>
                       </div>
                     ) : null}
@@ -405,6 +436,7 @@ const PlasmoOverlay = () => {
                         </h3>
                       </div>
                     ) : null}
+                    <div className="bg-[rgb(0, 0, 0)] bg-[rgb(0, 0, 0)] hidden bg-[rgba(0,0,0,0.03)] bg-[rgba(255,255,255,0.03)]"></div>
                     {!searchQuery.isFetching &&
                       searchResults &&
                       searchResults.map((searchResult, i) => {
@@ -413,8 +445,17 @@ const PlasmoOverlay = () => {
                             href={searchResult.tweet.href}
                             key={i}
                             id={`search-result-${i}`}
+                            onClick={() => {}}
+                            className="transition"
                           >
                             <div
+                              className={cx("transition duration-300", {
+                                "hover:bg-[rgba(0,0,0,0.03)]":
+                                  theme.theme === "rgb(255, 255, 255)",
+                                "hover:bg-[rgba(255,255,255,0.03)]":
+                                  theme.theme === "rgb(21, 32, 43)" ||
+                                  theme.theme === "rgb(0, 0, 0)",
+                              })}
                               dangerouslySetInnerHTML={{
                                 __html: searchResult.element.outerHTML,
                               }}
@@ -427,16 +468,18 @@ const PlasmoOverlay = () => {
               </AccordionContent>
             </AccordionItem>
           </Accordion>
-        </div>
+        )}
       </div>
-    </ThemeProvider>
+    </div>
   );
 };
 
 const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
-      <PlasmoOverlay />
+      <ThemeProvider>
+        <PlasmoOverlay />
+      </ThemeProvider>
     </QueryClientProvider>
   );
 };

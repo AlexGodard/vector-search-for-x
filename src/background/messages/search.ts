@@ -3,6 +3,7 @@ import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { RunnableLambda } from "@langchain/core/runnables";
 import { ChatOpenAI, OpenAIEmbeddings } from "@langchain/openai";
 import type { PlasmoMessaging } from "@plasmohq/messaging";
+import { storage } from "~storage";
 import { MemoryVectorStore } from "langchain/vectorstores/memory";
 import qs from "qs";
 import { z } from "zod";
@@ -15,21 +16,32 @@ export const retrieveResults = async (
   filters: {
     contentFilter?: "has-media" | "text-only";
     nameFilter?: string;
-    followingFilter?: boolean;
-  } = {},
+    settings: {
+      displayScores: boolean;
+      openaiApiKey: string;
+      openaiEmbeddingModel: string;
+      maxNumberOfResults: number;
+      hideResultsUnder: number;
+    };
+  },
 ) => {
+  const key =
+    filters.settings.openaiEmbeddingModel === "text-embedding-3-small"
+      ? "contentEmbedding"
+      : "contentEmbeddingLarge";
+
   const allTweets = (await db.tweets.toArray()).filter((tweet) =>
-    Boolean(tweet.contentEmbedding),
+    Boolean(tweet[key]),
   );
 
   const embeddings = new OpenAIEmbeddings({
-    openAIApiKey: "OPENAI_API_KEY_REMOVED",
-    modelName: "text-embedding-3-small",
+    openAIApiKey: filters.settings.openaiApiKey,
+    modelName: filters.settings.openaiEmbeddingModel,
   });
 
   const vectorStore = new MemoryVectorStore(embeddings);
   await vectorStore.addVectors(
-    allTweets.map((tweet) => tweet.contentEmbedding),
+    allTweets.map((tweet) => tweet[key]),
     allTweets.map(
       (tweet) =>
         new Document({
@@ -86,12 +98,19 @@ export const retrieveResults = async (
   //
   // await queryAnalyzer.pipe(prettyPrintRunnable).invoke({ query: searchQuery });
 
-  console.log(filters);
+  console.log(filters, searchQuery);
+  let embeddedSearchTerm: number[];
+  try {
+    embeddedSearchTerm = await embeddings.embedQuery(searchQuery);
+  } catch (e) {
+    console.error("Failed to embed query", e);
+    throw e;
+  }
 
   // Retrieve relevant tweets based on the user-provided search query
   const relevantTweetsMeta = await vectorStore.similaritySearchVectorWithScore(
-    await embeddings.embedQuery(searchQuery),
-    10,
+    embeddedSearchTerm,
+    filters.settings.maxNumberOfResults,
     (document) => {
       let conditions = [];
       if (filters.contentFilter === "has-media") {
@@ -112,7 +131,7 @@ export const retrieveResults = async (
     },
   );
 
-  console.log("Relevant tweets meta", relevantTweetsMeta);
+  console.log("Relevant tweets meta", embeddedSearchTerm, relevantTweetsMeta);
 
   const relevantTweets = await db.tweets
     .where("tweetId")
@@ -120,24 +139,34 @@ export const retrieveResults = async (
     .toArray();
 
   // Reorder the tweets based on the order of the relevantTweetsMeta
-  const orderedTweets = relevantTweetsMeta.map(([tweet, score]) => {
-    const foundTweet = relevantTweets.find(
-      (t) => t.tweetId === tweet.metadata.tweetId,
-    );
-    return {
-      ...foundTweet,
-      score,
-    };
-  });
+  const orderedTweets = relevantTweetsMeta
+    .map(([tweet, score]) => {
+      const foundTweet = relevantTweets.find(
+        (t) => t.tweetId === tweet.metadata.tweetId,
+      );
+      return {
+        ...foundTweet,
+        score,
+      };
+    })
+    .filter((tweet) => tweet.score >= filters.settings.hideResultsUnder);
 
   return orderedTweets;
 };
 
 const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
   console.log("Calling retrieve results with...", req.body);
-  return res.send(
-    await retrieveResults(req.body.q, req.sender.tab.id, req.body),
-  );
+  try {
+    const results = await retrieveResults(
+      req.body.q,
+      req.sender.tab.id,
+      req.body,
+    );
+    return res.send({ data: results });
+  } catch (e) {
+    console.error("Failed to retrieve results", e);
+    return res.send({ error: e.message });
+  }
 };
 
 export default handler;
