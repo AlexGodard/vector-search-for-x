@@ -3,7 +3,7 @@ import {
   convertKStringToNumber,
   throttle,
   waitForElementInsideParent,
-} from "~contents/utils";
+} from "~contents/scripts/utils";
 import { tweetSchema } from "~shared/tweets";
 import { z } from "zod";
 

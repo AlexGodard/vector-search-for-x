@@ -1,7 +1,7 @@
 {
   "name": "@acme/vector-search-for-x",
   "displayName": "Vector Search for X (formerly Twitter)",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Automatically vectorize tweets you've seen so you can actually find them later.",
   "author": "Alexandre Godard <alexandre@godard.me>",
   "scripts": {
@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "format": "prettier --check \"**/*.{js,ts,json}\"",
     "typecheck": "tsc --noEmit",
-    "sentry:sourcemaps": "sentry-cli sourcemaps inject --org alexandre-godard --project news ./build/chrome-mv3-prod && sentry-cli sourcemaps upload --org alexandre-godard --project news ./build/chrome-mv3-prod"
+    "sentry:sourcemaps": "sentry-cli sourcemaps inject --org alexandre-godard --project vector-search-for-x ./build/chrome-mv3-prod && sentry-cli sourcemaps upload --org alexandre-godard --project vector-search-for-x ./build/chrome-mv3-prod"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.3.4",
@@ -74,8 +74,7 @@
   "prettier": "@acme/prettier-config",
   "manifest": {
     "permissions": [
-      "unlimitedStorage",
-      "tabs"
+      "unlimitedStorage"
     ]
   }
 }

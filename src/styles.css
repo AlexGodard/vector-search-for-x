@@ -9,10 +9,6 @@
     left: auto !important;
 }
 
-:host {
-    all: initial;
-}
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

@@ -1,4 +1,4 @@
-import { waitForElementInsideParent } from "~contents/utils";
+import { waitForElementInsideParent } from "~contents/scripts/utils";
 import { localStorage, storage } from "~storage";
 
 if (!window.location.pathname.includes("/status/")) {

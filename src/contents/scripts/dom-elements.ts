@@ -3,7 +3,7 @@ import {
   setDeepestFirstBranchLeafText,
   setDeepestLastBranchLeafText,
   waitForElementInsideParent,
-} from "~contents/utils";
+} from "~contents/scripts/utils";
 import type { Tweet } from "~shared/tweets";
 import { localStorage } from "~storage";
 import { getSettings } from "~utils";

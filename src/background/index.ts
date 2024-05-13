@@ -1,7 +1,5 @@
 import type { Table } from "dexie";
 import Dexie from "dexie";
-import { root } from "postcss";
-import qs from "qs";
 
 export {};
 

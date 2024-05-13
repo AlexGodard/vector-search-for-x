@@ -5,10 +5,10 @@ import { useDebounce } from "@uidotdev/usehooks";
 import { ThemeProvider, useTheme } from "~components/theme-provider";
 import { Checkbox } from "~components/ui/checkbox";
 
-import "~contents/watch-color-scheme-changes";
+import "~contents/scripts/watch-color-scheme-changes";
 import "~contents/templates/tweet-without-photo";
 import "~contents/templates/tweet-with-photo";
-import "~contents/capture-tweets";
+import "~contents/scripts/capture-tweets";
 import "~styles.css";
 
 import {
@@ -40,7 +40,7 @@ import {
   getLoadingElement,
   getTweetWithoutPhotoElement,
   getUserName,
-} from "~contents/dom-elements";
+} from "~contents/scripts/dom-elements";
 import { coreGetRootContainer, renderComponent } from "~core/core";
 import { useSettings } from "~hooks/useSettings";
 import type { Tweet } from "~shared/tweets";
