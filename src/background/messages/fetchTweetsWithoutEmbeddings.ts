@@ -2,16 +2,15 @@ import type { PlasmoMessaging } from "@plasmohq/messaging";
 import { db } from "~background";
 
 const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
-  const key =
-    req.body.otherModel === "text-embedding-3-small"
-      ? "contentEmbedding"
-      : "contentEmbeddingLarge";
-
   const allTweets = await db.tweets.toArray();
-  const tweetsWithoutEmbeddings = allTweets.filter((tweet) => !tweet[key]);
-
+  const allTweetsWithContent = allTweets.filter((tweet) => tweet.content);
   return res.send({
-    count: tweetsWithoutEmbeddings.length,
+    "text-embedding-3-small": allTweetsWithContent.filter(
+      (tweet) => !tweet.contentEmbedding,
+    ).length,
+    "text-embedding-3-large": allTweetsWithContent.filter(
+      (tweet) => !tweet.contentEmbeddingLarge,
+    ).length,
   });
 };
 

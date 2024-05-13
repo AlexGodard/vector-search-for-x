@@ -32,7 +32,9 @@ void (async () => {
       (el.parentNode.parentNode.parentNode as HTMLElement).outerHTML,
     );
   } catch (error) {
-    console.warn("Failed to save gold verified badge:", error);
+    if (process.env.NODE_ENV === "development") {
+      console.warn("Failed to save gold verified badge:", error);
+    }
   }
 })();
 
@@ -151,11 +153,11 @@ export const getBody = async (content: string) => {
   return bodyElement;
 };
 
-export const getBodyWithPhoto = async (content: string, imageSrc: string) => {
+export const getBodyWithPhoto = async (tweet: Tweet, imageSrc: string) => {
   const tweetWithPhotoElement = await getTweetWithPhotoElement();
   const clone = tweetWithPhotoElement.cloneNode(true) as HTMLDivElement;
   const bodyElement = clone.querySelector('div[data-testid="tweetText"]');
-  bodyElement.textContent = content;
+  bodyElement.textContent = tweet.content;
   bodyElement.id = "injected-body-photo";
   const img = clone.querySelector(
     'div[data-testid="tweetPhoto"] img',
@@ -163,6 +165,8 @@ export const getBodyWithPhoto = async (content: string, imageSrc: string) => {
   img.src = imageSrc;
   (img.previousElementSibling as HTMLDivElement).style.backgroundImage =
     `url(${imageSrc})`;
+  clone.querySelector('div[data-testid="tweetPhoto"]').closest("a").href =
+    tweet.username + "/status/" + tweet.tweetId;
 
   const newDiv = document.createElement("div");
   newDiv.replaceChildren(

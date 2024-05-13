@@ -29,7 +29,7 @@ if (!window.location.pathname.includes("/status/")) {
       ) as HTMLDivElement;
       await localStorage.set("tweetWithoutPhotoElement", element.outerHTML);
     } catch (e) {
-      console.log("Didn't find tweetWithoutPhotoElement element in the DOM");
+      //console.log("Didn't find tweetWithoutPhotoElement element in the DOM");
     }
   })();
 }

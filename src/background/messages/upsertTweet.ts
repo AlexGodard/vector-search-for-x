@@ -24,21 +24,26 @@ const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
     return res.send({});
   }
   if (tweet.content) {
-    const embeddings = new OpenAIEmbeddings({
-      openAIApiKey: settings.openaiApiKey,
-      modelName: embeddingModel,
-    });
-    const documentRes = await embeddings.embedDocuments([tweet.content]);
-    const numTokens = tiktoken
-      .getEncoding("cl100k_base")
-      .encode(tweet.content).length;
-    await storage.set(
-      "numTokens",
-      Number((await storage.get("numTokens")) || 0) + numTokens,
-    );
+    try {
+      const embeddings = new OpenAIEmbeddings({
+        openAIApiKey: settings.openaiApiKey,
+        modelName: embeddingModel,
+      });
+      const documentRes = await embeddings.embedDocuments([tweet.content]);
+      const numTokens = tiktoken
+        .getEncoding("cl100k_base")
+        .encode(tweet.content).length;
+      await storage.set(
+        "numTokens",
+        Number((await storage.get("numTokens")) || 0) + numTokens,
+      );
 
-    await db.tweets.put({ ...tweet, [key]: documentRes[0] });
-    return res.send({});
+      await db.tweets.put({ ...tweet, [key]: documentRes[0] });
+      return res.send({});
+    } catch (error) {
+      await db.tweets.put(tweet);
+      return res.send({});
+    }
   }
 };
 

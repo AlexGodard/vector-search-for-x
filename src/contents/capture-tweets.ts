@@ -248,8 +248,9 @@ const parseTweetElement = async (tweetElement: Element) => {
       const thumbnailEl = await waitForElementInsideParent(
         cardWrapper,
         "img",
+        1000,
       ).catch((error) => {
-        console.error("Error waiting for thumbnail", error, cardWrapper);
+        // console.error("Error waiting for thumbnail", error, cardWrapper);
         return undefined;
       });
       const thumbnail = thumbnailEl?.getAttribute("src");

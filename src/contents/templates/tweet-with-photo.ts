@@ -40,7 +40,7 @@ if (!window.location.pathname.includes("/status/")) {
         element.parentElement.parentElement.outerHTML,
       );
     } catch (e) {
-      console.log("Didn't find tweetWithPhotoElement element in the DOM", e);
+      //console.log("Didn't find tweetWithPhotoElement element in the DOM", e);
     }
   })();
 }

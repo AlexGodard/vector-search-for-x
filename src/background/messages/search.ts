@@ -26,7 +26,6 @@ export const retrieveResults = async (
     };
   },
 ) => {
-  throw new Error("Daym");
   const key =
     filters.settings.openaiEmbeddingModel === "text-embedding-3-small"
       ? "contentEmbedding"
@@ -121,12 +120,15 @@ export const retrieveResults = async (
         conditions.push(!document.metadata.hasMedia);
       }
       if (filters.nameFilter) {
-        conditions.push(
-          document.metadata.displayName.includes(
-            filters.nameFilter as string,
-          ) ||
-            document.metadata.username.includes(filters.nameFilter as string),
-        );
+        const cond =
+          document.metadata.displayName
+            .toLowerCase()
+            .includes(filters.nameFilter.toLowerCase() as string) ||
+          document.metadata.username
+            .toLowerCase()
+            .includes(filters.nameFilter.toLowerCase() as string);
+        console.log(cond, document);
+        conditions.push(cond);
       }
       return conditions.every((condition) => condition);
     },

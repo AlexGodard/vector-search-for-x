@@ -3,10 +3,12 @@ import { EyeClosedIcon, EyeOpenIcon } from "@radix-ui/react-icons";
 import { cn } from "~utils";
 
 export interface InputProps
-  extends React.InputHTMLAttributes<HTMLInputElement> {}
+  extends React.InputHTMLAttributes<HTMLInputElement> {
+  wrapperClassName?: string;
+}
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, ...props }, ref) => {
+  ({ className, wrapperClassName, type, ...props }, ref) => {
     const [showPassword, setShowPassword] = React.useState(false);
     const togglePasswordVisibility = () => setShowPassword(!showPassword);
     const getType = () => {
@@ -16,7 +18,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       return type;
     };
     return (
-      <div className="relative">
+      <div className={cn("relative", wrapperClassName)}>
         <input
           data-1p-ignore
           type={getType()}

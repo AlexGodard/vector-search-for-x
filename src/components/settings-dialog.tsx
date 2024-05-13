@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { sendToBackground } from "@plasmohq/messaging";
 import { useStorage } from "@plasmohq/storage/dist/hook";
+import { CheckIcon } from "@radix-ui/react-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import RecreateEmbeddings from "~components/recreate-embeddings";
 import { Button } from "~components/ui/button";
@@ -35,13 +36,17 @@ import {
 } from "~components/ui/select";
 import { useSettings } from "~hooks/useSettings";
 import { storage } from "~storage";
-import { useForm } from "react-hook-form";
+import { cn } from "~utils";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 const formSchema = z.object({
   displayScores: z.boolean(),
   openaiApiKey: z.string(),
-  openaiEmbeddingModel: z.string(),
+  openaiEmbeddingModel: z.enum([
+    "text-embedding-3-small",
+    "text-embedding-3-large",
+  ]),
   maxNumberOfResults: z.number(),
   hideResultsUnder: z.number(),
   sendUsageStatistics: z.boolean(),
@@ -66,26 +71,23 @@ const SettingsDialog = ({
     defaultValues: settings,
   });
 
+  const fetchTweetsWithoutEmbeddings = useQuery({
+    queryKey: ["fetch-tweets-without-embeddings"],
+    queryFn: () =>
+      sendToBackground({
+        name: "fetchTweetsWithoutEmbeddings",
+      }),
+  });
+
   useEffect(() => {
     if (open) {
       form.reset(settings);
     }
   }, [open]);
 
-  const otherModel =
-    form.getValues().openaiEmbeddingModel === "text-embedding-3-small"
-      ? "text-embedding-3-large"
-      : "text-embedding-3-small";
-
-  const fetchTweetsWithoutEmbeddingsForOtherModel = useQuery({
-    queryKey: ["fetch-tweets-without-embeddings", otherModel],
-    queryFn: () =>
-      sendToBackground({
-        name: "fetchTweetsWithoutEmbeddings",
-        body: { otherModel },
-      }),
-  });
-
+  useEffect(() => {
+    void fetchTweetsWithoutEmbeddings.refetch();
+  }, [open, recreateEmbeddingsDialogOpen]);
   const [numTokens, setNumTokens] = useStorage(
     {
       key: "numTokens",
@@ -108,7 +110,41 @@ const SettingsDialog = ({
     },
   });
 
-  // 2. Define a submit handler.
+  const openaiApiKey = useWatch({
+    name: "openaiApiKey",
+    control: form.control,
+  });
+  const validateApiKey = useQuery({
+    queryKey: ["validate-api-key", openaiApiKey],
+    queryFn: () =>
+      fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${openaiApiKey}`,
+        },
+        body: JSON.stringify({
+          model: "gpt-3.5-turbo",
+          messages: [{ role: "user", content: "hello" }],
+        }),
+      }),
+    enabled: form.getFieldState("openaiApiKey").isDirty,
+  });
+
+  useEffect(() => {
+    if (!validateApiKey.isFetching && validateApiKey.isSuccess) {
+      if (validateApiKey.data.status === 401) {
+        form.setError(
+          "openaiApiKey",
+          { type: "custom", message: "Invalid API key." },
+          { shouldFocus: true },
+        );
+      } else {
+        form.clearErrors("openaiApiKey");
+      }
+    }
+  }, [validateApiKey.isFetching, validateApiKey.isSuccess]);
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     await setSettings(values);
     setOpen(false);
@@ -125,9 +161,7 @@ const SettingsDialog = ({
           }
           setRecreateEmbeddingsDialogOpen(undefined);
         }}
-        missingEmbeddingsOnOtherModel={
-          fetchTweetsWithoutEmbeddingsForOtherModel.data?.count
-        }
+        openaiApiKey={openaiApiKey}
       />
       <Dialog open={open} onOpenChange={(value) => setOpen(value)}>
         <DialogTrigger asChild>
@@ -146,7 +180,7 @@ const SettingsDialog = ({
                   <FormField
                     control={form.control}
                     name="openaiApiKey"
-                    render={({ field }) => (
+                    render={({ field, fieldState }) => (
                       <FormItem>
                         <FormLabel>
                           OpenAI API Key{" "}
@@ -159,11 +193,31 @@ const SettingsDialog = ({
                           </a>
                         </FormLabel>
                         <FormControl>
-                          <Input
-                            type="password"
-                            placeholder="sk-proj-..."
-                            {...field}
-                          />
+                          <div className="flex w-full items-center space-x-2">
+                            <Input
+                              wrapperClassName="w-full"
+                              type="password"
+                              placeholder="sk-proj-..."
+                              {...field}
+                              onChange={(e) => {
+                                console.log(
+                                  "This stuff is fire",
+                                  e.target.value,
+                                );
+                                field.onChange(e.target.value);
+                              }}
+                            />
+                            <CheckIcon
+                              className={cn(
+                                "h-6 w-6",
+                                field.value &&
+                                  !fieldState.error &&
+                                  !validateApiKey.isFetching
+                                  ? "visible"
+                                  : "invisible",
+                              )}
+                            />
+                          </div>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -171,6 +225,11 @@ const SettingsDialog = ({
                   />
 
                   <FormField
+                    disabled={Boolean(
+                      form.getFieldState("openaiApiKey").error ||
+                        !form.getValues("openaiApiKey") ||
+                        validateApiKey.isFetching,
+                    )}
                     control={form.control}
                     name="openaiEmbeddingModel"
                     render={({ field }) => (
@@ -178,28 +237,29 @@ const SettingsDialog = ({
                         <FormLabel>Embedding Model</FormLabel>
                         <FormControl>
                           <Select
+                            disabled={field.disabled}
                             onValueChange={async (
                               value:
                                 | "text-embedding-3-small"
                                 | "text-embedding-3-large",
                             ) => {
                               if (
-                                fetchTweetsWithoutEmbeddingsForOtherModel.data
-                                  .count > 0
+                                fetchTweetsWithoutEmbeddings.data?.[value] > 0
                               ) {
                                 setRecreateEmbeddingsDialogOpen(value);
+                                field.onChange(field.value);
                               } else {
                                 field.onChange(value);
                               }
                             }}
-                            value={field.value}
+                            value={field.value || ""}
                           >
                             <SelectTrigger className="w-[260px]">
-                              <SelectValue placeholder="Select an embedding model" />
+                              <SelectValue placeholder="Select a model" />
                             </SelectTrigger>
                             <SelectContent id={"openaiEmbeddingModel"}>
                               <SelectGroup>
-                                <SelectLabel>Embedding Model</SelectLabel>
+                                <SelectLabel>Embedding Models</SelectLabel>
                                 <SelectItem value="text-embedding-3-small">
                                   text-embedding-3-small
                                 </SelectItem>

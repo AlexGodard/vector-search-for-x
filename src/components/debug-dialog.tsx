@@ -40,7 +40,7 @@ const DebugDialog = () => {
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="link" className="h-auto p-0 text-[rgb(29,155,240)]">
-          Debuggg
+          Debug
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-xl">

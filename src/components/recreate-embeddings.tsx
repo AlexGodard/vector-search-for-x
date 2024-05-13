@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { sendToBackground } from "@plasmohq/messaging";
-import { useStorage } from "@plasmohq/storage/dist/hook";
 import { ReloadIcon } from "@radix-ui/react-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "~components/ui/button";
@@ -14,27 +13,19 @@ import {
 } from "~components/ui/dialog";
 import { Label } from "~components/ui/label";
 import { RadioGroup, RadioGroupItem } from "~components/ui/radio-group";
-import { storage } from "~storage";
 import { cx } from "class-variance-authority";
 
 const RecreateEmbeddings = ({
   embeddingModel,
   open,
   onClose,
-  missingEmbeddingsOnOtherModel,
+  openaiApiKey,
 }: {
   embeddingModel: string;
   open: boolean;
   onClose: (refresh?: boolean) => void;
-  missingEmbeddingsOnOtherModel: number;
+  openaiApiKey: string;
 }) => {
-  const [, setOpenaiEmbeddingModel] = useStorage(
-    {
-      key: "openaiEmbeddingModel",
-      instance: storage,
-    },
-    (value) => value || "text-embedding-3-small",
-  );
   const { data: meta } = useQuery({
     queryKey: ["meta"],
     queryFn: () => sendToBackground({ name: "meta" }),
@@ -42,6 +33,14 @@ const RecreateEmbeddings = ({
   const [choice, setChoice] = useState<"create-embeddings" | "clear-history">(
     undefined,
   );
+
+  const fetchTweetsWithoutEmbeddings = useQuery({
+    queryKey: ["fetch-tweets-without-embeddings"],
+    queryFn: () =>
+      sendToBackground({
+        name: "fetchTweetsWithoutEmbeddings",
+      }),
+  });
 
   const calculateCost = (count: number) => {
     // Define costs per million tokens for different models
@@ -69,9 +68,11 @@ const RecreateEmbeddings = ({
   const createEmbeddings = useMutation({
     mutationKey: ["create-embeddings"],
     mutationFn: () =>
-      sendToBackground({ name: "createEmbeddings", body: { embeddingModel } }),
+      sendToBackground({
+        name: "createEmbeddings",
+        body: { embeddingModel, openaiApiKey },
+      }),
     onSuccess: async () => {
-      void setOpenaiEmbeddingModel(embeddingModel);
       onClose(true);
     },
   });
@@ -80,7 +81,6 @@ const RecreateEmbeddings = ({
     mutationKey: ["clear-history"],
     mutationFn: () => sendToBackground({ name: "resetDatabase" }),
     onSuccess: async () => {
-      void setOpenaiEmbeddingModel(embeddingModel);
       onClose(true);
     },
   });
@@ -129,13 +129,17 @@ const RecreateEmbeddings = ({
           >
             <div className="space-y-2">
               <Label htmlFor="create-embeddings" className="block">
-                Create {missingEmbeddingsOnOtherModel} embeddings
+                Create {fetchTweetsWithoutEmbeddings.data?.[embeddingModel]}{" "}
+                embeddings
               </Label>
               <Label
                 htmlFor="create-embeddings"
                 className="block font-medium text-muted-foreground"
               >
-                Will cost around ${calculateCost(missingEmbeddingsOnOtherModel)}
+                Will cost around $
+                {calculateCost(
+                  fetchTweetsWithoutEmbeddings.data?.[embeddingModel],
+                )}
               </Label>
             </div>
             <RadioGroupItem value="create-embeddings" id="create-embeddings" />

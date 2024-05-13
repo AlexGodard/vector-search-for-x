@@ -1,0 +1,10 @@
+{
+  "$schema": "https://github.com/PlasmoHQ/bpp/raw/main/keys.schema.json",
+  "chrome": {
+    "zip": "chromium_addon_{version}.zip",
+    "clientId": "1280623",
+    "clientSecret": "1!9us4",
+    "refreshToken": "7&as$a89",
+    "extId": "akszypg"
+  }
+}

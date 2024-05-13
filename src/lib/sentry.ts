@@ -8,6 +8,10 @@ Sentry.init({
     const settings = await getSettings();
 
     if (settings.sendUsageStatistics) {
+      console.log(event);
+      if (event.message.includes("Receiving end does not exist")) {
+        return null;
+      }
       return event;
     }
     return null;

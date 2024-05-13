@@ -48,19 +48,15 @@ import { storage } from "~storage";
 import { cn } from "~utils";
 import { cx } from "class-variance-authority";
 import cssText from "data-text:~styles.css";
-import type {
-  PlasmoCSConfig,
-  PlasmoGetShadowHostId,
-  PlasmoRender,
-} from "plasmo";
+import type { PlasmoCSConfig, PlasmoRender } from "plasmo";
 import qs from "qs";
 
 import "~lib/sentry";
 
-import { sentry } from "~lib/sentry";
+import useIsTopTap from "~hooks/useIsTopTap";
 
 export const config: PlasmoCSConfig = {
-  matches: ["https://twitter.com/*"],
+  matches: ["https://twitter.com/*", "https://x.com/*"],
 };
 
 export const getRootContainer = () => coreGetRootContainer(App);
@@ -87,6 +83,7 @@ const PlasmoOverlay = () => {
     instance: storage,
   });
   const theme = useTheme();
+  const isTopTab = useIsTopTap();
 
   const client = useQueryClient();
   const { data, isPending } = useQuery({
@@ -102,7 +99,7 @@ const PlasmoOverlay = () => {
     if (loaded && !settings) {
       setSettings({
         openaiApiKey: "",
-        openaiEmbeddingModel: "text-embedding-3-large",
+        // openaiEmbeddingModel: "text-embedding-3-large",
         sendUsageStatistics: false,
         displayScores: true,
         maxNumberOfResults: 10,
@@ -117,20 +114,16 @@ const PlasmoOverlay = () => {
 
   const [nameFilter, setNameFilter] = useState("");
   const debouncedNameFilter = useDebounce(nameFilter, 500);
-  const [url, setUrl] = useState<string>(window.location.href);
-  const isOnTopTab =
-    url.includes("/search?") &&
-    (!url.includes("&f=") || url.includes("&f=top"));
-  const query = qs.parse(new URL(url).search, {
+  const query = qs.parse(window.location.search, {
     ignoreQueryPrefix: true,
     strictNullHandling: true,
   });
 
   useEffect(() => {
-    if (!isOnTopTab) {
+    if (!isTopTab) {
       setOpened(false);
     }
-  }, [isOnTopTab]);
+  }, [isTopTab]);
 
   const loadingElement = useQuery({
     queryKey: ["elements"],
@@ -140,12 +133,14 @@ const PlasmoOverlay = () => {
   });
 
   const q = query?.q;
+  const [input, setInput] = useState<string>(q as string);
 
+  const debouncedInput = useDebounce(input, 500);
   const queryKey = [
     "search",
     debouncedNameFilter,
     contentFilter,
-    q,
+    debouncedInput,
     JSON.stringify(settings),
   ];
   const searchQuery = useQuery({
@@ -155,7 +150,7 @@ const PlasmoOverlay = () => {
       const result = await sendToBackground({
         name: "search",
         body: {
-          q,
+          q: debouncedInput,
           nameFilter: debouncedNameFilter,
           contentFilter,
           settings,
@@ -227,7 +222,7 @@ const PlasmoOverlay = () => {
               ${(await getUserName(tweetTemplate, tweet)).outerHTML}
               ${
                 (srcs.length > 0
-                  ? await getBodyWithPhoto(tweet.content, srcs[0])
+                  ? await getBodyWithPhoto(tweet, srcs[0])
                   : await getBody(tweet.content)
                 ).outerHTML
               }
@@ -247,25 +242,46 @@ const PlasmoOverlay = () => {
     void work();
   }, [searchQuery.isFetching, searchQuery.isSuccess, ...queryKey]);
 
-  // Set up chrome event listener
-  // chrome.runtime.onMessage.addListener(handleMessage);
   useEffect(() => {
-    function handleMessage(request, sender, sendResponse) {
-      if (request.type === "url-changed") {
-        setUrl(request.url);
-      }
-      // You can conditionally send a response back
-      sendResponse({ status: "Message received" });
-    }
+    const intervalId = setInterval(() => {
+      const inputElement = document.querySelector(
+        'input[data-testid="SearchBox_Search_Input"]',
+      );
+      const handleInputChange = (event) => {
+        setInput(event.target.value);
+        // Additional actions based on input
+      };
 
-    // Add message listener
-    chrome.runtime.onMessage.addListener(handleMessage);
+      inputElement.addEventListener("input", handleInputChange);
+      clearInterval(intervalId);
 
-    // Clean up
-    return () => {
-      chrome.runtime.onMessage.removeListener(handleMessage);
-    };
-  }, []); // Empty dependency array ensures this effect runs only once
+      return () => {
+        inputElement.removeEventListener("input", handleInputChange);
+      };
+    }, 100);
+
+    return () => clearInterval(intervalId);
+  }, []);
+
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      const inputElement = document.querySelector(
+        'div[data-testid="ScrollSnap-List"]',
+      );
+      const handleInputChange = (event) => {
+        setInput(event.target.value);
+      };
+
+      inputElement.addEventListener("input", handleInputChange);
+      clearInterval(intervalId);
+
+      return () => {
+        inputElement.removeEventListener("input", handleInputChange);
+      };
+    }, 100);
+
+    return () => clearInterval(intervalId);
+  }, []);
 
   if (!loaded || !settings) {
     return null;
@@ -275,8 +291,8 @@ const PlasmoOverlay = () => {
     <div
       className={cx(
         "w-full overflow-hidden transition-[height]",
-        isOnTopTab && !opened && "h-[60px]",
-        !isOnTopTab && "h-0",
+        isTopTab && !opened && "h-[60px]",
+        !isTopTab && "h-0",
       )}
     >
       <div className={cn("z-0 w-full")}>
@@ -314,7 +330,9 @@ const PlasmoOverlay = () => {
                         value={nameFilter}
                       />
                       <SettingsDialog settings={settings} />
-                      <DebugDialog />
+                      {process.env.NODE_ENV === "development" && (
+                        <DebugDialog />
+                      )}
                     </div>
                     <div className="flex space-x-4 py-4">
                       <div className="items-top flex space-x-2">
@@ -358,9 +376,10 @@ const PlasmoOverlay = () => {
                         {isPending
                           ? "Loading post counts..."
                           : data.count.toLocaleString() +
-                            " posts (" +
-                            settings.openaiEmbeddingModel +
-                            ")"}
+                            " posts" +
+                            (settings.openaiEmbeddingModel
+                              ? " (" + settings.openaiEmbeddingModel + ")"
+                              : "")}
                       </div>
                     </div>
                   </div>

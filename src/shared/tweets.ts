@@ -48,7 +48,7 @@ export const tweetSchema = z
         username: z.string(),
         displayName: z.string(),
         timestamp: z.string(),
-        content: z.string(),
+        content: z.string().optional(),
         mediaElements: z.array(mediaElementSchema),
         verified: z.boolean(),
         goldVerified: z.boolean(),
@@ -58,7 +58,7 @@ export const tweetSchema = z
     embeddedLink: z
       .object({
         href: z.string().url().optional(),
-        thumbnail: z.string().url(),
+        thumbnail: z.string().url().optional(),
         caption: z.string().optional(),
         domain: z.string().optional(),
         title: z.string().optional(),

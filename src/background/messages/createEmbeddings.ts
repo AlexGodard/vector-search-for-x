@@ -2,7 +2,6 @@ import { OpenAIEmbeddings } from "@langchain/openai";
 import type { PlasmoMessaging } from "@plasmohq/messaging";
 import { db } from "~background";
 import { storage } from "~storage";
-import { getSettings } from "~utils";
 import tiktoken from "js-tiktoken";
 
 const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
@@ -15,9 +14,8 @@ const handler: PlasmoMessaging.MessageHandler = async (req, res) => {
   const allTweets = await db.tweets.toArray();
   const tweetsWithoutEmbeddings = allTweets.filter((tweet) => !tweet[key]);
 
-  const settings = await getSettings();
   const embeddings = new OpenAIEmbeddings({
-    openAIApiKey: settings.openaiApiKey,
+    openAIApiKey: req.body.openaiApiKey,
     modelName: embeddingModel,
   });
   const tweetsWithContent = tweetsWithoutEmbeddings.filter(

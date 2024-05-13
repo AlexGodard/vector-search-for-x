@@ -1,19 +1,18 @@
 {
-  "name": "@acme/tweetmind",
-  "displayName": "Example dir",
+  "name": "@acme/vector-search-for-x",
+  "displayName": "Vector Search for X (formerly Twitter)",
   "version": "0.0.1",
-  "description": "A basic Plasmo extension.",
-  "author": "Plasmo Corp. <foss@plasmo.com>",
+  "description": "Automatically vectorize tweets you've seen so you can actually find them later.",
+  "author": "Alexandre Godard <alexandre@godard.me>",
   "scripts": {
     "dev": "plasmo dev",
-    "build": "plasmo build --source-maps",
-    "build:new": "plasmo build && npm run sentry:sourcemaps",
+    "build": "plasmo build --source-maps --hoist&& npm run sentry:sourcemaps",
     "package": "plasmo package",
     "clean": "rm -rf .turbo node_modules",
     "lint": "eslint .",
     "format": "prettier --check \"**/*.{js,ts,json}\"",
     "typecheck": "tsc --noEmit",
-    "sentry:sourcemaps": "sentry-cli sourcemaps inject --org alexandre-godard --project javascript-react ./build && sentry-cli sourcemaps upload --org alexandre-godard --project javascript-react ./build"
+    "sentry:sourcemaps": "sentry-cli sourcemaps inject --org alexandre-godard --project news ./build/chrome-mv3-prod && sentry-cli sourcemaps upload --org alexandre-godard --project news ./build/chrome-mv3-prod"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.3.4",
@@ -40,7 +39,7 @@
     "dexie": "^4.0.1",
     "js-tiktoken": "^1.0.11",
     "langchain": "^0.1.32",
-    "plasmo": "0.85.2",
+    "plasmo": "0.86.2",
     "qs": "^6.12.0",
     "react": "18.2.0",
     "react-dom": "18.2.0",
@@ -74,9 +73,6 @@
   },
   "prettier": "@acme/prettier-config",
   "manifest": {
-    "host_permissions": [
-      "https://twitter.com/*"
-    ],
     "permissions": [
       "unlimitedStorage",
       "tabs"
