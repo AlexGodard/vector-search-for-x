@@ -15,8 +15,8 @@
     "sentry:sourcemaps": "sentry-cli sourcemaps inject --org alexandre-godard --project vector-search-for-x ./build/chrome-mv3-prod && sentry-cli sourcemaps upload --org alexandre-godard --project vector-search-for-x ./build/chrome-mv3-prod"
   },
   "dependencies": {
-    "@hookform/resolvers": "^3.3.4",
-    "@langchain/openai": "^0.0.29",
+    "@hookform/resolvers": "^3.4.0",
+    "@langchain/openai": "^0.0.30",
     "@plasmohq/messaging": "^0.6.2",
     "@plasmohq/storage": "^1.10.0",
     "@radix-ui/react-accordion": "^1.1.2",
@@ -31,7 +31,7 @@
     "@radix-ui/react-slot": "^1.0.2",
     "@sentry/cli": "^2.31.2",
     "@sentry/react": "^8.0.0",
-    "@tanstack/react-query": "^5.36.0",
+    "@tanstack/react-query": "^5.36.1",
     "@uidotdev/usehooks": "^2.4.1",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
