@@ -6,7 +6,7 @@
   "author": "Alexandre Godard <alexandre@godard.me>",
   "scripts": {
     "dev": "plasmo dev",
-    "build": "plasmo build --source-maps --hoist&& npm run sentry:sourcemaps",
+    "build": "plasmo build --source-maps --hoist && npm run sentry:sourcemaps",
     "package": "plasmo package",
     "clean": "rm -rf .turbo node_modules",
     "lint": "eslint .",
