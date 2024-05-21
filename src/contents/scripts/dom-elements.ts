@@ -271,17 +271,17 @@ export const getInteractionsSection = (
       .querySelector('div[role="group"]')
       .parentElement.parentElement.cloneNode(true) as HTMLDivElement;
     setDeepestLastBranchLeafText(
-      group.querySelector('div[data-testid="reply"]'),
+      group.querySelector('[data-testid="reply"]'),
       interactions.replies
         ? compactNumber(interactions.replies).toString()
         : "",
     );
     setDeepestLastBranchLeafText(
-      group.querySelector('div[data-testid="like"]'),
+      group.querySelector('[data-testid="like"]'),
       interactions.likes ? compactNumber(interactions.likes).toString() : "",
     );
     setDeepestLastBranchLeafText(
-      group.querySelector('div[data-testid="retweet"]'),
+      group.querySelector('[data-testid="retweet"]'),
       interactions.retweets
         ? compactNumber(interactions.retweets).toString()
         : "",

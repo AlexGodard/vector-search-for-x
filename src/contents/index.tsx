@@ -22,6 +22,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import CapturedElementsChecklist from "~components/captured-elements-checklist";
 import DebugDialog from "~components/debug-dialog";
 import SettingsDialog from "~components/settings-dialog";
 import {
@@ -42,7 +43,10 @@ import {
   getUserName,
 } from "~contents/scripts/dom-elements";
 import { coreGetRootContainer, renderComponent } from "~core/core";
+import { useCapturedDOMElements } from "~hooks/useDOMElements";
+import useIsTopTap from "~hooks/useIsTopTap";
 import { useSettings } from "~hooks/useSettings";
+import { sentry } from "~lib/sentry";
 import type { Tweet } from "~shared/tweets";
 import { storage } from "~storage";
 import { cn } from "~utils";
@@ -50,10 +54,7 @@ import { cx } from "class-variance-authority";
 import cssText from "data-text:~styles.css";
 import type { PlasmoCSConfig, PlasmoRender } from "plasmo";
 import qs from "qs";
-
-import "~lib/sentry";
-
-import useIsTopTap from "~hooks/useIsTopTap";
+import { ErrorBoundary } from "react-error-boundary";
 
 export const config: PlasmoCSConfig = {
   matches: ["https://twitter.com/*", "https://x.com/*"],
@@ -77,6 +78,7 @@ const PlasmoOverlay = () => {
   const [opened, setOpened] = useState(false);
   const ref = useRef();
 
+  const capturedDOMElements = useCapturedDOMElements();
   const [settings, setSettings] = useSettings();
   const [loaded, setLoaded] = useStorage({
     key: "storage",
@@ -143,6 +145,9 @@ const PlasmoOverlay = () => {
     debouncedInput,
     JSON.stringify(settings),
   ];
+  const allDOMElementsCaptured = Object.values(capturedDOMElements).every(
+    (capturedDOMElements) => Boolean(capturedDOMElements),
+  );
   const searchQuery = useQuery({
     queryKey,
     queryFn: async () => {
@@ -162,7 +167,7 @@ const PlasmoOverlay = () => {
       return result.data;
     },
     staleTime: Infinity,
-    enabled: Boolean(opened && settings.openaiApiKey),
+    enabled: Boolean(opened && settings.openaiApiKey && allDOMElementsCaptured),
   });
 
   const [searchResults, setSearchResults] = useState<
@@ -384,13 +389,16 @@ const PlasmoOverlay = () => {
                     </div>
                   </div>
                   <div id="wrapper" className="z-10 w-full">
-                    {searchQuery.isFetching && loadingElement.isSuccess ? (
+                    {searchQuery.isFetching &&
+                    loadingElement.isSuccess &&
+                    allDOMElementsCaptured ? (
                       <div
                         dangerouslySetInnerHTML={{
                           __html: loadingElement.data.outerHTML,
                         }}
                       ></div>
                     ) : null}
+                    {!allDOMElementsCaptured && <CapturedElementsChecklist />}
                     {!settings.openaiApiKey && (
                       <div className="flex h-36 w-full flex-col items-center justify-center p-6">
                         <GearIcon className="h-16 w-16 text-gray-400" />
@@ -425,6 +433,19 @@ const PlasmoOverlay = () => {
                         </h3>
                       </div>
                     ) : null}
+                    {searchQuery.isSuccess &&
+                    !searchQuery.isFetching &&
+                    searchQuery.data?.length > 0 &&
+                    !searchResults &&
+                    allDOMElementsCaptured ? (
+                      <div className="flex h-36 w-full flex-col items-center justify-center">
+                        <ExclamationTriangleIcon className="h-16 w-16 text-gray-400" />
+                        <h3 className="mt-2 text-xl font-semibold">
+                          An unexpected error occurred.
+                        </h3>
+                      </div>
+                    ) : null}
+
                     {searchQuery.isSuccess &&
                     !searchQuery.isFetching &&
                     searchQuery.data?.length === 0 ? (
@@ -475,11 +496,13 @@ const PlasmoOverlay = () => {
 
 const App = () => {
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <PlasmoOverlay />
-      </ThemeProvider>
-    </QueryClientProvider>
+    <ErrorBoundary fallback={<div>Something went wrong</div>}>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <PlasmoOverlay />
+        </ThemeProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 };
 

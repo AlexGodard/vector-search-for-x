@@ -1,13 +1,8 @@
 import { Document } from "@langchain/core/documents";
-import { ChatPromptTemplate } from "@langchain/core/prompts";
-import { RunnableLambda } from "@langchain/core/runnables";
-import { ChatOpenAI, OpenAIEmbeddings } from "@langchain/openai";
+import { OpenAIEmbeddings } from "@langchain/openai";
 import type { PlasmoMessaging } from "@plasmohq/messaging";
 import { sentry } from "~lib/sentry";
-import { storage } from "~storage";
 import { MemoryVectorStore } from "langchain/vectorstores/memory";
-import qs from "qs";
-import { z } from "zod";
 
 import { db } from "..";
 

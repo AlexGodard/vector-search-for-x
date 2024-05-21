@@ -244,6 +244,7 @@ const parseTweetElement = async (tweetElement: Element) => {
     const smallMedia = cardWrapper.querySelector(
       '[data-testid="card.layoutSmall.media"]',
     );
+    const href = cardWrapper.querySelector("a")?.getAttribute("href");
     if (smallMedia) {
       const thumbnailEl = await waitForElementInsideParent(
         cardWrapper,
@@ -261,7 +262,7 @@ const parseTweetElement = async (tweetElement: Element) => {
       const title = meta[2]?.textContent;
       const description = meta[4]?.textContent;
       embeddedLink = {
-        href: cardWrapper.querySelector("a")?.getAttribute("href"),
+        href,
         thumbnail,
         domain,
         title,
@@ -272,7 +273,6 @@ const parseTweetElement = async (tweetElement: Element) => {
       await waitForElementInsideParent(cardWrapper, "img").catch((error) => {
         console.error("Error waiting for thumbnailsdsss", error, cardWrapper);
       });
-      const href = cardWrapper.querySelector("a")?.getAttribute("href");
       const thumbnail = cardWrapper.querySelector("img")?.getAttribute("src");
       const caption = cardWrapper.querySelector("span")?.textContent;
 
@@ -353,7 +353,12 @@ async function handleTweet(tweetNode: Element) {
   } catch (error) {
     console.warn(error);
     if (error instanceof z.ZodError && error.errors.length < 4) {
-      console.error("Validation failed", error, tweetData);
+      console.error(
+        "Validation failed",
+        error,
+        JSON.stringify(error.errors),
+        tweetData,
+      );
     }
   }
 }

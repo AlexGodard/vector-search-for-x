@@ -57,7 +57,7 @@ export const tweetSchema = z
     companyImage: z.string().url().optional(),
     embeddedLink: z
       .object({
-        href: z.string().url().optional(),
+        href: z.string().optional(),
         thumbnail: z.string().url().optional(),
         caption: z.string().optional(),
         domain: z.string().optional(),
