@@ -4,6 +4,7 @@
   "version": "0.0.4",
   "description": "Automatically vectorize tweets you've seen so you can actually find them later.",
   "author": "Alexandre Godard <alexandre@godard.me>",
+  "type": "module",
   "scripts": {
     "dev": "plasmo dev",
     "build": "plasmo build --source-maps && npm run sentry:sourcemaps",
@@ -43,8 +44,8 @@
     "langchain": "^0.2.3",
     "plasmo": "0.86.3",
     "qs": "^6.12.1",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "react-error-boundary": "^4.0.13",
     "react-hook-form": "^7.51.5",
     "tailwind-merge": "^2.3.0",
@@ -58,21 +59,15 @@
     "@acme/remix-config": "workspace:*",
     "@acme/tailwind-config": "workspace:*",
     "@acme/tsconfig": "workspace:*",
-    "@ianvs/prettier-plugin-sort-imports": "4.2.1",
-    "@types/chrome": "0.0.268",
-    "@types/node": "20.12.13",
-    "@types/react": "18.3.3",
-    "@types/react-dom": "18.3.0",
+    "@ianvs/prettier-plugin-sort-imports": "^4.2.1",
+    "@types/chrome": "^0.0.268",
+    "@types/node": "^20.12.13",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
     "autoprefixer": "^10.4.19",
     "postcss": "^8.4.38",
-    "prettier": "3.2.5",
-    "typescript": "5.4.5"
-  },
-  "eslintConfig": {
-    "root": true,
-    "extends": [
-      "@acme/eslint-config/base"
-    ]
+    "prettier": "^3.2.5",
+    "typescript": "^5.4.5"
   },
   "prettier": "@acme/prettier-config",
   "manifest": {
