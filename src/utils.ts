@@ -1,6 +1,7 @@
 import { settingsSchema } from "~shared/settings";
 import { storage } from "~storage";
-import { clsx, type ClassValue } from "clsx";
+import { clsx } from "clsx";
+import type { ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { z } from "zod";
 

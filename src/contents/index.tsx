@@ -134,7 +134,7 @@ const PlasmoOverlay = () => {
     },
   });
 
-  const q = query?.q;
+  const q = query.q;
   const [input, setInput] = useState<string>(q as string);
 
   const debouncedInput = useDebounce(input, 500);

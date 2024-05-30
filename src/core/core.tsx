@@ -11,7 +11,7 @@ export const coreGetRootContainer = (Component: React.FC) =>
     const checkInterval = setInterval(() => {
       const rootContainerParent = document.querySelector(
         `div[data-testid='primaryColumn'] > div`,
-      ) as HTMLElement;
+      );
       if (
         rootContainerParent &&
         window.location.pathname === "/search" &&
@@ -31,7 +31,7 @@ export const coreGetRootContainer = (Component: React.FC) =>
  */
 export const observeDOM = (Component: React.FC) => {
   let first = true;
-  let observer = new MutationObserver((mutations) => {
+  const observer = new MutationObserver((mutations) => {
     // Don't render on first observation to prevent duplicate
     if (first) {
       first = false;
@@ -45,7 +45,7 @@ export const observeDOM = (Component: React.FC) => {
     const myComp = document.getElementById("#app");
     const rootContainerParent = document.querySelector(
       `div[data-testid='primaryColumn'] > div`,
-    ) as HTMLElement;
+    );
 
     // Only render if the component doesn't exist, but the parent does
     if (

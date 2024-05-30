@@ -28,7 +28,7 @@ const client = new BrowserClient({
   async beforeSend(event) {
     const settings = await getSettings();
     if (settings.sendUsageStatistics) {
-      if (event.message?.includes("Receiving end does not exist")) {
+      if (event.message.includes("Receiving end does not exist")) {
         return null;
       }
       return event;

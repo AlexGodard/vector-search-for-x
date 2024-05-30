@@ -159,9 +159,7 @@ export const getBodyWithPhoto = async (tweet: Tweet, imageSrc: string) => {
   const bodyElement = clone.querySelector('div[data-testid="tweetText"]');
   bodyElement.textContent = tweet.content;
   bodyElement.id = "injected-body-photo";
-  const img = clone.querySelector(
-    'div[data-testid="tweetPhoto"] img',
-  ) as HTMLImageElement;
+  const img = clone.querySelector('div[data-testid="tweetPhoto"] img');
   img.src = imageSrc;
   (img.previousElementSibling as HTMLDivElement).style.backgroundImage =
     `url(${imageSrc})`;
@@ -188,8 +186,8 @@ export const getUserName = async (
   aTags[0].querySelectorAll("img").forEach((img) => img.remove());
   aTags[0]
     .querySelector('svg[data-testid="icon-verified"]')
-    ?.closest("div[dir]")
-    ?.remove();
+    .closest("div[dir]")
+    .remove();
   Array.from(
     aTags[0].querySelector("div[dir]").firstElementChild.children,
   ).forEach((el, i) => {

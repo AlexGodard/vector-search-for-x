@@ -107,7 +107,7 @@ export const retrieveResults = async (
     embeddedSearchTerm,
     filters.settings.maxNumberOfResults,
     (document) => {
-      let conditions = [];
+      const conditions = [];
       if (filters.contentFilter === "has-media") {
         conditions.push(document.metadata.hasMedia);
       }
@@ -118,10 +118,10 @@ export const retrieveResults = async (
         const cond =
           document.metadata.displayName
             .toLowerCase()
-            .includes(filters.nameFilter.toLowerCase() as string) ||
+            .includes(filters.nameFilter.toLowerCase()) ||
           document.metadata.username
             .toLowerCase()
-            .includes(filters.nameFilter.toLowerCase() as string);
+            .includes(filters.nameFilter.toLowerCase());
         console.log(cond, document);
         conditions.push(cond);
       }
