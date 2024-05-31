@@ -1,14 +1,15 @@
-import { useStorage } from "@plasmohq/storage/dist/hook";
-import { Button } from "~components/ui/button";
+import { useStorage } from "@plasmohq/storage/hook";
+import { localStorage } from "~storage";
+
+import { Button } from "@acme/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "~components/ui/dialog";
-import { ScrollArea } from "~components/ui/scroll-area";
-import { localStorage } from "~storage";
+} from "@acme/ui/dialog";
+import { ScrollArea } from "@acme/ui/scroll-area";
 
 const DebugDialog = () => {
   const [tweetWithoutPhotoElement] = useStorage({

@@ -1,8 +1,10 @@
 {
-  "extends": "plasmo/templates/tsconfig.base",
+  "extends": ["@acme/tsconfig/base.json"],
   "exclude": ["node_modules"],
   "include": [".plasmo/index.d.ts", "./**/*.ts", "./**/*.tsx"],
   "compilerOptions": {
+    "lib": ["dom", "dom.iterable", "ES2022"],
+    "jsx": "preserve",
     "paths": {
       "~*": ["./src/*"]
     },

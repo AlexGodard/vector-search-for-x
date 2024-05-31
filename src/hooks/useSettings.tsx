@@ -1,8 +1,9 @@
-import { useStorage } from "@plasmohq/storage/dist/hook";
+import { useStorage } from "@plasmohq/storage/hook";
+import type { Settings } from "~shared/settings";
 import { storage } from "~storage";
 
 export const useSettings = () => {
-  const [settings, setSettings] = useStorage({
+  const [settings, setSettings] = useStorage<Settings>({
     key: "settings",
     instance: storage,
   });

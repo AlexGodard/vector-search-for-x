@@ -108,9 +108,9 @@ const parseTweetElement = async (tweetElement: Element) => {
     });
 
     if (mediaElement?.tagName === "IMG") {
-      const imageUrl = mediaElement?.closest("a")?.getAttribute("href");
-      const imageSrc = mediaElement?.getAttribute("src");
-      const imageAltText = mediaElement?.getAttribute("alt");
+      const imageUrl = mediaElement.closest("a")?.getAttribute("href");
+      const imageSrc = mediaElement.getAttribute("src");
+      const imageAltText = mediaElement.getAttribute("alt");
       mediaElements.push({
         url: imageUrl,
         alt: imageAltText,
@@ -121,12 +121,12 @@ const parseTweetElement = async (tweetElement: Element) => {
     }
 
     if (mediaElement?.tagName === "VIDEO") {
-      const videoThumbnail = mediaElement?.getAttribute("poster");
+      const videoThumbnail = mediaElement.getAttribute("poster");
 
       // Getting the source URL from the video element directly
-      const videoUrl = mediaElement?.getAttribute("src");
+      const videoUrl = mediaElement.getAttribute("src");
       const videoSrc = mediaElement
-        ?.querySelector("source")
+        .querySelector("source")
         ?.getAttribute("src");
       mediaElements.push({
         src: videoSrc || videoUrl,

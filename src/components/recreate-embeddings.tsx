@@ -2,7 +2,9 @@ import { useState } from "react";
 import { sendToBackground } from "@plasmohq/messaging";
 import { ReloadIcon } from "@radix-ui/react-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Button } from "~components/ui/button";
+import { cx } from "class-variance-authority";
+
+import { Button } from "@acme/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,10 +12,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "~components/ui/dialog";
-import { Label } from "~components/ui/label";
-import { RadioGroup, RadioGroupItem } from "~components/ui/radio-group";
-import { cx } from "class-variance-authority";
+} from "@acme/ui/dialog";
+import { Label } from "@acme/ui/label";
+import { RadioGroup, RadioGroupItem } from "@acme/ui/radio-group";
 
 const RecreateEmbeddings = ({
   embeddingModel,
@@ -113,7 +114,7 @@ const RecreateEmbeddings = ({
         <RadioGroup
           value={choice}
           onValueChange={(value) => {
-            setChoice(value as any);
+            setChoice(value);
           }}
           className="w-full grid-cols-1"
         >

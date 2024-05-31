@@ -5,8 +5,14 @@ import { useStorage } from "@plasmohq/storage/dist/hook";
 import { CheckIcon } from "@radix-ui/react-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import RecreateEmbeddings from "~components/recreate-embeddings";
-import { Button } from "~components/ui/button";
-import { Checkbox } from "~components/ui/checkbox";
+import { useSettings } from "~hooks/useSettings";
+import { storage } from "~storage";
+import { cn } from "~utils";
+import { useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
+
+import { Button } from "@acme/ui/button";
+import { Checkbox } from "@acme/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -14,7 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "~components/ui/dialog";
+} from "@acme/ui/dialog";
 import {
   Form,
   FormControl,
@@ -23,8 +29,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "~components/ui/form";
-import { Input } from "~components/ui/input";
+} from "@acme/ui/form";
+import { Input } from "@acme/ui/input";
 import {
   Select,
   SelectContent,
@@ -33,12 +39,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "~components/ui/select";
-import { useSettings } from "~hooks/useSettings";
-import { storage } from "~storage";
-import { cn } from "~utils";
-import { useForm, useWatch } from "react-hook-form";
-import { z } from "zod";
+} from "@acme/ui/select";
 
 const formSchema = z.object({
   displayScores: z.boolean(),

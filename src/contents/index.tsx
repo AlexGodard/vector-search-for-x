@@ -101,7 +101,6 @@ const PlasmoOverlay = () => {
     if (loaded && !settings) {
       setSettings({
         openaiApiKey: "",
-        // openaiEmbeddingModel: "text-embedding-3-large",
         sendUsageStatistics: false,
         displayScores: true,
         maxNumberOfResults: 10,
@@ -458,8 +457,7 @@ const PlasmoOverlay = () => {
                     ) : null}
                     <div className="bg-[rgb(0, 0, 0)] bg-[rgb(0, 0, 0)] hidden bg-[rgba(0,0,0,0.03)] bg-[rgba(255,255,255,0.03)]"></div>
                     {!searchQuery.isFetching &&
-                      searchResults &&
-                      searchResults.map((searchResult, i) => {
+                      searchResults?.map((searchResult, i) => {
                         return (
                           <a
                             href={searchResult.tweet.href}
