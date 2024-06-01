@@ -9,13 +9,14 @@ import {
   setDeepestLastBranchLeafText,
   waitForElementInsideParent,
 } from "../utils";
+import type { CapturedElements } from "../utils/storage";
 import {
-  CapturedElements,
   capturedElementsItem,
   setElement,
   settingsItem,
 } from "../utils/storage";
 import { startCapturingTweetWithPhoto } from "./content/templates/tweet-with-photo";
+import { startCapturingTweetWithVideo } from "./content/templates/tweet-with-video";
 import { startCapturingTweetWithoutPhoto } from "./content/templates/tweet-without-photo";
 
 export const toElement = (html: string | undefined) => {
@@ -100,7 +101,7 @@ export const getBodyWithPhoto = async (tweet: Tweet, imageSrc: string) => {
 };
 
 export const getUserName = async (
-  tweetElement: HTMLDivElement,
+  tweetElement: HTMLElement,
   tweet: Tweet & { score?: number },
 ) => {
   const usernameDiv = tweetElement.querySelector(
@@ -176,7 +177,7 @@ export const getUserName = async (
   return userNameElement;
 };
 
-export const getBase = (tweetElement: HTMLDivElement) => {
+export const getBase = (tweetElement: HTMLElement) => {
   let currentElement = tweetElement.cloneNode(true) as HTMLDivElement;
 
   // Traverse to the 5th level
@@ -204,7 +205,7 @@ export const getBase = (tweetElement: HTMLDivElement) => {
 };
 
 export const getInteractionsSection = (
-  tweetElement: HTMLDivElement,
+  tweetElement: HTMLElement,
   interactions: Tweet["interactions"],
 ) => {
   try {
@@ -214,7 +215,6 @@ export const getInteractionsSection = (
       | HTMLDivElement
       | undefined;
     invariant(group, "Group element not found");
-    console.log(group);
     const replyElement = group.querySelector('[data-testid="reply"]');
     invariant(replyElement, "Reply element not found");
     setDeepestLastBranchLeafText(
@@ -268,6 +268,25 @@ export default defineContentScript({
       ) as HTMLDivElement;
       clone.id = "loading-element";
       await setElement({ loadingElement: clone.outerHTML });
+    })();
+
+    void (async () => {
+      try {
+        const el = await waitForElementInsideParent(
+          document.body,
+          'svg[data-testid="icon-verified"] path[fill="#829aab"]',
+          600000,
+        );
+        await setElement({
+          silverVerifiedBadgeElement: (
+            el?.parentNode?.parentNode?.parentNode as HTMLElement
+          ).outerHTML,
+        });
+      } catch (error) {
+        if (process.env.NODE_ENV === "development") {
+          console.warn("Failed to save gold verified badge:", error);
+        }
+      }
     })();
 
     void (async () => {
@@ -331,7 +350,8 @@ export default defineContentScript({
       await setElement({ avatarElement: clone.outerHTML });
     })();
 
-    startCapturingTweetWithoutPhoto();
-    startCapturingTweetWithPhoto();
+    void startCapturingTweetWithoutPhoto();
+    void startCapturingTweetWithPhoto();
+    void startCapturingTweetWithVideo();
   },
 });

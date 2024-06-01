@@ -66,6 +66,10 @@ const parseTweetElement = async (tweetElement: Element) => {
     '[data-testid="User-Name"] [data-testid="icon-verified"]',
   );
 
+  const silverVerified = Boolean(
+    verifiedIcons[0]?.querySelector('path[fill="#829aab"]'),
+  );
+
   const goldVerified = Boolean(
     verifiedIcons[0]?.querySelector('path[fill="#d18800"]'),
   );
@@ -186,6 +190,11 @@ const parseTweetElement = async (tweetElement: Element) => {
     const verified = Boolean(
       quotedTweetElement.querySelector('[data-testid="icon-verified"]'),
     );
+    const silverVerified = Boolean(
+      quotedTweetElement.querySelector(
+        '[data-testid="icon-verified"] path[fill="#829aab"]',
+      ),
+    );
     const goldVerified = Boolean(
       quotedTweetElement.querySelector(
         '[data-testid="icon-verified"] path[fill="#d18800"]',
@@ -239,6 +248,7 @@ const parseTweetElement = async (tweetElement: Element) => {
       content,
       mediaElements: quoteTweetMediaElements,
       verified,
+      silverVerified,
       goldVerified,
     };
   }
@@ -314,6 +324,7 @@ const parseTweetElement = async (tweetElement: Element) => {
       retweets,
     },
     verified,
+    silverVerified,
     goldVerified,
     mediaElements,
     likedBy: likedByUsername

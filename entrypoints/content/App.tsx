@@ -1,9 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  ExclamationTriangleIcon,
-  GearIcon,
-  MagnifyingGlassIcon,
-} from "@radix-ui/react-icons";
+import { GearIcon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import {
   QueryClient,
   QueryClientProvider,
@@ -26,6 +22,7 @@ import {
 } from "@acme/ui/accordion";
 import { Checkbox } from "@acme/ui/checkbox";
 import { Input } from "@acme/ui/input";
+import { NonIdealState } from "@acme/ui/shared/non-ideal-state";
 
 import useIsTopTab from "../../hooks/useIsTopTab";
 import { useStorage } from "../../hooks/useStorage";
@@ -61,7 +58,7 @@ export const App = () => {
     "capturedElements",
     capturedElementsItem,
   );
-  const ref = useRef();
+  const ref = useRef(null);
   useEffect(() => {
     if (!isTopTab) {
       setOpened(false);
@@ -99,7 +96,7 @@ export const App = () => {
     queryFn: () => tweetsRepo.getMeta(),
   });
 
-  console.log(capturedElements?.data);
+  console.log(capturedElements.data);
   const allDOMElementsCaptured = capturedElements.data
     ? Object.values(capturedElements.data).every((capturedDOMElements) =>
         Boolean(capturedDOMElements),
@@ -123,7 +120,7 @@ export const App = () => {
     enabled: Boolean(
       opened &&
         settings.data?.openaiApiKey &&
-        settings.data?.openaiEmbeddingModel &&
+        settings.data.openaiEmbeddingModel &&
         allDOMElementsCaptured,
     ),
   });
@@ -381,74 +378,56 @@ export const App = () => {
                   ) : null}
                   {!allDOMElementsCaptured && <CapturedElementsChecklist />}
                   {settings.data && !settings.data.openaiApiKey && (
-                    <div className="flex h-36 w-full flex-col items-center justify-center p-6">
-                      <GearIcon className="h-16 w-16 text-gray-400" />
-                      <h3 className="mt-2 text-xl font-semibold">
-                        <div className="flex w-full flex-col justify-center">
-                          <div>Start by setting your OpenAI API Key</div>
-                          <SettingsDialog label="Open Settings" />
-                        </div>
-                      </h3>
-                    </div>
+                    <NonIdealState
+                      title={"Please enter your OpenAI API Key"}
+                      action={<SettingsDialog label="Open Settings" />}
+                      icon={GearIcon}
+                    />
                   )}
-                  {settings.data &&
-                    settings.data.openaiApiKey &&
+                  {settings.data?.openaiApiKey &&
                     !settings.data.openaiEmbeddingModel && (
-                      <div className="flex h-36 w-full flex-col items-center justify-center p-6">
-                        <GearIcon className="h-16 w-16 text-gray-400" />
-                        <h3 className="mt-2 text-xl font-semibold">
-                          <div className="flex w-full flex-col justify-center">
-                            <div>Please select an embedding model</div>
-                            <SettingsDialog label="Open Settings" />
-                          </div>
-                        </h3>
-                      </div>
+                      <NonIdealState
+                        title={"Please select an embedding model"}
+                        action={<SettingsDialog label="Open Settings" />}
+                        icon={GearIcon}
+                      />
                     )}
-                  {searchQuery.isError ? (
-                    <div className="flex h-36 w-full flex-col items-center justify-center p-6">
-                      <ExclamationTriangleIcon className="h-16 w-16 text-gray-400" />
-                      <h3 className="mt-2 text-xl font-semibold">
-                        {searchQuery.error.message.includes(
-                          "Incorrect API key provided",
-                        ) ? (
-                          <div className="flex w-full flex-col justify-center">
-                            <div>Please enter a valid OpenAI API Key</div>
-                            <SettingsDialog label="Open Settings" />
-                          </div>
-                        ) : (
-                          "Error fetching tweets."
-                        )}
-                      </h3>
-                      {import.meta.env.MODE === "development" && (
-                        <div className="text-destructive">
-                          {searchQuery.error.message}
-                        </div>
-                      )}
-                    </div>
-                  ) : null}
+                  {searchQuery.isError &&
+                    searchQuery.error.message.includes(
+                      "Incorrect API key provided",
+                    ) && (
+                      <NonIdealState
+                        title={"Invalid API key."}
+                        description={"Please enter a valid OpenAI API Key."}
+                        action={<SettingsDialog label="Open Settings" />}
+                      />
+                    )}
+                  {searchQuery.isError &&
+                    !searchQuery.error.message.includes(
+                      "Incorrect API key",
+                    ) && (
+                      <NonIdealState
+                        title={"Error fetching tweets."}
+                        description={searchQuery.error.message}
+                      />
+                    )}
                   {searchQuery.isSuccess &&
-                  !searchQuery.isFetching &&
-                  searchQuery.data.length > 0 &&
-                  !searchResults &&
-                  allDOMElementsCaptured ? (
-                    <div className="flex h-36 w-full flex-col items-center justify-center">
-                      <ExclamationTriangleIcon className="h-16 w-16 text-gray-400" />
-                      <h3 className="mt-2 text-xl font-semibold">
-                        An unexpected error occurred.
-                      </h3>
-                    </div>
-                  ) : null}
+                    !searchQuery.isFetching &&
+                    searchQuery.data.length > 0 &&
+                    !searchResults &&
+                    allDOMElementsCaptured && (
+                      <NonIdealState title={"An unexpected error occurred."} />
+                    )}
 
                   {searchQuery.isSuccess &&
-                  !searchQuery.isFetching &&
-                  searchQuery.data.length === 0 ? (
-                    <div className="flex h-36 w-full flex-col items-center justify-center">
-                      <MagnifyingGlassIcon className="h-16 w-16 text-gray-400" />
-                      <h3 className="mt-2 text-xl font-semibold">
-                        No results.
-                      </h3>
-                    </div>
-                  ) : null}
+                    !searchQuery.isFetching &&
+                    searchQuery.data.length === 0 && (
+                      <NonIdealState
+                        icon={MagnifyingGlassIcon}
+                        title={"No results found."}
+                        description={`(searched ${meta.data?.tweetsWithContent} posts)`}
+                      />
+                    )}
                   <div className="bg-[rgb(0, 0, 0)] bg-[rgb(0, 0, 0)] hidden bg-[rgba(0,0,0,0.03)] bg-[rgba(255,255,255,0.03)]"></div>
                   {!searchQuery.isFetching &&
                     searchResults?.map((searchResult, i) => {

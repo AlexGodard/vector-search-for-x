@@ -16,6 +16,7 @@ export const tweetSchema = z
     username: z.string(),
     displayName: z.string(),
     verified: z.boolean(),
+    silverVerified: z.boolean(),
     goldVerified: z.boolean(),
     timestamp: z.string(),
     // It may just be a photo or a video, so it's optional
@@ -51,6 +52,7 @@ export const tweetSchema = z
         content: z.string().optional(),
         mediaElements: z.array(mediaElementSchema),
         verified: z.boolean(),
+        silverVerified: z.boolean(),
         goldVerified: z.boolean(),
       })
       .optional(),

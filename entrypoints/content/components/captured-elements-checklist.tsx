@@ -8,7 +8,6 @@ import {
 import { cn } from "@acme/ui";
 
 import { useStorage } from "../../../hooks/useStorage";
-import type { CapturedElements } from "../../../utils/storage";
 import { capturedElementsItem } from "../../../utils/storage";
 
 const getLabels = (element: string) => {
@@ -17,6 +16,9 @@ const getLabels = (element: string) => {
   }
   if (element === "tweetWithPhotoElement") {
     return "A tweet with photo";
+  }
+  if (element === "tweetWithVideoElement") {
+    return "A tweet with video";
   }
   if (element === "verifiedBadgeElement") {
     return "A verified badge";

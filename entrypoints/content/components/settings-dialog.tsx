@@ -58,7 +58,7 @@ const tweetsRepo = getTweetsRepo();
 
 const SettingsDialog = ({ label = "Settings" }: { label?: string }) => {
   const [open, setOpen] = useState(false);
-
+  console.log("open", open);
   const [showAreYouSure, setShowAreYouSure] = useState(false);
   const [pendingEmbeddingsModel, setPendingEmbeddingsModel] = useState<
     "text-embedding-3-small" | "text-embedding-3-large" | undefined
@@ -138,6 +138,7 @@ const SettingsDialog = ({ label = "Settings" }: { label?: string }) => {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     await setSettings(values);
+    console.log("Submitting...");
     setOpen(false);
   }
 

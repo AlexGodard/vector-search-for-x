@@ -45,7 +45,7 @@ const DebugDialog = () => {
                   {capturedElements.data.tweetWithoutPhotoElement && (
                     <div
                       dangerouslySetInnerHTML={{
-                        __html: capturedElements.tweetWithoutPhotoElement,
+                        __html: capturedElements.data.tweetWithoutPhotoElement,
                       }}
                     ></div>
                   )}
@@ -56,6 +56,16 @@ const DebugDialog = () => {
                     <div
                       dangerouslySetInnerHTML={{
                         __html: capturedElements.data.tweetWithPhotoElement,
+                      }}
+                    ></div>
+                  )}
+                </div>
+                <div>
+                  <div>Tweet with Video Element</div>
+                  {capturedElements.data.tweetWithVideoElement && (
+                    <div
+                      dangerouslySetInnerHTML={{
+                        __html: capturedElements.data.tweetWithVideoElement,
                       }}
                     ></div>
                   )}

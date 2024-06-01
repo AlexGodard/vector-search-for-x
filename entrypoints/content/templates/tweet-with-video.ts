@@ -3,14 +3,16 @@ import invariant from "tiny-invariant";
 import { waitForElementInsideParent } from "../../../utils";
 import { capturedElementsItem, setElement } from "../../../utils/storage";
 
-export const startCapturingTweetWithPhoto = async () => {
+export const startCapturingTweetWithVideo = async () => {
   if (!window.location.pathname.includes("/status/")) {
     try {
+      console.log("startCapturingTweetWithVideo");
       const el = await waitForElementInsideParent(
         document.body,
-        "div[data-testid=tweetPhoto] > div[data-testid=videoPlayer]",
+        "div[data-testid=tweetPhoto] div[data-testid=videoPlayer] div[data-testid=videoComponent] > div:nth-child(2) video",
         6000,
         (element) => {
+          console.log("elementsss", element);
           const tweetElement = element.closest('article[data-testid="tweet"]');
           invariant(tweetElement, "Tweet element not found");
           // For us to save it, there only has to be one photo in total
@@ -32,7 +34,7 @@ export const startCapturingTweetWithPhoto = async () => {
             hasOnlyOneText &&
             !isQuoteTweet &&
             !element.classList.contains("search-result") &&
-            !tweetElement?.querySelector(
+            !tweetElement.querySelector(
               'div[data-testid="tweet-text-show-more-link"]',
             )
           );
@@ -43,7 +45,7 @@ export const startCapturingTweetWithPhoto = async () => {
       const element = el?.closest('article[data-testid="tweet"]');
       const tweetWithVideo = element?.parentElement?.parentElement?.outerHTML;
       if (tweetWithVideo) {
-        console.log("Found tweetWithPhotoElement element in the DOM");
+        console.log("Found tweetWithVideoElement element in the DOM");
         await setElement({
           tweetWithVideoElement: tweetWithVideo,
         });
