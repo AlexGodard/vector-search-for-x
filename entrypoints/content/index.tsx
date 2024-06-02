@@ -55,7 +55,7 @@ function watchDomChanges(
   };
 
   const initialEl = document.querySelector(selector);
-  if (initialEl) {
+  if (initialEl && window.location.pathname.includes("/search")) {
     callbacks.onAdd(initialEl);
     addRemoveListener();
   } else {

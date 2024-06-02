@@ -21,6 +21,20 @@ export const startCapturingTweetWithPhoto = async () => {
           const hasOnlyOneText =
             arialLabel?.querySelectorAll("div[data-testid=tweetText]")
               .length === 1;
+
+          console.log(
+            {
+              hasOnlyOnePhoto,
+              hasOnlyOneText,
+              element,
+            },
+            hasOnlyOnePhoto &&
+              hasOnlyOneText &&
+              !element.classList.contains("search-result") &&
+              !tweetElement?.querySelector(
+                'div[data-testid="tweet-text-show-more-link"]',
+              ),
+          );
           return (
             hasOnlyOnePhoto &&
             hasOnlyOneText &&
@@ -32,19 +46,18 @@ export const startCapturingTweetWithPhoto = async () => {
         },
       );
 
-      // Make sure, from the href, that it's only one photo
-      const element = el?.closest('article[data-testid="tweet"]');
-      const tweetWithPhoto = element?.parentElement?.parentElement?.outerHTML;
+      const element = el.closest('article[data-testid="tweet"]');
+      const tweetWithPhoto = element?.parentElement?.parentElement;
+      console.log("tweetWithPhoto", tweetWithPhoto);
       if (tweetWithPhoto) {
-        console.log("Found tweetWithPhotoElement element in the DOM");
         await setElement({
-          tweetWithPhotoElement: tweetWithPhoto,
+          tweetWithPhotoElement: tweetWithPhoto.outerHTML,
         });
-        console.log("Just set it! :)");
-        console.log(await capturedElementsItem.getValue());
       }
     } catch (e) {
-      //console.log("Didn't find tweetWithPhotoElement element in the DOM", e);
+      if (process.env.NODE_ENV === "development") {
+        console.warn("Failed to save tweetWithPhotoElement element:", e);
+      }
     }
   }
 };

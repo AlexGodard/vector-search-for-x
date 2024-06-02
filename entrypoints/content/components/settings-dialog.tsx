@@ -38,7 +38,11 @@ import {
 } from "@acme/ui/select";
 
 import { useStorage } from "../../../hooks/useStorage";
-import { numTokensItem, settingsItem } from "../../../utils/storage";
+import {
+  numTokensItem,
+  settingsItem,
+  settingsItemDefaultValue,
+} from "../../../utils/storage";
 import { getTweetsRepo } from "../../../utils/tweets-repo";
 import RecreateEmbeddings from "./recreate-embeddings";
 
@@ -56,15 +60,20 @@ const formSchema = z.object({
 
 const tweetsRepo = getTweetsRepo();
 
-const SettingsDialog = ({ label = "Settings" }: { label?: string }) => {
-  const [open, setOpen] = useState(false);
-  console.log("open", open);
+const SettingsDialog = ({
+  label = "Settings",
+  open,
+  onClose,
+}: {
+  label?: string;
+  open: boolean;
+  onClose: (open: boolean) => void;
+}) => {
   const [showAreYouSure, setShowAreYouSure] = useState(false);
   const [pendingEmbeddingsModel, setPendingEmbeddingsModel] = useState<
     "text-embedding-3-small" | "text-embedding-3-large" | undefined
   >();
   const [settings, setSettings] = useStorage("settings", settingsItem);
-  // 1. Define your form.
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: settings.data,
@@ -138,8 +147,7 @@ const SettingsDialog = ({ label = "Settings" }: { label?: string }) => {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     await setSettings(values);
-    console.log("Submitting...");
-    setOpen(false);
+    onClose(false);
   }
 
   return (
@@ -149,23 +157,31 @@ const SettingsDialog = ({ label = "Settings" }: { label?: string }) => {
         onClose={async (success) => {
           if (success) {
             invariant(pendingEmbeddingsModel, "Embedding model is required");
-            await setSettings({ openaiEmbeddingModel: pendingEmbeddingsModel });
+            const newSettings = await setSettings({
+              openaiEmbeddingModel: pendingEmbeddingsModel,
+            });
             // form.setValue("openaiEmbeddingModel", pendingEmbeddingsModel);
-            void client.invalidateQueries({ queryKey: ["meta"] });
+            void client.invalidateQueries();
+            form.reset(newSettings);
           }
           setPendingEmbeddingsModel(undefined);
         }}
       />
-      <Dialog open={open} onOpenChange={(value) => setOpen(value)}>
-        <DialogTrigger asChild>
-          <Button variant="link" className="h-auto p-0 text-[rgb(29,155,240)]">
-            {label}
-          </Button>
-        </DialogTrigger>
+      <Dialog open={open} onOpenChange={(value) => onClose(value)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Vector Search Settings</DialogTitle>
           </DialogHeader>
+          <button
+            onClick={async () => {
+              const newSettings = await setSettings(settingsItemDefaultValue, {
+                replace: true,
+              });
+              form.reset(newSettings);
+            }}
+          >
+            Reset Settings
+          </button>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="space-y-4">

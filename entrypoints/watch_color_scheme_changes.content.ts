@@ -9,7 +9,7 @@ export default defineContentScript({
 
     const bodyObserver = new MutationObserver(() => {
       const capturedBackgroundColor = document.body.style.backgroundColor;
-      console.log("Captured background color", capturedBackgroundColor);
+      console.log("inside Captured background color", capturedBackgroundColor);
       const work = async () => {
         const backgroundColor = await themeItem.getValue();
         if (
@@ -17,6 +17,7 @@ export default defineContentScript({
           capturedBackgroundColor
         ) {
           await capturedElementsItem.removeValue();
+          console.log("inside, setting the theme value");
           await themeItem.setValue(capturedBackgroundColor);
         }
       };

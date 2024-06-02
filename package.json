@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@acme/ui": "workspace:*",
+    "@acme/ts-utils": "workspace:*",
     "@hookform/resolvers": "^3.4.2",
     "@langchain/core": "^0.2.4",
     "@langchain/openai": "^0.0.34",

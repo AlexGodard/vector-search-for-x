@@ -1,3 +1,4 @@
+import { Simulate } from "react-dom/test-utils";
 import invariant from "tiny-invariant";
 import { defineContentScript } from "wxt/sandbox";
 import { z } from "zod";
@@ -22,20 +23,32 @@ const parseTweetElement = async (tweetElement: Element) => {
   if (matchedElement) {
     await waitForElementInsideParent(matchedElement, "img");
   }
+  const hasQuotedTweet =
+    tweetElement.querySelectorAll('[data-testid="Tweet-User-Avatar"]').length >
+    1;
 
   invariant(matchedElement, "matchedElement not found");
   const avatarUrl = matchedElement.querySelector("img")?.src;
-  const username = tweetElement
+  const handle = tweetElement
     .querySelector('[data-testid="User-Name"] a')
     ?.getAttribute("href")
     ?.replace("/", "");
+  const displayNameRaw = tweetElement.querySelector(
+    '[data-testid="User-Name"] > div',
+  )?.outerHTML;
   const displayName = tweetElement.querySelector(
     '[data-testid="User-Name"] div[dir="ltr"]',
   )?.textContent;
   const timestamp = tweetElement.querySelector("time")?.dateTime;
-  const content = tweetElement.querySelector(
-    '[data-testid="tweetText"]',
-  )?.textContent;
+  const tweetTexts = tweetElement.querySelectorAll('[data-testid="tweetText"]');
+  const content =
+    hasQuotedTweet && tweetTexts.length === 1
+      ? undefined
+      : tweetTexts[0]?.textContent;
+  const contentRaw =
+    hasQuotedTweet && tweetTexts.length === 1
+      ? undefined
+      : tweetTexts[0]?.innerHTML;
   const interactionsElement = tweetElement.querySelector('div[role="group"]');
 
   /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
@@ -58,10 +71,6 @@ const parseTweetElement = async (tweetElement: Element) => {
   )[3]?.textContent;
   const views = viewsAsString ? convertKStringToNumber(viewsAsString) : 0;
 
-  const hasQuotedTweet =
-    tweetElement.querySelectorAll('[data-testid="Tweet-User-Avatar"]').length >
-    1;
-
   const verifiedIcons = tweetElement.querySelectorAll(
     '[data-testid="User-Name"] [data-testid="icon-verified"]',
   );
@@ -81,14 +90,14 @@ const parseTweetElement = async (tweetElement: Element) => {
   );
   const socialContextText = socialContextElement?.textContent ?? "";
   let likedByDisplayName = null;
-  let likedByUsername = null;
+  let likedByHandle = null;
   let repostedByDisplayName = null;
   let repostedByHandle = null;
 
   // Distinguishing between liked and reposted based on the text content
   if (socialContextText.includes("liked")) {
     likedByDisplayName = socialContextText.replace(" liked", "");
-    likedByUsername = tweetElement
+    likedByHandle = tweetElement
       .querySelector("a")
       ?.getAttribute("href")
       ?.replace("/", "");
@@ -109,41 +118,41 @@ const parseTweetElement = async (tweetElement: Element) => {
   for (const [index, tweetPhotoElement] of Array.from(
     tweetPhotosElements,
   ).entries()) {
-    const mediaElement = await Promise.race([
-      waitForElementInsideParent(tweetPhotoElement, "img"),
-      waitForElementInsideParent(tweetPhotoElement, "video"),
-    ]).catch((error) => {
-      console.error("Error waiting for media element", error);
-      console.warn(tweetPhotoElement, content);
-      return undefined;
-    });
+    const [img, video] = await Promise.all([
+      waitForElementInsideParent(tweetPhotoElement, "img").catch((error) => {
+        console.error("Error waiting for media element", error);
+        console.warn(tweetPhotoElement, content);
+        return undefined;
+      }),
+      waitForElementInsideParent(tweetPhotoElement, "video", 3000).catch(
+        () => {},
+      ),
+    ]);
 
-    if (mediaElement?.tagName === "IMG") {
-      const imageUrl = mediaElement.closest("a")?.getAttribute("href");
-      const imageSrc = mediaElement.getAttribute("src");
-      const imageAltText = mediaElement.getAttribute("alt");
+    console.log(img, video);
+
+    if (video) {
+      const videoThumbnail = video.getAttribute("poster");
+
+      // Getting the source URL from the video element directly
+      const videoUrl = video.getAttribute("src");
+      const videoSrc = video.querySelector("source")?.getAttribute("src");
+      mediaElements.push({
+        src: videoSrc ?? videoUrl,
+        thumbnail: videoThumbnail,
+        index,
+        type: "video",
+      });
+    } else if (img) {
+      const imageUrl = img.closest("a")?.getAttribute("href");
+      const imageSrc = img.getAttribute("src");
+      const imageAltText = img.getAttribute("alt");
       mediaElements.push({
         url: imageUrl,
         alt: imageAltText,
         src: imageSrc,
         index,
         type: "photo",
-      });
-    }
-
-    if (mediaElement?.tagName === "VIDEO") {
-      const videoThumbnail = mediaElement.getAttribute("poster");
-
-      // Getting the source URL from the video element directly
-      const videoUrl = mediaElement.getAttribute("src");
-      const videoSrc = mediaElement
-        .querySelector("source")
-        ?.getAttribute("src");
-      mediaElements.push({
-        src: videoSrc ?? videoUrl,
-        thumbnail: videoThumbnail,
-        index,
-        type: "video",
       });
     }
   }
@@ -179,14 +188,20 @@ const parseTweetElement = async (tweetElement: Element) => {
     const usernameSpans = quotedTweetElement.querySelectorAll(
       '[data-testid="User-Name"] span',
     );
-    const username = usernameSpans[usernameSpans.length - 2]?.textContent;
+    const handle = usernameSpans[usernameSpans.length - 2]?.textContent;
     const displayName = quotedTweetElement.querySelector(
       '[data-testid="User-Name"] div[dir="ltr"]',
     )?.textContent;
+    const displayNameRaw = quotedTweetElement.querySelector(
+      '[data-testid="User-Name"] div',
+    )?.outerHTML;
     const timestamp = quotedTweetElement.querySelector("time")?.dateTime;
     const content = quotedTweetElement.querySelector(
       '[data-testid="tweetText"]',
     )?.textContent;
+    const contentRaw = quotedTweetElement.querySelector(
+      '[data-testid="tweetText"]',
+    )?.innerHTML;
     const verified = Boolean(
       quotedTweetElement.querySelector('[data-testid="icon-verified"]'),
     );
@@ -212,7 +227,7 @@ const parseTweetElement = async (tweetElement: Element) => {
         waitForElementInsideParent(tweetPhotoElement, "video"),
       ]);
 
-      if (mediaElement?.tagName === "IMG") {
+      if (mediaElement.tagName === "IMG") {
         const imageUrl = mediaElement.closest("a")?.getAttribute("href");
         const imageSrc = mediaElement.getAttribute("src");
         const imageAltText = mediaElement.getAttribute("alt");
@@ -224,7 +239,7 @@ const parseTweetElement = async (tweetElement: Element) => {
           type: "photo",
         });
       }
-      if (mediaElement?.tagName === "VIDEO") {
+      if (mediaElement.tagName === "VIDEO") {
         const videoThumbnail = mediaElement.getAttribute("poster");
 
         // Getting the source URL from the video element directly
@@ -242,10 +257,12 @@ const parseTweetElement = async (tweetElement: Element) => {
     }
     quoteTweet = {
       avatarUrl,
-      username,
+      handle,
+      displayNameRaw,
       displayName,
       timestamp,
       content,
+      contentRaw,
       mediaElements: quoteTweetMediaElements,
       verified,
       silverVerified,
@@ -312,10 +329,12 @@ const parseTweetElement = async (tweetElement: Element) => {
     href,
     tweetId,
     avatarUrl,
-    username,
+    handle,
+    displayNameRaw,
     displayName,
     timestamp,
     content,
+    contentRaw,
     interactions: {
       replies,
       likes,
@@ -327,11 +346,11 @@ const parseTweetElement = async (tweetElement: Element) => {
     silverVerified,
     goldVerified,
     mediaElements,
-    likedBy: likedByUsername
-      ? { displayName: likedByDisplayName, username: likedByUsername }
+    likedBy: likedByHandle
+      ? { displayName: likedByDisplayName, handle: likedByHandle }
       : undefined,
     repostedBy: repostedByHandle
-      ? { displayName: repostedByDisplayName, username: repostedByHandle }
+      ? { displayName: repostedByDisplayName, handle: repostedByHandle }
       : undefined,
     socialContext: socialContextText,
     isLongTweet: Boolean(
@@ -347,13 +366,17 @@ const parseTweetElement = async (tweetElement: Element) => {
 // Function to handle the extraction of tweets from the page
 async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
   // Loop through each tweet element and log its content
-  const tweetData = await parseTweetElement(tweetNode);
-  if (tweetData.isAd) {
-    return;
-  }
+
   try {
+    console.log("Parsing tweet...", tweetNode.textContent);
+    const tweetData = await parseTweetElement(tweetNode);
+    if (tweetData.isAd) {
+      return;
+    }
+
     // Validate the data
     const tweet = tweetSchema.parse(tweetData);
+    console.log("Parse tweet success", tweet.content, tweet);
     if (
       !window.location.href.includes("status") &&
       !window.location.href.includes("/search") &&
@@ -364,12 +387,7 @@ async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
   } catch (error) {
     console.warn(error);
     if (error instanceof z.ZodError && error.errors.length < 4) {
-      console.error(
-        "Validation failed",
-        error,
-        JSON.stringify(error.errors),
-        tweetData,
-      );
+      console.error("Validation failed", error, JSON.stringify(error.errors));
     }
   }
 }

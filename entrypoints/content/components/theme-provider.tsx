@@ -7,16 +7,15 @@ type Theme = "rgb(0, 0, 0)" | "rgb(21, 32, 43)" | "rgb(255, 255, 255)";
 
 interface ThemeProviderProps {
   children: React.ReactNode;
-  defaultTheme?: Theme;
 }
 
 interface ThemeProviderState {
-  theme: Theme;
+  theme?: Theme;
   setTheme: (theme: Theme) => void;
 }
 
 const initialState: ThemeProviderState = {
-  theme: "rgb(255, 255, 255)",
+  theme: undefined,
   setTheme: () => null,
 };
 
@@ -26,6 +25,11 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
   const [theme, setTheme] = useStorage("theme", themeItem);
 
   useEffect(() => {
+    if (!theme.data) {
+      const capturedBackgroundColor = document.body.style.backgroundColor;
+      void setTheme(capturedBackgroundColor);
+      return;
+    }
     const root = document.documentElement;
 
     root.classList.remove("light", "dark", "dim");
@@ -43,8 +47,6 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
     theme: theme.data,
     setTheme,
   };
-
-  console.log("Inside the theme provider", theme.data);
 
   if (!value.theme) {
     return null;

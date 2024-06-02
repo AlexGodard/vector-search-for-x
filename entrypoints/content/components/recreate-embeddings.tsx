@@ -96,8 +96,6 @@ const RecreateEmbeddings = ({
     ? fetchTweetsWithoutEmbeddings.data?.[embeddingModel]
     : undefined;
 
-  console.log(fetchTweetsWithoutEmbeddings.data);
-
   if (!embeddingModel) {
     return null;
   }

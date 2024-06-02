@@ -4,11 +4,17 @@ import {
   ExclamationTriangleIcon,
   ReloadIcon,
 } from "@radix-ui/react-icons";
+import { omit } from "remeda";
 
 import { cn } from "@acme/ui";
+import { NonIdealState } from "@acme/ui/shared/non-ideal-state";
 
 import { useStorage } from "../../../hooks/useStorage";
-import { capturedElementsItem } from "../../../utils/storage";
+import type { CapturedElements } from "../../../utils/storage";
+import {
+  capturedElementsItem,
+  capturedElementsItemDefaultValue,
+} from "../../../utils/storage";
 
 const getLabels = (element: string) => {
   if (element === "tweetWithoutPhotoElement") {
@@ -38,38 +44,43 @@ const getLabels = (element: string) => {
 };
 
 export default function CapturedElementsChecklist() {
-  const [capturedElements, setCapturedElements] = useStorage(
+  const [capturedElements] = useStorage(
     "capturedElements",
     capturedElementsItem,
   );
 
   return (
-    <div className="flex w-96 flex-col justify-center p-4">
-      <h1 className="flex items-center text-lg font-semibold">
-        <ExclamationTriangleIcon className="mr-1" />
-        We're missing a couple of things before we can display search results
-      </h1>
-      <ul className="pt-4">
-        {Object.entries(capturedElements ?? {}).map(([key, value]) => (
-          <li
-            key={key}
-            className={cn(
-              "flex items-center",
-              Boolean(value) && "text-green-700",
-            )}
-          >
-            {value ? (
-              <CheckIcon className="mr-1 text-green-700" />
-            ) : (
-              <ReloadIcon className="mr-1 animate-spin" />
-            )}
-            <label>{getLabels(key)}</label>
-          </li>
-        ))}
-      </ul>
-      <p className="pt-6">
-        Browse Twitter a bit more (load up your timeline) then come back here!
-      </p>
-    </div>
+    <NonIdealState
+      title="We're missing a couple of things before we can display search results"
+      description={
+        <ul className="pt-4">
+          {Object.keys(
+            omit(capturedElementsItemDefaultValue, [
+              "silverVerifiedBadgeElement",
+              "goldVerifiedBadgeElement",
+            ]),
+          ).map((key) => (
+            <li
+              key={key}
+              className={cn(
+                "flex items-center",
+                Boolean(
+                  capturedElements.data?.[key as keyof CapturedElements],
+                ) && "text-green-700",
+              )}
+            >
+              {capturedElements.data?.[key as keyof CapturedElements] ? (
+                <CheckIcon className="mr-1 text-green-700" />
+              ) : (
+                <ReloadIcon className="mr-1 animate-spin" />
+              )}
+              <label>{getLabels(key)}</label>
+            </li>
+          ))}
+        </ul>
+      }
+      action="Browse Twitter a bit more (load up your timeline) then come back
+            here!"
+    ></NonIdealState>
   );
 }

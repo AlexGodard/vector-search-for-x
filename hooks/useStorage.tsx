@@ -23,6 +23,7 @@ export const useStorage = <TValue, TMetadata extends Record<string, unknown>>(
       await storageItem.setValue(value as TValue);
     }
     await query.refetch();
+    return storageItem.getValue();
   };
 
   return [query, setValue] as const;

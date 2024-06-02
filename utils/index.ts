@@ -4,7 +4,7 @@ export const waitForElementInsideParent = (
   timeout = 300000,
   // Added a filter callback with a default that always returns true, making it optional
   filterCallback = (element: Element) => true,
-): Promise<Element | null> => {
+): Promise<Element> => {
   return new Promise((resolve, reject) => {
     const observer = new MutationObserver((mutations, obs) => {
       const foundElements = parentElement.querySelectorAll(selector);
@@ -39,7 +39,7 @@ export const waitForElementInsideParent = (
           "Suitable element did not appear within expected time: " +
             selector +
             " in " +
-            parentElement,
+            parentElement.outerHTML,
         ),
       );
     }, timeout);
@@ -58,15 +58,20 @@ export function convertKStringToNumber(str: string) {
   return parseFloat(str);
 }
 
-export function throttle(func, limit) {
-  let inThrottle;
-  return function () {
-    const args = arguments;
+export function throttle<T extends (...args: unknown[]) => void>(
+  func: T,
+  limit: number,
+): (...args: Parameters<T>) => void {
+  let inThrottle: boolean;
+  return function (this: unknown, ...args: Parameters<T>): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
     const context = this;
     if (!inThrottle) {
       func.apply(context, args);
       inThrottle = true;
-      setTimeout(() => (inThrottle = false), limit);
+      setTimeout(() => {
+        inThrottle = false;
+      }, limit);
     }
   };
 }
