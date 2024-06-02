@@ -17,9 +17,10 @@ import {
   setElement,
   settingsItem,
 } from "../utils/storage";
+import { startCapturingAvatar } from "./content/templates/avatar";
+import { startCapturingLoading } from "./content/templates/loading";
 import { startCapturingTweetWithPhoto } from "./content/templates/tweet-with-photo";
 import { startCapturingTweetWithVideo } from "./content/templates/tweet-with-video";
-import { startCapturingTweetWithoutPhoto } from "./content/templates/tweet-without-photo";
 
 export const toElement = (html: string | undefined): HTMLElement => {
   if (!html) {
@@ -85,12 +86,18 @@ export const getAvatar = async (tweet: Tweet) => {
 };
 
 export const getBody = async (tweet: Tweet) => {
-  const bodyElement = (await getElementOrThrow("tweetWithoutPhotoElement"))
+  const tweetElement = await getElementOrThrow("tweetWithPhotoElement");
+  const tweetText = tweetElement
     .querySelector('div[data-testid="tweetText"]')
     ?.cloneNode(true) as HTMLDivElement;
-  bodyElement.replaceChildren(toElement(tweet.contentRaw));
-  bodyElement.id = "injected-body";
-  return bodyElement;
+
+  tweetText.replaceChildren(toElement(tweet.contentRaw));
+  tweetText.id = "injected-body";
+  tweetElement
+    .querySelector('[data-testid="tweetPhoto"]')
+    ?.closest("[aria-labelledby]")
+    ?.remove();
+  return tweetText;
 };
 
 export const getBodyWithPhoto = async (tweet: Tweet) => {
@@ -146,19 +153,19 @@ export const getBodyWithVideo = async (tweet: Tweet) => {
   invariant(videoToReplace, "Tweet image not found");
   const video = tweet.mediaElements[0];
   invariant(video, "Tweet image not found");
-  invariant(video.thumbnail, "Thumbnail not found");
-  videoToReplace.setAttribute("poster", video.thumbnail);
+  invariant(video.src, "Thumbnail not found");
+  videoToReplace.setAttribute("poster", video.src);
   videoToReplace.querySelector("source")?.remove();
 
   // Let's replace the thumbnail if we end up with this version
   const tweetPhotoImg = clone.querySelector(
     'div[data-testid="tweetPhoto"] img',
   );
-  tweetPhotoImg?.setAttribute("src", video.thumbnail);
+  tweetPhotoImg?.setAttribute("src", video.src);
   if (tweetPhotoImg) {
     (
       tweetPhotoImg.previousElementSibling as HTMLElement
-    ).style.backgroundImage = `url(${video.thumbnail})`;
+    ).style.backgroundImage = `url(${video.src})`;
   }
 
   const newDiv = document.createElement("div");
@@ -183,57 +190,25 @@ export const getUserName = async (
   );
   invariant(usernameDiv, "Username div not found");
   const userNameElement = usernameDiv.cloneNode(true) as HTMLDivElement;
-  const aTags = userNameElement.querySelectorAll("a");
-  invariant(aTags[0], "Tweet user name not found");
-  aTags[0].href = tweet.displayName;
-  aTags[0].querySelectorAll("img").forEach((img) => img.remove());
-  const iconVerified = aTags[0].querySelector(
-    'svg[data-testid="icon-verified"]',
+  userNameElement.replaceChild(
+    toElement(tweet.displayNameRaw),
+    userNameElement.children[0],
   );
-
-  iconVerified?.closest("div[dir]")?.remove();
-  Array.from(
-    aTags[0].querySelector("div[dir]")?.firstElementChild?.children ?? [],
-  ).forEach((el, i) => {
-    if (i === 0) {
-      return;
-    }
-    el.remove();
-  });
-  setDeepestFirstBranchLeafText(aTags[0], tweet.displayName);
+  userNameElement
+    .querySelector("[style]")
+    .setAttribute("style", "color: inherit;");
+  const aTags = userNameElement.querySelectorAll("a");
   invariant(aTags[1], "Tweet user name not found");
-  aTags[1].href = tweet.displayName;
-  setDeepestFirstBranchLeafText(aTags[1], "@" + tweet.displayName);
+  aTags[1].href = tweet.handle;
+  setDeepestFirstBranchLeafText(aTags[1], "@" + tweet.handle);
   if (aTags[2]) {
-    aTags[2].href = tweet.displayName + "/status/" + tweet.tweetId;
+    aTags[2].href = tweet.handle + "/status/" + tweet.tweetId;
     setDeepestFirstBranchLeafText(
       aTags[2],
       formatCompactTimeAgo(new Date(tweet.timestamp)),
     );
   } else {
     console.warn("aTags[2] is null", aTags);
-  }
-
-  if (tweet.goldVerified) {
-    invariant(aTags[0].firstElementChild, "Verified icon not found");
-    aTags[0].firstElementChild.appendChild(
-      (await getElement("goldVerifiedBadgeElement")) ??
-        (await getElement("verifiedBadgeElement")) ??
-        document.createElement("div"),
-    );
-  } else if (tweet.silverVerified) {
-    invariant(aTags[0].firstElementChild, "Verified icon not found");
-    aTags[0].firstElementChild.appendChild(
-      (await getElement("silverVerifiedBadgeElement")) ??
-        (await getElement("verifiedBadgeElement")) ??
-        document.createElement("div"), // Fallback to the verified badge
-    );
-  } else if (tweet.verified) {
-    invariant(aTags[0].firstElementChild, "Verified icon not found");
-    aTags[0].firstElementChild.appendChild(
-      (await getElement("verifiedBadgeElement")) ??
-        document.createElement("div"),
-    );
   }
 
   const settings = await settingsItem.getValue();
@@ -351,84 +326,9 @@ export default defineContentScript({
       clone.id = "loading-element";
       await setElement({ loadingElement: clone.outerHTML });
     })();
-
-    void (async () => {
-      try {
-        const el = await waitForElementInsideParent(
-          document.body,
-          'svg[data-testid="icon-verified"] path[fill="#829aab"]',
-          600000,
-        );
-        await setElement({
-          silverVerifiedBadgeElement: (
-            el.parentNode?.parentNode?.parentNode as HTMLElement
-          ).outerHTML,
-        });
-      } catch (error) {
-        if (process.env.NODE_ENV === "development") {
-          console.warn("Failed to save silver verified badge:", error);
-        }
-      }
-    })();
-
-    void (async () => {
-      try {
-        const el = await waitForElementInsideParent(
-          document.body,
-          'svg[data-testid="icon-verified"] path[fill="#d18800"]',
-          600000,
-        );
-        await setElement({
-          goldVerifiedBadgeElement: (
-            el.parentNode?.parentNode?.parentNode as HTMLElement
-          ).outerHTML,
-        });
-      } catch (error) {
-        if (process.env.NODE_ENV === "development") {
-          console.warn("Failed to save gold verified badge:", error);
-        }
-      }
-    })();
-
-    void (async () => {
-      try {
-        const el = await waitForElementInsideParent(
-          document.body,
-          'svg[data-testid="icon-verified"] path:not([fill])',
-          600000,
-        );
-        invariant(el, "Element not found");
-
-        const clone = el.cloneNode(true) as HTMLElement;
-
-        await setElement({ verifiedBadgeElement: clone.outerHTML });
-        return;
-      } catch (error) {
-        console.error("Failed to save verified badge:", error);
-      }
-    })();
-
-    void (async () => {
-      const el = await waitForElementInsideParent(
-        document.body,
-        'div[data-testid="Tweet-User-Avatar"]',
-        600000,
-        (element) => {
-          const parent = element.closest('article[data-testid="tweet"]');
-          invariant(parent, "Parent not found");
-          return !parent.querySelector(
-            'svg[data-testid="icon-verified"] path[fill="#d18800"]',
-          );
-        },
-      );
-      invariant(el, "Element not found");
-      await waitForElementInsideParent(el, "img");
-      const clone = el.cloneNode(true) as HTMLDivElement;
-      await setElement({ avatarElement: clone.outerHTML });
-    })();
-
-    void startCapturingTweetWithoutPhoto();
     void startCapturingTweetWithPhoto();
     void startCapturingTweetWithVideo();
+    void startCapturingAvatar();
+    void startCapturingLoading();
   },
 });

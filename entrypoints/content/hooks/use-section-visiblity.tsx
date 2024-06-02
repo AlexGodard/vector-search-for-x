@@ -17,8 +17,10 @@ export const useSectionVisibility = (
     // Add transition styles
     section.style.transition = "opacity 1s";
 
+    let timeoutId: NodeJS.Timeout | null = null;
+
     if (opened) {
-      setTimeout(() => {
+      timeoutId = setTimeout(() => {
         section.style.visibility = "hidden";
         section.style.height = "0px";
       }, 1000);
@@ -26,11 +28,18 @@ export const useSectionVisibility = (
       section.style.overflow = "hidden";
       section.style.opacity = "0";
     } else {
+      clearTimeout(timeoutId);
       section.style.visibility = "visible";
       section.style.height = "auto";
       section.style.overflow = "auto";
       section.style.opacity = "1";
       void client.invalidateQueries({ queryKey: ["search"] });
     }
-  }, [opened, ref]);
+
+    return () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+    };
+  }, [opened, client]);
 };

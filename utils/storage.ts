@@ -19,22 +19,14 @@ export const numTokensItem = storage.defineItem<number>("sync:numTokens", {
 });
 
 export interface CapturedElements {
-  tweetWithoutPhotoElement?: string;
   tweetWithPhotoElement?: string;
   tweetWithVideoElement?: string;
-  verifiedBadgeElement?: string;
-  goldVerifiedBadgeElement?: string;
-  silverVerifiedBadgeElement?: string;
   avatarElement?: string;
   loadingElement?: string;
 }
 
 export const capturedElementsItemDefaultValue: CapturedElements = {
-  tweetWithoutPhotoElement: undefined,
   tweetWithPhotoElement: undefined,
-  verifiedBadgeElement: undefined,
-  goldVerifiedBadgeElement: undefined,
-  silverVerifiedBadgeElement: undefined,
   avatarElement: undefined,
   loadingElement: undefined,
   tweetWithVideoElement: undefined,
@@ -84,11 +76,6 @@ export const setElement = async (element: Partial<CapturedElements>) => {
       ...currentValue,
       ...element,
     };
-    console.log("setElement", {
-      element,
-      newValue,
-      currentValue,
-    });
     return capturedElementsItem.setValue(newValue);
   } finally {
     releaseLock();

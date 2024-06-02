@@ -17,23 +17,11 @@ import {
 } from "../../../utils/storage";
 
 const getLabels = (element: string) => {
-  if (element === "tweetWithoutPhotoElement") {
-    return "A tweet without photo";
-  }
   if (element === "tweetWithPhotoElement") {
     return "A tweet with photo";
   }
   if (element === "tweetWithVideoElement") {
     return "A tweet with video";
-  }
-  if (element === "verifiedBadgeElement") {
-    return "A verified badge";
-  }
-  if (element === "silverVerifiedBadgeElement") {
-    return "A silver verified badge";
-  }
-  if (element === "goldVerifiedBadgeElement") {
-    return "A gold verified badge";
   }
   if (element === "avatarElement") {
     return "An avatar";
@@ -54,12 +42,7 @@ export default function CapturedElementsChecklist() {
       title="We're missing a couple of things before we can display search results"
       description={
         <ul className="pt-4">
-          {Object.keys(
-            omit(capturedElementsItemDefaultValue, [
-              "silverVerifiedBadgeElement",
-              "goldVerifiedBadgeElement",
-            ]),
-          ).map((key) => (
+          {Object.keys(capturedElementsItemDefaultValue).map((key) => (
             <li
               key={key}
               className={cn(

@@ -22,19 +22,6 @@ export const startCapturingTweetWithPhoto = async () => {
             arialLabel?.querySelectorAll("div[data-testid=tweetText]")
               .length === 1;
 
-          console.log(
-            {
-              hasOnlyOnePhoto,
-              hasOnlyOneText,
-              element,
-            },
-            hasOnlyOnePhoto &&
-              hasOnlyOneText &&
-              !element.classList.contains("search-result") &&
-              !tweetElement?.querySelector(
-                'div[data-testid="tweet-text-show-more-link"]',
-              ),
-          );
           return (
             hasOnlyOnePhoto &&
             hasOnlyOneText &&
@@ -48,7 +35,6 @@ export const startCapturingTweetWithPhoto = async () => {
 
       const element = el.closest('article[data-testid="tweet"]');
       const tweetWithPhoto = element?.parentElement?.parentElement;
-      console.log("tweetWithPhoto", tweetWithPhoto);
       if (tweetWithPhoto) {
         await setElement({
           tweetWithPhotoElement: tweetWithPhoto.outerHTML,
@@ -56,7 +42,7 @@ export const startCapturingTweetWithPhoto = async () => {
       }
     } catch (e) {
       if (process.env.NODE_ENV === "development") {
-        console.warn("Failed to save tweetWithPhotoElement element:", e);
+        // console.warn("Failed to save tweetWithPhotoElement element:", e);
       }
     }
   }

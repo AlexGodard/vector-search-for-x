@@ -4,7 +4,6 @@ const mediaElementSchema = z.object({
   url: z.string().optional(),
   alt: z.string().optional(),
   src: z.string().url(),
-  thumbnail: z.string().url().optional(),
   index: z.number(),
   type: z.enum(["photo", "video"]),
 });

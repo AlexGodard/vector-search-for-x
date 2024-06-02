@@ -3,6 +3,8 @@ import invariant from "tiny-invariant";
 import { defineContentScript } from "wxt/sandbox";
 import { z } from "zod";
 
+import { noop } from "@acme/ts-utils";
+
 import { tweetSchema } from "../shared/tweets";
 import {
   convertKStringToNumber,
@@ -119,27 +121,15 @@ const parseTweetElement = async (tweetElement: Element) => {
     tweetPhotosElements,
   ).entries()) {
     const [img, video] = await Promise.all([
-      waitForElementInsideParent(tweetPhotoElement, "img").catch((error) => {
-        console.error("Error waiting for media element", error);
-        console.warn(tweetPhotoElement, content);
-        return undefined;
-      }),
-      waitForElementInsideParent(tweetPhotoElement, "video", 3000).catch(
-        () => {},
-      ),
+      waitForElementInsideParent(tweetPhotoElement, "img", 500).catch(noop),
+      waitForElementInsideParent(tweetPhotoElement, "video", 500).catch(noop),
     ]);
-
-    console.log(img, video);
 
     if (video) {
       const videoThumbnail = video.getAttribute("poster");
 
-      // Getting the source URL from the video element directly
-      const videoUrl = video.getAttribute("src");
-      const videoSrc = video.querySelector("source")?.getAttribute("src");
       mediaElements.push({
-        src: videoSrc ?? videoUrl,
-        thumbnail: videoThumbnail,
+        src: videoThumbnail,
         index,
         type: "video",
       });
@@ -242,13 +232,7 @@ const parseTweetElement = async (tweetElement: Element) => {
       if (mediaElement.tagName === "VIDEO") {
         const videoThumbnail = mediaElement.getAttribute("poster");
 
-        // Getting the source URL from the video element directly
-        const videoUrl = mediaElement.getAttribute("src");
-        const videoSrc = mediaElement
-          .querySelector("source")
-          ?.getAttribute("src");
         quoteTweetMediaElements.push({
-          src: videoSrc ?? videoUrl,
           thumbnail: videoThumbnail,
           index,
           type: "video",
@@ -367,6 +351,13 @@ const parseTweetElement = async (tweetElement: Element) => {
 async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
   // Loop through each tweet element and log its content
 
+  if (
+    window.location.pathname.includes("/search") ||
+    window.location.pathname.includes("status")
+  ) {
+    return;
+  }
+
   try {
     console.log("Parsing tweet...", tweetNode.textContent);
     const tweetData = await parseTweetElement(tweetNode);
@@ -377,13 +368,20 @@ async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
     // Validate the data
     const tweet = tweetSchema.parse(tweetData);
     console.log("Parse tweet success", tweet.content, tweet);
-    if (
-      !window.location.href.includes("status") &&
-      !window.location.href.includes("/search") &&
-      tweet.content
-    ) {
+    if (tweet.content) {
       await tweetsRepo.createOrUpdate(tweet);
     }
+    // Add checkmark on tweet
+    const div = tweetNode.querySelector('[data-testid="User-Name"]')
+      .parentElement.parentElement.nextElementSibling;
+    const checkmark = document.createElement("div");
+    checkmark.setAttribute("style", "color: green;  margin-right: 6px;");
+    checkmark.innerHTML = "&#10003;";
+    div.prepend(checkmark);
+    div.setAttribute(
+      "style",
+      "display: flex; flex-direction: row; align-items: center; line-height: initial;",
+    );
   } catch (error) {
     console.warn(error);
     if (error instanceof z.ZodError && error.errors.length < 4) {

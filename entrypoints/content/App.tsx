@@ -100,10 +100,7 @@ export const App = () => {
   });
 
   const allDOMElementsCaptured = Object.keys(
-    omit(capturedElementsItemDefaultValue, [
-      "silverVerifiedBadgeElement",
-      "goldVerifiedBadgeElement",
-    ]),
+    capturedElementsItemDefaultValue,
   ).every((key) =>
     Boolean(capturedElements.data?.[key as keyof CapturedElements]),
   );
@@ -121,7 +118,7 @@ export const App = () => {
       invariant(capturedElements.data, "Captured elements must be defined");
       const searchResultElements = [];
       const tweetTemplate = toElement(
-        capturedElements.data.tweetWithoutPhotoElement,
+        capturedElements.data.tweetWithPhotoElement,
       );
       for (const tweet of tweets) {
         const tweetElement = getBase(tweetTemplate);

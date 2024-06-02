@@ -41,16 +41,6 @@ const DebugDialog = () => {
             {capturedElements.isSuccess && (
               <>
                 <div>
-                  <div>Tweet Without Photo Element</div>
-                  {capturedElements.data.tweetWithoutPhotoElement && (
-                    <div
-                      dangerouslySetInnerHTML={{
-                        __html: capturedElements.data.tweetWithoutPhotoElement,
-                      }}
-                    ></div>
-                  )}
-                </div>
-                <div>
                   <div>Tweet with Photo Element</div>
                   {capturedElements.data.tweetWithPhotoElement && (
                     <div

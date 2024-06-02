@@ -1,7 +1,7 @@
 export const waitForElementInsideParent = (
   parentElement: Element,
   selector: string,
-  timeout = 300000,
+  timeout = 1200,
   // Added a filter callback with a default that always returns true, making it optional
   filterCallback = (element: Element) => true,
 ): Promise<Element> => {

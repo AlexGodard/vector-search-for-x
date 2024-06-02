@@ -361,17 +361,22 @@ const SettingsDialog = ({
                       control={form.control}
                       name="sendUsageStatistics"
                       render={({ field }) => (
-                        <FormItem className="flex h-8 flex-row items-center justify-between space-y-0">
-                          <FormLabel>
-                            Send anonymous usage statistics / crash reports
-                          </FormLabel>
-                          <FormControl className="">
-                            <Checkbox
-                              onCheckedChange={field.onChange}
-                              checked={field.value}
-                            />
-                          </FormControl>
-                        </FormItem>
+                        <div>
+                          <FormItem className="flex h-8 flex-row items-center justify-between space-y-0">
+                            <FormLabel>
+                              Send anonymous usage statistics / crash reports
+                            </FormLabel>
+                            <FormControl className="">
+                              <Checkbox
+                                onCheckedChange={field.onChange}
+                                checked={field.value}
+                              />
+                            </FormControl>
+                          </FormItem>
+                          <div className="text-xs text-muted-foreground">
+                            This will help us make the extension better.
+                          </div>
+                        </div>
                       )}
                     />
                   </div>

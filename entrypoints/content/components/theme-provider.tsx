@@ -1,7 +1,11 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect } from "react";
 
 import { useStorage } from "../../../hooks/useStorage";
 import { themeItem } from "../../../utils/storage";
+import { startCapturingAvatar } from "../templates/avatar";
+import { startCapturingLoading } from "../templates/loading";
+import { startCapturingTweetWithPhoto } from "../templates/tweet-with-photo";
+import { startCapturingTweetWithVideo } from "../templates/tweet-with-video";
 
 type Theme = "rgb(0, 0, 0)" | "rgb(21, 32, 43)" | "rgb(255, 255, 255)";
 
@@ -41,6 +45,10 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
     } else if (theme.data === "rgb(255, 255, 255)") {
       root.classList.add("light");
     }
+    void startCapturingTweetWithPhoto();
+    void startCapturingTweetWithVideo();
+    void startCapturingAvatar();
+    void startCapturingLoading();
   }, [theme.data]);
 
   const value = {
