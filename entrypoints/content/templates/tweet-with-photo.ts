@@ -1,5 +1,5 @@
 import { waitForElementInsideParent } from "../../../utils";
-import { capturedElementsItem, setElement } from "../../../utils/storage";
+import { setElement } from "../../../utils/storage";
 
 export const startCapturingTweetWithPhoto = async () => {
   if (!window.location.pathname.includes("/status/")) {
