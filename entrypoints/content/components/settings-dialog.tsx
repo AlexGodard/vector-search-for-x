@@ -172,16 +172,6 @@ const SettingsDialog = ({
           <DialogHeader>
             <DialogTitle>Vector Search Settings</DialogTitle>
           </DialogHeader>
-          <button
-            onClick={async () => {
-              const newSettings = await setSettings(settingsItemDefaultValue, {
-                replace: true,
-              });
-              form.reset(newSettings);
-            }}
-          >
-            Reset Settings
-          </button>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="space-y-4">
@@ -232,7 +222,6 @@ const SettingsDialog = ({
                       </FormItem>
                     )}
                   />
-                  OPENAI_API_KEY_REMOVED
                   <FormField
                     disabled={Boolean(
                       (form.getFieldState("openaiApiKey").error ??
