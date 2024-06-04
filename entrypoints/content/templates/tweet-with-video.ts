@@ -43,8 +43,12 @@ export const startCapturingTweetWithVideo = async () => {
       },
     );
 
-    const tweetElement = el?.closest('article[data-testid="tweet"]');
+    const tweetElement = el.closest('article[data-testid="tweet"]');
     invariant(tweetElement, "Tweet element not found");
+
+    el
+      .closest('div[data-testid="tweetPhoto"]')
+      ?.children[0]?.setAttribute("style", "visibility: visible;");
 
     await waitForElementInsideParent(
       tweetElement,

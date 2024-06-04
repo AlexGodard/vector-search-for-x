@@ -218,7 +218,7 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
               metadata: {
                 tweetId: tweet.tweetId,
                 hasMedia: tweet.mediaElements.length > 0,
-                username: tweet.username,
+                handle: tweet.handle,
                 displayName: tweet.displayName,
               },
             }),

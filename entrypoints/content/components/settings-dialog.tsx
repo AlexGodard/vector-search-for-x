@@ -363,9 +363,7 @@ const SettingsDialog = ({
                       render={({ field }) => (
                         <div>
                           <FormItem className="flex h-8 flex-row items-center justify-between space-y-0">
-                            <FormLabel>
-                              Send anonymous usage statistics / crash reports
-                            </FormLabel>
+                            <FormLabel>Send anonymous crash reports</FormLabel>
                             <FormControl className="">
                               <Checkbox
                                 onCheckedChange={field.onChange}
@@ -374,7 +372,8 @@ const SettingsDialog = ({
                             </FormControl>
                           </FormItem>
                           <div className="text-xs text-muted-foreground">
-                            This will help us make the extension better.
+                            This helps us improve the extension. No search
+                            queries are collected.
                           </div>
                         </div>
                       )}

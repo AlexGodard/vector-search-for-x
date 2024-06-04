@@ -33,6 +33,11 @@ export const startCapturingTweetWithPhoto = async () => {
         },
       );
 
+      el
+        .closest('div[data-testid="tweetPhoto"]')
+        ?.children[0]?.setAttribute("style", "visibility: visible;");
+      (el as HTMLElement).style.opacity = "1";
+
       const element = el.closest('article[data-testid="tweet"]');
       const tweetWithPhoto = element?.parentElement?.parentElement;
       if (tweetWithPhoto) {

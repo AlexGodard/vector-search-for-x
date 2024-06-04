@@ -5,9 +5,9 @@ import {
   makeFetchTransport,
   Scope,
 } from "@sentry/browser";
-import { getSettings } from "~utils";
 
 import { version } from "../../package.json";
+import { settingsItem } from "../../utils/storage";
 
 // filter integrations that use the global variable
 const integrations = getDefaultIntegrations({}).filter((defaultIntegration) => {
@@ -26,11 +26,12 @@ const client = new BrowserClient({
   integrations: integrations,
   release: version,
   async beforeSend(event) {
-    const settings = await getSettings();
+    const settings = await settingsItem.getValue();
     if (settings.sendUsageStatistics) {
       if (event.message?.includes("Receiving end does not exist")) {
         return null;
       }
+      console.log(event);
       return event;
     }
     return null;

@@ -61,37 +61,6 @@ const DebugDialog = () => {
                   )}
                 </div>
                 <div>
-                  <div>Verified Badge Element</div>
-                  {capturedElements.data.verifiedBadgeElement && (
-                    <div
-                      dangerouslySetInnerHTML={{
-                        __html: capturedElements.data.verifiedBadgeElement,
-                      }}
-                    ></div>
-                  )}
-                </div>
-                <div>
-                  <div>Silver Verified Badge Element</div>
-                  {capturedElements.data.silverVerifiedBadgeElement && (
-                    <div
-                      dangerouslySetInnerHTML={{
-                        __html:
-                          capturedElements.data.silverVerifiedBadgeElement,
-                      }}
-                    ></div>
-                  )}
-                </div>
-                <div>
-                  <div>Gold Verified Badge Element</div>
-                  {capturedElements.data.goldVerifiedBadgeElement && (
-                    <div
-                      dangerouslySetInnerHTML={{
-                        __html: capturedElements.data.goldVerifiedBadgeElement,
-                      }}
-                    ></div>
-                  )}
-                </div>
-                <div>
                   <div>Avatar Element</div>
                   {capturedElements.data.avatarElement && (
                     <div

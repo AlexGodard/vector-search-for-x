@@ -3,6 +3,7 @@ import { defineContentScript } from "wxt/sandbox";
 
 import { noop } from "@acme/ts-utils";
 
+import logo from "../assets/input.svg";
 import type { Tweet } from "../shared/tweets";
 import {
   compactNumber,
@@ -190,13 +191,14 @@ export const getUserName = async (
   );
   invariant(usernameDiv, "Username div not found");
   const userNameElement = usernameDiv.cloneNode(true) as HTMLDivElement;
+  invariant(userNameElement.children[0], "Username not found");
   userNameElement.replaceChild(
     toElement(tweet.displayNameRaw),
     userNameElement.children[0],
   );
   userNameElement
     .querySelector("[style]")
-    .setAttribute("style", "color: inherit;");
+    ?.setAttribute("style", "color: inherit;");
   const aTags = userNameElement.querySelectorAll("a");
   invariant(aTags[1], "Tweet user name not found");
   aTags[1].href = tweet.handle;
@@ -330,5 +332,17 @@ export default defineContentScript({
     void startCapturingTweetWithVideo();
     void startCapturingAvatar();
     void startCapturingLoading();
+
+    const image = document.createElement("img");
+    image.src = logo;
+    document.body.append(image);
+    waitForElementInsideParent(
+      document.body,
+      '[data-testid="tweet"]',
+      10000,
+    ).then((el) => {
+      console.log("found", el);
+      el.append(image);
+    });
   },
 });

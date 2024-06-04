@@ -1,4 +1,3 @@
-import { Simulate } from "react-dom/test-utils";
 import invariant from "tiny-invariant";
 import { defineContentScript } from "wxt/sandbox";
 import { z } from "zod";
@@ -373,12 +372,12 @@ async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
     }
     // Add checkmark on tweet
     const div = tweetNode.querySelector('[data-testid="User-Name"]')
-      .parentElement.parentElement.nextElementSibling;
+      ?.parentElement?.parentElement?.nextElementSibling;
     const checkmark = document.createElement("div");
     checkmark.setAttribute("style", "color: green;  margin-right: 6px;");
     checkmark.innerHTML = "&#10003;";
-    div.prepend(checkmark);
-    div.setAttribute(
+    div?.prepend(checkmark);
+    div?.setAttribute(
       "style",
       "display: flex; flex-direction: row; align-items: center; line-height: initial;",
     );

@@ -9,7 +9,6 @@ import { useDebounce } from "@uidotdev/usehooks";
 import { cx } from "class-variance-authority";
 import qs from "qs";
 import { ErrorBoundary } from "react-error-boundary";
-import { omit } from "remeda";
 import invariant from "tiny-invariant";
 
 import { cn } from "@acme/ui";
@@ -24,6 +23,7 @@ import { Checkbox } from "@acme/ui/checkbox";
 import { Input } from "@acme/ui/input";
 import { NonIdealState } from "@acme/ui/shared/non-ideal-state";
 
+import Logo from "../../assets/input.svg";
 import useIsTopTab from "../../hooks/useIsTopTab";
 import { useStorage } from "../../hooks/useStorage";
 import type { CapturedElements } from "../../utils/storage";
@@ -56,6 +56,7 @@ const queryClient = new QueryClient({
 
 const tweetsRepo = getTweetsRepo();
 export const App = () => {
+  console.log(Logo);
   const { theme } = useTheme();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -164,14 +165,25 @@ export const App = () => {
     setInput,
   );
   useInputChangeListener('div[data-testid="ScrollSnap-List"]', setInput);
+  const imgRef = useRef<HTMLImageElement>(null);
 
-  // console.log(
-  //   theme,
-  //   capturedElements.data,
-  //   import.meta.env,
-  //   searchQuery.error,
-  //   allDOMElementsCaptured,
-  // );
+  useEffect(() => {
+    if (imgRef.current) {
+      const img = imgRef.current;
+      img.onload = () => {
+        console.log("Yo what", img);
+        const svgDocument = img.contentDocument;
+        console.log(svgDocument);
+        if (svgDocument) {
+          const svgElement = svgDocument.querySelector("svg");
+          if (svgElement) {
+            svgElement.setAttribute("fill", "red");
+          }
+        }
+      };
+    }
+  }, []);
+
   return (
     <>
       <SettingsDialog
@@ -196,13 +208,35 @@ export const App = () => {
           >
             <AccordionItem value="item-1">
               <AccordionTrigger
-                className={cx("w-full border-b px-4 text-xl font-semibold", {
+                className={cx("w-full border-b px-4 ", {
                   "hover:bg-[rgba(0,0,0,0.03)]": theme === "rgb(255, 255, 255)",
                   "hover:bg-[rgba(255,255,255,0.03)]":
                     theme === "rgb(21, 32, 43)" || theme === "rgb(0, 0, 0)",
                 })}
               >
-                Vector Search
+                <div className="flex items-center space-x-2">
+                  <div>
+                    <svg
+                      className="stroke-primary"
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M16 7h.01" />
+                      <path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20" />
+                      <path d="m20 7 2 .5-2 .5" />
+                      <path d="M10 18v3" />
+                      <path d="M14 17.75V21" />
+                      <path d="M7 18a6 6 0 0 0 3.84-10.61" />
+                    </svg>
+                  </div>
+                  <div className="text-xl font-semibold">Vector Search</div>
+                </div>
               </AccordionTrigger>
               <AccordionContent className="pb-0">
                 <div ref={ref} className="divide-y">
