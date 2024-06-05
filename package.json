@@ -15,7 +15,9 @@
     "format": "prettier --check \"**/*.{js,ts,json}\"",
     "typecheck": "tsc --noEmit",
     "sentry:sourcemaps": "pnpm with-env:dev sentry-cli sourcemaps inject --org alexandre-godard --project vector-search-for-x ./build/chrome-mv3-prod && pnpm with-env:dev sentry-cli sourcemaps upload --org alexandre-godard --project vector-search-for-x ./build/chrome-mv3-prod",
-    "with-env:dev": "dotenv -e ../../.env.local --",
+    "with-env:dev": "dotenv -e ../../.env.local -e .env.local --",
+    "with-env:test": "dotenv -e ../../.env.local -e ../../.env.test -e .env.local -o --",
+    "with-env:prod": "dotenv -e ../../.env.production -e .env.production --",
     "postinstall": "wxt prepare"
   },
   "dependencies": {
