@@ -54,7 +54,6 @@ export const getElementOrThrow = async (elementKey: keyof CapturedElements) => {
   try {
     return toElement((await capturedElementsItem.getValue())[elementKey]);
   } catch (error) {
-    console.log(process.env.NODE_ENV);
     if (process.env.NODE_ENV === "development") {
       console.warn("Element not found", elementKey);
     }
@@ -142,8 +141,6 @@ export const getBodyWithVideo = async (tweet: Tweet) => {
   invariant(tweet.content, "Tweet content not found");
   bodyElement.replaceChildren(toElement(tweet.contentRaw));
   bodyElement.id = "injected-body-photo";
-
-  console.log("bodyEleemntPhoto", bodyElement, tweet.contentRaw);
 
   // Remove "from" if it's there
   clone

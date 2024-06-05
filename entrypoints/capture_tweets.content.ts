@@ -358,7 +358,6 @@ async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
   }
 
   try {
-    console.log("Parsing tweet...", tweetNode.textContent);
     const tweetData = await parseTweetElement(tweetNode);
     if (tweetData.isAd) {
       return;
@@ -366,7 +365,6 @@ async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
 
     // Validate the data
     const tweet = tweetSchema.parse(tweetData);
-    console.log("Parse tweet success", tweet.content, tweet);
     if (tweet.content) {
       await tweetsRepo.createOrUpdate(tweet);
     }

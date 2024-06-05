@@ -80,27 +80,27 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
       if (!existingTweet) {
         if (embeddingModel) {
           await saveWithEmbeddings();
-          console.log("New tweet with embedding model set");
+          //console.log("New tweet with embedding model set");
         } else {
           await (await db).put("tweets", tweet);
-          console.log("New tweet without embedding model set");
+          //console.log("New tweet without embedding model set");
         }
       }
 
       if (existingTweet) {
         if (embeddingModel && !existingTweet[embeddingModel]) {
           await saveWithEmbeddings();
-          console.log(
-            "ExistingTweet with embedding model set, no embeddings for that specific model",
-          );
+          //console.log(
+          //  "ExistingTweet with embedding model set, no embeddings for that specific model",
+          //);
         } else if (embeddingModel && existingTweet.content !== tweet.content) {
           await saveWithEmbeddings();
-          console.log(
-            "ExistingTweet with embedding model set, but content has changed",
-          );
+          //console.log(
+          //  "ExistingTweet with embedding model set, but content has changed",
+          //);
         } else if (!embeddingModel) {
           await (await db).put("tweets", { ...existingTweet, ...tweet });
-          console.log("ExistingTweet without embedding model set");
+          //console.log("ExistingTweet without embedding model set");
         }
       }
     },
@@ -269,8 +269,6 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
           z.string().parse(document.metadata.tweetId),
         ),
       )) as SetRequired<Tweet, "content">[];
-
-      console.log("relevantTweets", relevantTweets, relevantDocuments);
 
       // Reorder the tweets based on the order of the relevantTweetsMeta
       return relevantDocuments

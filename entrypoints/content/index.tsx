@@ -90,12 +90,10 @@ export default defineContentScript({
       "div[data-testid='primaryColumn'] > div > div:nth-child(2)",
       {
         onAdd: (newAnchor: Element) => {
-          console.log("onAdd");
           anchor = newAnchor;
           ui.mount();
         },
         onRemove: () => {
-          console.log("onRemove");
           ui.remove();
         },
       },

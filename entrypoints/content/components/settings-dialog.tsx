@@ -199,10 +199,6 @@ const SettingsDialog = ({
                               placeholder="sk-proj-..."
                               {...field}
                               onChange={(e) => {
-                                console.log(
-                                  "This stuff is fire",
-                                  e.target.value,
-                                );
                                 field.onChange(e.target.value);
                               }}
                             />

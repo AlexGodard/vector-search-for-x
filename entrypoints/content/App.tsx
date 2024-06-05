@@ -56,7 +56,6 @@ const queryClient = new QueryClient({
 
 const tweetsRepo = getTweetsRepo();
 export const App = () => {
-  console.log(Logo);
   const { theme } = useTheme();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -381,9 +380,6 @@ export const App = () => {
                             href={searchResult.tweet.href}
                             key={i}
                             id={`search-result-${i}`}
-                            onClick={() => {
-                              console.log("uhh");
-                            }}
                             className="transition"
                           >
                             <div

@@ -84,7 +84,6 @@ const RecreateEmbeddings = ({
   });
 
   const handleSave = () => {
-    console.log(choice, "saving");
     if (choice === "create-embeddings") {
       createEmbeddings.mutate();
     } else if (choice === "clear-history") {

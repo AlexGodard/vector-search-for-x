@@ -5,8 +5,6 @@ import { openExtensionDatabase } from "../../utils/idb";
 import { registerTweetsRepo } from "../../utils/tweets-repo";
 
 export default defineBackground(() => {
-  console.log("Hello background!", { id: browser.runtime.id });
-
   const idb = openExtensionDatabase();
   const tweetsRepo = registerTweetsRepo(idb);
 
