@@ -165,24 +165,6 @@ export const App = () => {
     setInput,
   );
   useInputChangeListener('div[data-testid="ScrollSnap-List"]', setInput);
-  const imgRef = useRef<HTMLImageElement>(null);
-
-  useEffect(() => {
-    if (imgRef.current) {
-      const img = imgRef.current;
-      img.onload = () => {
-        console.log("Yo what", img);
-        const svgDocument = img.contentDocument;
-        console.log(svgDocument);
-        if (svgDocument) {
-          const svgElement = svgDocument.querySelector("svg");
-          if (svgElement) {
-            svgElement.setAttribute("fill", "red");
-          }
-        }
-      };
-    }
-  }, []);
 
   return (
     <>
@@ -208,7 +190,7 @@ export const App = () => {
           >
             <AccordionItem value="item-1">
               <AccordionTrigger
-                className={cx("w-full border-b px-4 ", {
+                className={cx("w-full border-b px-4", {
                   "hover:bg-[rgba(0,0,0,0.03)]": theme === "rgb(255, 255, 255)",
                   "hover:bg-[rgba(255,255,255,0.03)]":
                     theme === "rgb(21, 32, 43)" || theme === "rgb(0, 0, 0)",
@@ -391,7 +373,7 @@ export const App = () => {
                           description={`(searched ${meta.data?.tweetsWithContent} posts)`}
                         />
                       )}
-                    <div className="bg-[rgb(0, 0, 0)] bg-[rgb(0, 0, 0)] hidden bg-[rgba(0,0,0,0.03)] bg-[rgba(255,255,255,0.03)]"></div>
+                    <div className="bg-[rgb(0, 0, 0)] hidden bg-[rgba(0,0,0,0.03)] bg-[rgba(255,255,255,0.03)]"></div>
                     {!searchQuery.isFetching &&
                       searchQuery.data?.map((searchResult, i) => {
                         return (
