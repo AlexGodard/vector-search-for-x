@@ -336,12 +336,11 @@ export default defineContentScript({
     const image = document.createElement("img");
     image.src = logo;
     document.body.append(image);
-    waitForElementInsideParent(
+    void waitForElementInsideParent(
       document.body,
       '[data-testid="tweet"]',
       10000,
     ).then((el) => {
-      console.log("found", el);
       el.append(image);
     });
   },
