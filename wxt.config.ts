@@ -6,9 +6,10 @@ export default defineConfig({
   imports: false,
   manifest: {
     permissions: ["storage"],
+    name: "Vector Search for X (formerly Twitter)",
   },
   runner: {
-    disabled: true,
+    disabled: false,
   },
   vite: () => ({
     plugins: [react()],

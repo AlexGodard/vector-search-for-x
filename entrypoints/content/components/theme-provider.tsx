@@ -11,6 +11,7 @@ type Theme = "rgb(0, 0, 0)" | "rgb(21, 32, 43)" | "rgb(255, 255, 255)";
 
 interface ThemeProviderProps {
   children: React.ReactNode;
+  detectTheme?: boolean;
 }
 
 interface ThemeProviderState {
@@ -30,9 +31,17 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
 
   useEffect(() => {
     if (!theme.data) {
-      const capturedBackgroundColor = document.body.style.backgroundColor;
-      void setTheme(capturedBackgroundColor);
-      return;
+      if (props.detectTheme) {
+        const capturedBackgroundColor = document.body.style.backgroundColor;
+        void setTheme(capturedBackgroundColor);
+        return;
+      } else {
+        void setTheme(
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "rgb(0, 0, 0)"
+            : "rgb(255, 255, 255)",
+        );
+      }
     }
     const root = document.documentElement;
 
@@ -45,11 +54,13 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
     } else if (theme.data === "rgb(255, 255, 255)") {
       root.classList.add("light");
     }
-    void startCapturingTweetWithPhoto();
-    void startCapturingTweetWithVideo();
-    void startCapturingAvatar();
-    void startCapturingLoading();
-  }, [theme.data]);
+    if (props.detectTheme) {
+      void startCapturingTweetWithPhoto();
+      void startCapturingTweetWithVideo();
+      void startCapturingAvatar();
+      void startCapturingLoading();
+    }
+  }, [theme.data, props.detectTheme, setTheme]);
 
   const value = {
     theme: theme.data,

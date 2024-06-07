@@ -23,6 +23,9 @@ const getLabels = (element: string) => {
   if (element === "tweetWithVideoElement") {
     return "A tweet with video";
   }
+  if (element === "tweetWithLargeMediaElement") {
+    return "A tweet with large media";
+  }
   if (element === "avatarElement") {
     return "An avatar";
   }

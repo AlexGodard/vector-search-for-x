@@ -20,6 +20,7 @@ import {
 } from "../utils/storage";
 import { startCapturingAvatar } from "./content/templates/avatar";
 import { startCapturingLoading } from "./content/templates/loading";
+import { startCapturingTweetWithLargeMedia } from "./content/templates/tweet-with-large-media";
 import { startCapturingTweetWithPhoto } from "./content/templates/tweet-with-photo";
 import { startCapturingTweetWithVideo } from "./content/templates/tweet-with-video";
 
@@ -314,31 +315,10 @@ export const getInteractionsSection = (
 export default defineContentScript({
   matches: ["https://twitter.com/*", "https://x.com/*"],
   main() {
-    void (async () => {
-      const el = await waitForElementInsideParent(
-        document.body,
-        "div[role=progressbar] > div > svg",
-      );
-      const clone = el.parentElement?.parentElement?.cloneNode(
-        true,
-      ) as HTMLDivElement;
-      clone.id = "loading-element";
-      await setElement({ loadingElement: clone.outerHTML });
-    })();
     void startCapturingTweetWithPhoto();
     void startCapturingTweetWithVideo();
     void startCapturingAvatar();
     void startCapturingLoading();
-
-    const image = document.createElement("img");
-    image.src = logo;
-    document.body.append(image);
-    void waitForElementInsideParent(
-      document.body,
-      '[data-testid="tweet"]',
-      10000,
-    ).then((el) => {
-      el.append(image);
-    });
+    void startCapturingTweetWithLargeMedia();
   },
 });

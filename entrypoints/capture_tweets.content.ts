@@ -12,6 +12,7 @@ import {
 } from "../utils";
 import type { TweetsRepo } from "../utils/tweets-repo";
 import { getTweetsRepo } from "../utils/tweets-repo";
+import { sentry } from "./lib/sentry";
 
 const parseTweetElement = async (tweetElement: Element) => {
   const regex = new RegExp("UserAvatar-Container-.*");
@@ -261,6 +262,9 @@ const parseTweetElement = async (tweetElement: Element) => {
     const smallMedia = cardWrapper.querySelector(
       '[data-testid="card.layoutSmall.media"]',
     );
+    const largeMedia = cardWrapper.querySelector(
+      '[data-testid="card.layoutLarge.media"]',
+    );
     const href = cardWrapper.querySelector("a")?.getAttribute("href");
     if (smallMedia) {
       const thumbnailEl = await waitForElementInsideParent(
@@ -286,12 +290,20 @@ const parseTweetElement = async (tweetElement: Element) => {
         description,
         type: "embed",
       };
-    } else {
+    } else if (largeMedia) {
       await waitForElementInsideParent(cardWrapper, "img").catch((error) => {
-        console.error("Error waiting for thumbnailsdsss", error, cardWrapper);
+        sentry.captureException(
+          new Error("Error waiting for (not) small media thumbnails", {
+            cause: error,
+          }),
+        );
       });
-      const thumbnail = cardWrapper.querySelector("img")?.getAttribute("src");
-      const caption = cardWrapper.querySelector("span")?.textContent;
+      const thumbnail =
+        cardWrapper.querySelector("img")?.getAttribute("src") ??
+        cardWrapper.querySelector("video")?.getAttribute("poster");
+      const caption = Array.from(cardWrapper.querySelectorAll("a div[dir]"))
+        .map((el) => el.textContent)
+        .join(" - ");
 
       embeddedLink = {
         href,

@@ -21,12 +21,14 @@ export const numTokensItem = storage.defineItem<number>("sync:numTokens", {
 export interface CapturedElements {
   tweetWithPhotoElement?: string;
   tweetWithVideoElement?: string;
+  tweetWithLargeMediaElement?: string;
   avatarElement?: string;
   loadingElement?: string;
 }
 
 export const capturedElementsItemDefaultValue: CapturedElements = {
   tweetWithPhotoElement: undefined,
+  tweetWithLargeMediaElement: undefined,
   avatarElement: undefined,
   loadingElement: undefined,
   tweetWithVideoElement: undefined,
