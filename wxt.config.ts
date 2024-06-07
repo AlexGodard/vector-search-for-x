@@ -6,6 +6,9 @@ export default defineConfig({
   manifest: {
     permissions: ["storage"],
   },
+  runner: {
+    disabled: true,
+  },
   vite: () => ({
     plugins: [react()],
   }),
