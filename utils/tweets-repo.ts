@@ -45,7 +45,7 @@ export interface TweetsRepo {
     nameFilter,
     contentFilter,
     settings,
-  }: SearchOptions): Promise<SetRequired<Tweet, "content">[]>;
+  }: SearchOptions): Promise<SetRequired<Tweet, "content" | "contentRaw">[]>;
 }
 
 function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
@@ -110,7 +110,7 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
       const settings = await settingsItem.getValue();
       const allTweets = await this.getAll();
       const allTweetsWithContent = allTweets.filter(
-        (tweet): tweet is SetRequired<Tweet, "content"> =>
+        (tweet): tweet is SetRequired<Tweet, "content" | "contentRaw"> =>
           Boolean(tweet.content),
       );
       const embeddings = new OpenAIEmbeddings({
@@ -163,7 +163,7 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
     async getTweetsWithoutEmbeddings() {
       const allTweets = await this.getAll();
       const allTweetsWithContent = allTweets.filter(
-        (tweet): tweet is SetRequired<Tweet, "content"> =>
+        (tweet): tweet is SetRequired<Tweet, "content" | "contentRaw"> =>
           Boolean(tweet.content),
       );
       return {
@@ -199,7 +199,10 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
           tweet,
         ): tweet is SetRequired<
           Tweet,
-          "text-embedding-3-small" | "text-embedding-3-large" | "content"
+          | "text-embedding-3-small"
+          | "text-embedding-3-large"
+          | "content"
+          | "contentRaw"
         > => Boolean(tweet[model]),
       );
 
@@ -268,7 +271,7 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
         relevantDocuments.map(([document]) =>
           z.string().parse(document.metadata.tweetId),
         ),
-      )) as SetRequired<Tweet, "content">[];
+      )) as SetRequired<Tweet, "content" | "contentRaw">[];
 
       // Reorder the tweets based on the order of the relevantTweetsMeta
       return relevantDocuments

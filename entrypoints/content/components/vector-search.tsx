@@ -2,7 +2,6 @@ import { useState } from "react";
 import { GearIcon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@uidotdev/usehooks";
-import { cx } from "class-variance-authority";
 import invariant from "tiny-invariant";
 
 import { Button } from "@acme/ui/button";
@@ -11,28 +10,9 @@ import { Input } from "@acme/ui/input";
 import { NonIdealState } from "@acme/ui/shared/non-ideal-state";
 
 import { useStorage } from "../../../hooks/useStorage";
-import {
-  capturedElementsItem,
-  capturedElementsItemDefaultValue,
-  settingsItem,
-} from "../../../utils/storage";
-import type { CapturedElements } from "../../../utils/storage";
+import { settingsItem } from "../../../utils/storage";
 import { getTweetsRepo } from "../../../utils/tweets-repo";
-import {
-  getAvatar,
-  getBase,
-  getBody,
-  getBodyWithPhoto,
-  getBodyWithVideo,
-  getInteractionsSection,
-  getUserName,
-  toElement,
-} from "../../dom_elements.content";
-import { useInputChangeListener } from "../hooks/use-input-change-listener";
-import CapturedElementsChecklist from "./captured-elements-checklist";
-import DebugDialog from "./debug-dialog";
 import SettingsDialog from "./settings-dialog";
-import { useTheme } from "./theme-provider";
 import { Tweet } from "./tweet";
 
 const tweetsRepo = getTweetsRepo();
@@ -44,14 +24,9 @@ export const VectorSearch = ({
   opened: boolean;
   searchQuery?: string;
 }) => {
-  const { theme } = useTheme();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const [settings] = useStorage("settings", settingsItem);
-  const [capturedElements] = useStorage(
-    "capturedElements",
-    capturedElementsItem,
-  );
   const [contentFilter, setContentFilter] = useState<
     "has-media" | "text-only" | undefined
   >(undefined);
@@ -70,11 +45,6 @@ export const VectorSearch = ({
     queryKey: ["meta"],
     queryFn: () => tweetsRepo.getMeta(),
   });
-  const allDOMElementsCaptured = Object.keys(
-    capturedElementsItemDefaultValue,
-  ).every((key) =>
-    Boolean(capturedElements.data?.[key as keyof CapturedElements]),
-  );
   const search = useQuery({
     queryKey,
     queryFn: async () => {
@@ -122,7 +92,6 @@ export const VectorSearch = ({
             >
               Settings
             </Button>
-            {process.env.NODE_ENV === "development" && <DebugDialog />}
           </div>
           <div className="flex space-x-4 py-4">
             <div className="items-top flex space-x-2">
@@ -174,16 +143,7 @@ export const VectorSearch = ({
           </div>
         </div>
         <div id="wrapper" className="z-10 w-full">
-          {search.isFetching &&
-          allDOMElementsCaptured &&
-          capturedElements.data?.loadingElement ? (
-            <div
-              className="p-16"
-              dangerouslySetInnerHTML={{
-                __html: capturedElements.data.loadingElement,
-              }}
-            ></div>
-          ) : null}
+          {search.isFetching && <div>Loading...</div>}
           {settings.data && !settings.data.openaiApiKey && (
             <NonIdealState
               title={"Please enter your OpenAI API Key"}

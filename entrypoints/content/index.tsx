@@ -66,7 +66,7 @@ function watchDomChanges(
 let anchor: Element;
 
 export default defineContentScript({
-  matches: ["https://twitter.com/*", "https://x.com/*"],
+  matches: ["https://x.com/*"],
   cssInjectionMode: "manifest",
 
   main(ctx) {

@@ -1,9 +1,10 @@
 import { defineContentScript } from "wxt/sandbox";
 
-import { capturedElementsItem, themeItem } from "../utils/storage";
+import { themeItem } from "../utils/storage";
+import type { Theme } from "./content/components/theme-provider";
 
 export default defineContentScript({
-  matches: ["https://twitter.com/*", "https://x.com/*"],
+  matches: ["https://x.com/*"],
   main() {
     const bodyElement = document.body;
 
@@ -15,8 +16,7 @@ export default defineContentScript({
           backgroundColor !== capturedBackgroundColor &&
           capturedBackgroundColor
         ) {
-          await capturedElementsItem.removeValue();
-          await themeItem.setValue(capturedBackgroundColor);
+          await themeItem.setValue(capturedBackgroundColor as Theme);
         }
       };
 

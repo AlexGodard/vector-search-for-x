@@ -10,8 +10,23 @@ export default defineConfig({
   },
   runner: {
     disabled: false,
+    startUrls: ["https://x.com"],
+    keepProfileChanges: true,
+    chromiumArgs: ["--user-data-dir=./chrome-data"],
   },
   vite: () => ({
+    build: {
+      sourcemap: false,
+      rollupOptions: {
+        onwarn(warning, defaultHandler) {
+          if (warning.code === "SOURCEMAP_ERROR") {
+            return;
+          }
+
+          defaultHandler(warning);
+        },
+      },
+    },
     plugins: [react()],
   }),
 });

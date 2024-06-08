@@ -102,11 +102,7 @@ export const App = () => {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pb-0">
-                <VectorSearch
-                  opened={opened}
-                  searchQuery={debouncedInput}
-                  renderingMethod="jsx"
-                />
+                <VectorSearch opened={opened} searchQuery={debouncedInput} />
               </AccordionContent>
             </AccordionItem>
           </Accordion>

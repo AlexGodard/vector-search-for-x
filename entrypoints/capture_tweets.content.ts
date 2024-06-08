@@ -400,7 +400,7 @@ async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
 }
 
 export default defineContentScript({
-  matches: ["https://twitter.com/*", "https://x.com/*"],
+  matches: ["https://x.com/*"],
   main() {
     const tweetsRepo = getTweetsRepo();
 
