@@ -55,7 +55,7 @@
         --secondary: 217.2 32.6% 17.5%;
         --secondary-foreground: 210 40% 98%;
 
-        --muted: 217.2 32.6% 17.5%;
+        --muted: 209.22 4.2% 46.25%;
         --muted-foreground: 215 20.2% 65.1%;
 
         --accent: 217.2 32.6% 17.5%;
@@ -79,7 +79,7 @@
         --popover: 222.2 84% 4.9%;
         --popover-foreground: 210 40% 98%;
 
-        --primary: 210 40% 98%;
+        --primary: 200 0.64% 91.18%;
         --primary-foreground: 222.2 47.4% 11.2%;
 
         --secondary: 217.2 32.6% 17.5%;
@@ -109,3 +109,35 @@
         @apply bg-background text-foreground;
     }
 }
+
+@font-face {
+    font-family: 'Chirp';
+    src: url('/fonts/Chirp-Regular.woff2') format('woff2');
+    font-weight: 400 500; /* Range of weights */
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Chirp';
+    src: url('/fonts/Chirp-Medium.woff2') format('woff2');
+    font-weight: 600; /* Range of weights */
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Chirp';
+    src: url('/fonts/Chirp-Bold.woff2') format('woff2');
+    font-weight: 700; /* Range of weights */
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Chirp';
+    src: url('/fonts/Chirp-Heavy.woff2') format('woff2');
+    font-weight: 800; /* Range of weights */
+    font-style: normal;
+}
+
+
+
+

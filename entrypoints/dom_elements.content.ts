@@ -315,10 +315,10 @@ export const getInteractionsSection = (
 export default defineContentScript({
   matches: ["https://twitter.com/*", "https://x.com/*"],
   main() {
-    void startCapturingTweetWithPhoto();
-    void startCapturingTweetWithVideo();
-    void startCapturingAvatar();
+    // void startCapturingTweetWithPhoto();
+    // void startCapturingTweetWithVideo();
+    // void startCapturingAvatar();
     void startCapturingLoading();
-    void startCapturingTweetWithLargeMedia();
+    // void startCapturingTweetWithLargeMedia();
   },
 });

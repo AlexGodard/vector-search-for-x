@@ -41,7 +41,11 @@ function App() {
                 leftIcon={<MagnifyingGlassIcon />}
               />
             </div>
-            <VectorSearch opened={true} searchQuery={debouncedSearchQuery} />
+            <VectorSearch
+              opened={true}
+              searchQuery={debouncedSearchQuery}
+              renderingMethod="jsx"
+            />
           </div>
         </ThemeProvider>
       </QueryClientProvider>

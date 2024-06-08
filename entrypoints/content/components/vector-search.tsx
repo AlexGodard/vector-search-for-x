@@ -33,6 +33,7 @@ import CapturedElementsChecklist from "./captured-elements-checklist";
 import DebugDialog from "./debug-dialog";
 import SettingsDialog from "./settings-dialog";
 import { useTheme } from "./theme-provider";
+import { Tweet } from "./tweet";
 
 const tweetsRepo = getTweetsRepo();
 
@@ -78,45 +79,15 @@ export const VectorSearch = ({
     queryKey,
     queryFn: async () => {
       invariant(settings.data, "Settings must be defined");
+      invariant(searchQuery, "Search query must be defined");
       const tweets = await tweetsRepo.search({
         q: searchQuery,
         nameFilter: debouncedNameFilter,
         contentFilter,
         settings: settings.data,
       });
-      invariant(capturedElements.data, "Captured elements must be defined");
-      const searchResultElements = [];
-      const tweetTemplate = toElement(
-        capturedElements.data.tweetWithPhotoElement,
-      );
-      for (const tweet of tweets) {
-        const tweetElement = getBase(tweetTemplate);
 
-        invariant(
-          tweetElement?.children[0]?.children[0]?.children[0]?.children[0],
-          "No avatar found",
-        );
-
-        tweetElement.children[0].children[0].children[0].children[0].innerHTML = `
-          <div style="display: flex; padding-top: 12px;">
-            <div style="margin-right: 8px;">${(await getAvatar(tweet)).outerHTML}</div>
-            <div style="padding-bottom: 12px; width: 100%">
-              ${(await getUserName(tweetTemplate, tweet)).outerHTML}
-                <div style="padding: 1px"></div>
-              ${tweet.mediaElements[0]?.type === "photo" ? (await getBodyWithPhoto(tweet)).outerHTML : ""}
-              ${tweet.mediaElements[0]?.type === "video" ? (await getBodyWithVideo(tweet)).outerHTML : ""}
-              ${tweet.mediaElements.length === 0 ? (await getBody(tweet)).outerHTML : ""}
-              
-              ${getInteractionsSection(tweetTemplate, tweet.interactions).outerHTML}
-            </div>
-          </div>
-        `;
-        searchResultElements.push({
-          element: tweetElement,
-          tweet,
-        });
-      }
-      return searchResultElements;
+      return tweets;
     },
     staleTime: Infinity,
     enabled: Boolean(
@@ -213,24 +184,21 @@ export const VectorSearch = ({
               }}
             ></div>
           ) : null}
-          {!allDOMElementsCaptured && <CapturedElementsChecklist />}
-          {settings.data &&
-            !settings.data.openaiApiKey &&
-            allDOMElementsCaptured && (
-              <NonIdealState
-                title={"Please enter your OpenAI API Key"}
-                action={
-                  <Button
-                    variant="link"
-                    className="h-auto p-0 text-[rgb(29,155,240)]"
-                    onClick={() => setIsSettingsOpen(true)}
-                  >
-                    Open Settings
-                  </Button>
-                }
-                icon={GearIcon}
-              />
-            )}
+          {settings.data && !settings.data.openaiApiKey && (
+            <NonIdealState
+              title={"Please enter your OpenAI API Key"}
+              action={
+                <Button
+                  variant="link"
+                  className="h-auto p-0 text-[rgb(29,155,240)]"
+                  onClick={() => setIsSettingsOpen(true)}
+                >
+                  Open Settings
+                </Button>
+              }
+              icon={GearIcon}
+            />
+          )}
           {settings.data?.openaiApiKey &&
             !settings.data.openaiEmbeddingModel && (
               <NonIdealState
@@ -283,27 +251,8 @@ export const VectorSearch = ({
             )}
           <div className="bg-[rgb(0, 0, 0)] hidden bg-[rgba(0,0,0,0.03)] bg-[rgba(255,255,255,0.03)]"></div>
           {!search.isFetching &&
-            search.data?.map((searchResult, i) => {
-              return (
-                <a
-                  href={searchResult.tweet.href}
-                  key={i}
-                  id={`search-result-${i}`}
-                  className="transition"
-                >
-                  <div
-                    className={cx("transition duration-300", {
-                      "hover:bg-[rgba(0,0,0,0.03)]":
-                        theme === "rgb(255, 255, 255)",
-                      "hover:bg-[rgba(255,255,255,0.03)]":
-                        theme === "rgb(21, 32, 43)" || theme === "rgb(0, 0, 0)",
-                    })}
-                    dangerouslySetInnerHTML={{
-                      __html: searchResult.element.outerHTML,
-                    }}
-                  ></div>
-                </a>
-              );
+            search.data?.map((tweet) => {
+              return <Tweet tweet={tweet} key={tweet.tweetId} />;
             })}
         </div>
       </div>

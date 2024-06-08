@@ -1,0 +1,357 @@
+import type { ReactElement } from "react";
+import React, { Fragment } from "react";
+import { PlayIcon } from "@radix-ui/react-icons";
+import type { DOMNode, HTMLReactParserOptions } from "html-react-parser";
+import parse, { attributesToProps, domToReact } from "html-react-parser";
+import type { SetRequired } from "type-fest";
+
+import { cn } from "@acme/ui";
+
+import type { Tweet as TweetType } from "../../../shared/tweets";
+import { compactNumber, formatCompactTimeAgo } from "../../../utils";
+
+// @ts-expect-error Yeah
+const isElement = (domNode: DOMNode): domNode is Element => {
+  const isTag = ["tag", "script"].includes(domNode.type);
+  // @ts-expect-error Yeah
+  const hasAttributes = (domNode as unknown as Element).attribs !== undefined;
+
+  return isTag && hasAttributes;
+};
+
+export const Tweet = ({
+  tweet,
+}: {
+  tweet: SetRequired<TweetType, "content" | "contentRaw">;
+}) => {
+  const svgElements: ReactElement[] = []; // Parse the HTML string
+  const options: HTMLReactParserOptions = {
+    replace: (domNode) => {
+      if (isElement(domNode)) {
+        if (domNode.tagName === "svg" || domNode.tagName === "img") {
+          const element = domToReact([domNode]) as React.ReactElement;
+          const clonedElement = React.cloneElement(element, {
+            className: cn(
+              "h-[1.25rem] relative ml-0.5 inline-block user-select-none max-w-[20px] max-h-[20px]",
+              {
+                "fill-[#1DA1F2]":
+                  tweet.verified &&
+                  !tweet.goldVerified &&
+                  !tweet.silverVerified,
+                "fill-[#829aab]": tweet.silverVerified,
+                "fill-[#FFD600]": tweet.goldVerified,
+              },
+            ),
+          });
+          svgElements.push(clonedElement);
+          return <></>;
+        }
+      }
+    },
+  };
+  const contentOptions: HTMLReactParserOptions = {
+    replace(domNode) {
+      if (isElement(domNode)) {
+        const props = attributesToProps(domNode.attribs);
+        if (domNode.name === "a") {
+          const children = domNode.children.filter(
+            (child) => isElement(child) && child.name === "span",
+          );
+          return (
+            <a {...props} className="hover:underline">
+              {domToReact(domNode.children, {
+                replace: (childNode, index) => {
+                  if (
+                    isElement(childNode) &&
+                    childNode.name === "span" &&
+                    index < children.length - 1
+                  ) {
+                    const childProps = attributesToProps(childNode.attribs);
+                    return <span {...childProps} className="new-class" />;
+                  }
+                  return domToReact(childNode) as ReactElement;
+                },
+              })}
+            </a>
+          );
+        }
+        if (domNode.name === "img") {
+          return (
+            <img
+              {...props}
+              className="mx-[0.075rem] inline-block size-[1.2rem] align-[-20%]"
+            />
+          );
+        }
+        if (domNode.attribs?.class) {
+          delete domNode.attribs.class;
+        }
+        return domToReact(domNode, contentOptions) as ReactElement;
+      }
+      return domNode;
+    },
+  };
+  parse(tweet.displayNameRaw, options);
+  console.log(svgElements);
+  return (
+    <div className="font-chirp flex border-b px-4 pt-4">
+      <div className="mr-[8px]">
+        <a href={tweet.handle}>
+          <img
+            src={tweet.avatarUrl}
+            className={cn(
+              "size-10 max-w-none transition-opacity hover:opacity-90",
+              tweet.goldVerified ? "rounded-sm" : "rounded-full",
+            )}
+            alt={tweet.displayName}
+          ></img>
+        </a>
+      </div>
+      <div className="w-full break-words pb-[12px] text-[15px]">
+        <div className="mb-0.5 flex flex-shrink flex-row align-baseline text-muted">
+          <a href={tweet.handle} className="group">
+            <span className="font-bold text-primary group-hover:underline">
+              {tweet.displayName}
+            </span>
+            {svgElements.map((svgElement, index) => (
+              <span key={index}>{svgElement}</span>
+            ))}
+          </a>
+          <a href={tweet.handle + "/status/" + tweet.tweetId}>
+            <span className="ml-1 text-muted">@{tweet.handle}</span>
+          </a>
+          <span className="px-1">·</span>
+          <a
+            href={tweet.handle + "/status/" + tweet.tweetId}
+            className="hover:underline"
+          >
+            {formatCompactTimeAgo(new Date(tweet.timestamp))}
+          </a>
+          <>
+            <span className="px-1">·</span>
+            <span className="text-muted">
+              {tweet.score ? `${tweet.score.toFixed(2)}` : ""}
+            </span>
+          </>
+        </div>
+        <div className="inline whitespace-pre-wrap font-normal leading-[20px] [&>div]:inline-flex">
+          {parse(tweet.contentRaw, contentOptions)}
+          {tweet.isLongTweet && (
+            <a
+              className="block text-[rgb(29,155,240)] hover:underline"
+              target="_blank"
+              href={tweet.handle + "/status/" + tweet.tweetId}
+            >
+              Show more
+            </a>
+          )}
+        </div>
+        {tweet.mediaElements.length > 0 && (
+          <div
+            className={cn(
+              "mt-[12px] w-fit overflow-hidden rounded-[16px] border",
+              {
+                "grid grid-cols-2": tweet.mediaElements.length === 2,
+                "grid grid-cols-3": tweet.mediaElements.length === 3,
+              },
+            )}
+          >
+            {tweet.mediaElements.map((mediaElement, index) => (
+              <Fragment key={index}>
+                {mediaElement.type === "photo" && (
+                  <a href={mediaElement.url} target="_blank">
+                    <img
+                      src={mediaElement.src}
+                      className="h-full max-h-[510px] object-cover"
+                    />
+                  </a>
+                )}
+                {mediaElement.type === "video" && (
+                  <a
+                    href={tweet.handle + "/status/" + tweet.tweetId}
+                    target="_blank"
+                    className="relative block"
+                  >
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="flex size-14 items-center justify-center rounded-full bg-secondary/50">
+                        <PlayIcon className="h-[32px] w-[32px] text-primary" />
+                      </div>
+                    </div>
+                    <img
+                      src={mediaElement.src}
+                      className="h-full max-h-[510px] object-cover"
+                    />
+                  </a>
+                )}
+              </Fragment>
+            ))}
+          </div>
+        )}
+        {tweet.quoteTweet && (
+          <div className="mt-2 rounded-xl border">
+            <div className="p-4">
+              <div className="flex w-full items-center text-muted">
+                <img
+                  src={tweet.quoteTweet.avatarUrl}
+                  className="mr-1 h-6 w-6 rounded-full"
+                />
+                <a href={tweet.handle} className="group">
+                  <span className="font-bold text-primary group-hover:underline">
+                    {tweet.quoteTweet.displayName}
+                  </span>
+                </a>
+                <a
+                  href={
+                    tweet.quoteTweet.handle +
+                    "/status/" +
+                    tweet.quoteTweet.tweetId
+                  }
+                >
+                  <span className="ml-1">{tweet.quoteTweet.handle}</span>
+                </a>
+                <span className="px-1">·</span>
+                <a
+                  href={
+                    tweet.quoteTweet.handle +
+                    "/status/" +
+                    tweet.quoteTweet.tweetId
+                  }
+                  className="hover:underline"
+                >
+                  {formatCompactTimeAgo(new Date(tweet.timestamp))}
+                </a>
+              </div>
+              {tweet.quoteTweet.contentRaw &&
+                parse(tweet.quoteTweet.contentRaw, contentOptions)}
+              {tweet.isLongTweet && (
+                <a
+                  className="block text-[rgb(29,155,240)] hover:underline"
+                  target="_blank"
+                  href={tweet.handle + "/status/" + tweet.tweetId}
+                >
+                  Show more
+                </a>
+              )}
+            </div>
+            <div className="overflow-hidden">
+              {" "}
+              {tweet.quoteTweet.mediaElements
+                .slice(0, 1)
+                .map((mediaElement, index) => (
+                  <Fragment key={index}>
+                    {mediaElement.type === "photo" && (
+                      <a href={mediaElement.url} target="_blank">
+                        <img
+                          src={mediaElement.src}
+                          className="h-full max-h-[510px] object-cover"
+                        />
+                      </a>
+                    )}
+                    {mediaElement.type === "video" && (
+                      <a
+                        href={tweet.handle + "/status/" + tweet.tweetId}
+                        target="_blank"
+                        className="relative block"
+                      >
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="flex size-14 items-center justify-center rounded-full bg-secondary/50">
+                            <PlayIcon className="h-[32px] w-[32px] text-primary" />
+                          </div>
+                        </div>
+                        <img
+                          src={mediaElement.src}
+                          className="h-full max-h-[510px] object-cover"
+                        />
+                      </a>
+                    )}
+                  </Fragment>
+                ))}
+            </div>
+          </div>
+        )}
+        <div className="mt-[12px] flex w-full max-w-[600px] justify-between gap-1 text-[13px] leading-4 text-muted [&>div]:h-[20px]">
+          <div className="flex-1 flex-row justify-start">
+            <div>
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="user-select-none height-[1.25rem] relative inline-block w-[1.25rem] max-w-full fill-current"
+              >
+                <g>
+                  <path d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01zm8.005-6c-3.317 0-6.005 2.69-6.005 6 0 3.37 2.77 6.08 6.138 6.01l.351-.01h1.761v2.3l5.087-2.81c1.951-1.08 3.163-3.13 3.163-5.36 0-3.39-2.744-6.13-6.129-6.13H9.756z"></path>
+                </g>
+              </svg>
+              <span className="px-1 align-middle">
+                {tweet.interactions.replies || ""}
+              </span>
+            </div>
+          </div>
+          <div className="flex-1 flex-row justify-start">
+            <div>
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="user-select-none height-[1.25rem] relative inline-block w-[1.25rem] max-w-full fill-current"
+              >
+                <g>
+                  <path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"></path>
+                </g>
+              </svg>
+              <span className="px-1 align-middle">
+                {tweet.interactions.retweets || ""}
+              </span>
+            </div>
+          </div>
+          <div className="flex-1 flex-row justify-start">
+            <div>
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="user-select-none height-[1.25rem] relative inline-block w-[1.25rem] max-w-full fill-current"
+              >
+                <g>
+                  <path d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z"></path>
+                </g>
+              </svg>
+              <span className="px-1 align-middle">
+                {tweet.interactions.likes || ""}
+              </span>
+            </div>
+          </div>
+          <div className="flex-1 flex-row justify-start">
+            <div>
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="user-select-none height-[1.25rem] relative inline-block w-[1.25rem] max-w-full fill-current"
+              >
+                <g>
+                  <path d="M8.75 21V3h2v18h-2zM18 21V8.5h2V21h-2zM4 21l.004-10h2L6 21H4zm9.248 0v-7h2v7h-2z"></path>
+                </g>
+              </svg>
+              <span className="px-1 align-middle">
+                {tweet.interactions.views
+                  ? compactNumber(tweet.interactions.views).toString()
+                  : ""}
+              </span>
+            </div>
+          </div>
+          <div className="flex-1 flex-row justify-start">
+            <div>
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="user-select-none height-[1.25rem] relative inline-block w-[1.25rem] max-w-full fill-current"
+              >
+                <g>
+                  <path d="M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v18.44l-8-5.71-8 5.71V4.5zM6.5 4c-.276 0-.5.22-.5.5v14.56l6-4.29 6 4.29V4.5c0-.28-.224-.5-.5-.5h-11z"></path>
+                </g>
+              </svg>
+              <span className="px-1 align-middle"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

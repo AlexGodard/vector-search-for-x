@@ -1,5 +1,6 @@
 import { storage } from "wxt/storage";
 
+import type { Theme } from "../entrypoints/content/components/theme-provider";
 import type { Settings } from "../shared/settings";
 
 export const settingsItemDefaultValue = {
@@ -19,19 +20,11 @@ export const numTokensItem = storage.defineItem<number>("sync:numTokens", {
 });
 
 export interface CapturedElements {
-  tweetWithPhotoElement?: string;
-  tweetWithVideoElement?: string;
-  tweetWithLargeMediaElement?: string;
-  avatarElement?: string;
   loadingElement?: string;
 }
 
 export const capturedElementsItemDefaultValue: CapturedElements = {
-  tweetWithPhotoElement: undefined,
-  tweetWithLargeMediaElement: undefined,
-  avatarElement: undefined,
   loadingElement: undefined,
-  tweetWithVideoElement: undefined,
 };
 
 export const capturedElementsItem = storage.defineItem<CapturedElements>(
@@ -41,7 +34,7 @@ export const capturedElementsItem = storage.defineItem<CapturedElements>(
   },
 );
 
-export const themeItem = storage.defineItem<string>("local:theme", {
+export const themeItem = storage.defineItem<Theme>("local:theme", {
   defaultValue: "rgb(255, 255, 255)",
 });
 

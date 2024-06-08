@@ -167,6 +167,7 @@ const SettingsDialog = ({
             <DialogTitle>Vector Search Settings</DialogTitle>
           </DialogHeader>
           <Form {...form}>
+            OPENAI_API_KEY_REMOVED
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="space-y-4">
                 <div className="space-y-2">

@@ -7,7 +7,7 @@ import { startCapturingLoading } from "../templates/loading";
 import { startCapturingTweetWithPhoto } from "../templates/tweet-with-photo";
 import { startCapturingTweetWithVideo } from "../templates/tweet-with-video";
 
-type Theme = "rgb(0, 0, 0)" | "rgb(21, 32, 43)" | "rgb(255, 255, 255)";
+export type Theme = "rgb(0, 0, 0)" | "rgb(21, 32, 43)" | "rgb(255, 255, 255)";
 
 interface ThemeProviderProps {
   children: React.ReactNode;
@@ -33,7 +33,7 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
     if (!theme.data) {
       if (props.detectTheme) {
         const capturedBackgroundColor = document.body.style.backgroundColor;
-        void setTheme(capturedBackgroundColor);
+        void setTheme(capturedBackgroundColor as Theme);
         return;
       } else {
         void setTheme(
@@ -55,9 +55,9 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
       root.classList.add("light");
     }
     if (props.detectTheme) {
-      void startCapturingTweetWithPhoto();
-      void startCapturingTweetWithVideo();
-      void startCapturingAvatar();
+      // void startCapturingTweetWithPhoto();
+      // void startCapturingTweetWithVideo();
+      // void startCapturingAvatar();
       void startCapturingLoading();
     }
   }, [theme.data, props.detectTheme, setTheme]);
@@ -79,7 +79,5 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
 }
 
 export const useTheme = () => {
-  const context = useContext(ThemeProviderContext);
-
-  return context;
+  return useContext(ThemeProviderContext);
 };
