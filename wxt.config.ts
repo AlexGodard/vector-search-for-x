@@ -11,8 +11,6 @@ export default defineConfig({
   runner: {
     disabled: false,
     startUrls: ["https://x.com"],
-    keepProfileChanges: true,
-    chromiumArgs: ["--user-data-dir=./chrome-data"],
   },
   vite: () => ({
     build: {

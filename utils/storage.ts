@@ -22,3 +22,15 @@ export const numTokensItem = storage.defineItem<number>("sync:numTokens", {
 export const themeItem = storage.defineItem<Theme>("local:theme", {
   defaultValue: "rgb(255, 255, 255)",
 });
+
+export const popupStateItem = storage.defineItem<{
+  contentFilter?: "has-media" | "text-only";
+  searchQuery?: string;
+  nameFilter?: string;
+}>("local:popupState", {
+  defaultValue: {
+    contentFilter: undefined,
+    searchQuery: undefined,
+    nameFilter: undefined,
+  },
+});

@@ -32,7 +32,7 @@ export const Tweet = ({
           const element = domToReact([domNode]) as React.ReactElement;
           const clonedElement = React.cloneElement(element, {
             className: cn(
-              "h-[1.25rem] relative ml-0.5 inline-block user-select-none max-w-[20px] max-h-[20px]",
+              "h-[18.75px] relative ml-0.5 inline-block user-select-none max-w-[20px] max-h-[20px]",
               {
                 "fill-[#1DA1F2]":
                   tweet.verified &&
@@ -40,6 +40,7 @@ export const Tweet = ({
                   !tweet.silverVerified,
                 "fill-[#829aab]": tweet.silverVerified,
                 "fill-[#FFD600]": tweet.goldVerified,
+                "fill-[rgba(231,233,234,1.00)]": tweet.isProtected,
               },
             ),
           });
@@ -96,7 +97,7 @@ export const Tweet = ({
   return (
     <div className="font-chirp flex border-b px-4 pt-4">
       <div className="mr-[8px]">
-        <a href={tweet.handle}>
+        <a href={"https://x.com/" + tweet.handle} target="_blank">
           <img
             src={tweet.avatarUrl}
             className={cn(
@@ -107,9 +108,13 @@ export const Tweet = ({
           ></img>
         </a>
       </div>
-      <div className="w-full break-words pb-[12px] text-[15px]">
+      <div className="w-full break-words pb-[12px] text-[15px] leading-[20px]">
         <div className="mb-0.5 flex flex-shrink flex-row align-baseline text-muted">
-          <a href={tweet.handle} className="group">
+          <a
+            href={"https://x.com/" + tweet.handle}
+            className="group"
+            target="_blank"
+          >
             <span className="font-bold text-primary group-hover:underline">
               {tweet.displayName}
             </span>
@@ -117,12 +122,16 @@ export const Tweet = ({
               <span key={index}>{svgElement}</span>
             ))}
           </a>
-          <a href={tweet.handle + "/status/" + tweet.tweetId}>
+          <a
+            href={"https://x.com/" + tweet.handle + "/status/" + tweet.tweetId}
+            target="_blank"
+          >
             <span className="ml-1 text-muted">@{tweet.handle}</span>
           </a>
           <span className="px-1">·</span>
           <a
             href={tweet.handle + "/status/" + tweet.tweetId}
+            target="_blank"
             className="hover:underline"
           >
             {formatCompactTimeAgo(new Date(tweet.timestamp))}
@@ -134,7 +143,7 @@ export const Tweet = ({
             </span>
           </>
         </div>
-        <div className="inline whitespace-pre-wrap font-normal leading-[20px] [&>div]:inline-flex">
+        <div className="inline whitespace-pre-wrap font-normal [&>div]:inline-flex">
           {parse(tweet.contentRaw, contentOptions)}
           {tweet.isLongTweet && (
             <a
@@ -146,20 +155,19 @@ export const Tweet = ({
             </a>
           )}
         </div>
-        {tweet.mediaElements.length > 0 && (
+        {tweet.mediaElements.length > 0 && tweet.mediaElements.length <= 2 && (
           <div
             className={cn(
               "mt-[12px] w-fit overflow-hidden rounded-[16px] border",
               {
                 "grid grid-cols-2": tweet.mediaElements.length === 2,
-                "grid grid-cols-3": tweet.mediaElements.length === 3,
               },
             )}
           >
             {tweet.mediaElements.map((mediaElement, index) => (
               <Fragment key={index}>
                 {mediaElement.type === "photo" && (
-                  <a href={mediaElement.url} target="_blank">
+                  <a href={"https://x.com" + mediaElement.url} target="_blank">
                     <img
                       src={mediaElement.src}
                       className="h-full max-h-[510px] object-cover"
@@ -168,7 +176,12 @@ export const Tweet = ({
                 )}
                 {mediaElement.type === "video" && (
                   <a
-                    href={tweet.handle + "/status/" + tweet.tweetId}
+                    href={
+                      "https://x.com/" +
+                      tweet.handle +
+                      "/status/" +
+                      tweet.tweetId
+                    }
                     target="_blank"
                     className="relative block"
                   >
@@ -187,6 +200,92 @@ export const Tweet = ({
             ))}
           </div>
         )}
+        {tweet.mediaElements.length > 2 && (
+          <div
+            className={
+              "mt-[12px] grid max-h-[320px] w-fit grid-cols-2 overflow-hidden rounded-[16px] border"
+            }
+          >
+            {tweet.mediaElements.slice(0, 1).map((mediaElement, index) => (
+              <Fragment key={index}>
+                {mediaElement.type === "photo" && (
+                  <a href={"https://x.com" + mediaElement.url} target="_blank">
+                    <img
+                      src={mediaElement.src}
+                      className="h-full max-h-[510px] object-cover"
+                    />
+                  </a>
+                )}
+                {mediaElement.type === "video" && (
+                  <a
+                    href={
+                      "https://x.com/" +
+                      tweet.handle +
+                      "/status/" +
+                      tweet.tweetId
+                    }
+                    target="_blank"
+                    className="relative block"
+                  >
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="flex size-14 items-center justify-center rounded-full bg-secondary/50">
+                        <PlayIcon className="h-[32px] w-[32px] text-primary" />
+                      </div>
+                    </div>
+                    <img
+                      src={mediaElement.src}
+                      className="h-full max-h-[510px] object-cover"
+                    />
+                  </a>
+                )}
+              </Fragment>
+            ))}
+            <div className="flex flex-grow basis-0 flex-col">
+              {tweet.mediaElements.slice(-2).map((mediaElement, index) => {
+                return (
+                  <div
+                    className="relative max-h-[255px] grow basis-0"
+                    key={index}
+                  >
+                    {mediaElement.type === "photo" && (
+                      <a
+                        href={"https://x.com" + mediaElement.url}
+                        target="_blank"
+                      >
+                        <img
+                          src={mediaElement.src}
+                          className="h-full max-h-[510px] object-cover"
+                        />
+                      </a>
+                    )}
+                    {mediaElement.type === "video" && (
+                      <a
+                        href={
+                          "https://x.com/" +
+                          tweet.handle +
+                          "/status/" +
+                          tweet.tweetId
+                        }
+                        target="_blank"
+                        className="relative block"
+                      >
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="flex size-14 items-center justify-center rounded-full bg-secondary/50">
+                            <PlayIcon className="h-[32px] w-[32px] text-primary" />
+                          </div>
+                        </div>
+                        <img
+                          src={mediaElement.src}
+                          className="h-full max-h-[510px] object-cover"
+                        />
+                      </a>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
         {tweet.quoteTweet && (
           <div className="mt-2 rounded-xl border">
             <div className="p-4">
@@ -195,7 +294,7 @@ export const Tweet = ({
                   src={tweet.quoteTweet.avatarUrl}
                   className="mr-1 h-6 w-6 rounded-full"
                 />
-                <a href={tweet.handle} className="group">
+                <a href={tweet.handle} className="group" target="_blank">
                   <span className="font-bold text-primary group-hover:underline">
                     {tweet.quoteTweet.displayName}
                   </span>
@@ -206,6 +305,7 @@ export const Tweet = ({
                     "/status/" +
                     tweet.quoteTweet.tweetId
                   }
+                  target="_blank"
                 >
                   <span className="ml-1">{tweet.quoteTweet.handle}</span>
                 </a>
@@ -217,6 +317,7 @@ export const Tweet = ({
                     tweet.quoteTweet.tweetId
                   }
                   className="hover:underline"
+                  target="_blank"
                 >
                   {formatCompactTimeAgo(new Date(tweet.timestamp))}
                 </a>

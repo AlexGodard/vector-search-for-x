@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GearIcon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@uidotdev/usehooks";
@@ -10,7 +10,7 @@ import { Input } from "@acme/ui/input";
 import { NonIdealState } from "@acme/ui/shared/non-ideal-state";
 
 import { useStorage } from "../../../hooks/useStorage";
-import { settingsItem } from "../../../utils/storage";
+import { popupStateItem, settingsItem } from "../../../utils/storage";
 import { getTweetsRepo } from "../../../utils/tweets-repo";
 import SettingsDialog from "./settings-dialog";
 import { Tweet } from "./tweet";
@@ -20,10 +20,13 @@ const tweetsRepo = getTweetsRepo();
 export const VectorSearch = ({
   opened,
   searchQuery,
+  onSearchQueryChange,
 }: {
   opened: boolean;
   searchQuery?: string;
+  onSearchQueryChange: (searchQuery?: string) => void;
 }) => {
+  const [popupState, setPopupState] = useStorage("popupState", popupStateItem);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const [settings] = useStorage("settings", settingsItem);
@@ -31,8 +34,9 @@ export const VectorSearch = ({
     "has-media" | "text-only" | undefined
   >(undefined);
 
-  const [nameFilter, setNameFilter] = useState("");
+  const [nameFilter, setNameFilter] = useState<string | undefined>(undefined);
   const debouncedNameFilter = useDebounce(nameFilter, 500);
+  console.log(popupState);
 
   const queryKey = [
     "search",
@@ -41,33 +45,59 @@ export const VectorSearch = ({
     searchQuery,
     JSON.stringify(settings),
   ];
+  useEffect(() => {
+    if (popupState.isFetched) {
+      setContentFilter(popupState.data?.contentFilter);
+      onSearchQueryChange(popupState.data?.searchQuery);
+      setNameFilter(popupState.data?.nameFilter);
+    }
+  }, [popupState.isFetched]);
+
+  useEffect(() => {
+    console.log("setPopupState", {
+      contentFilter,
+      searchQuery,
+      nameFilter: debouncedNameFilter,
+    });
+    void setPopupState({
+      contentFilter,
+      searchQuery,
+      nameFilter: debouncedNameFilter,
+    });
+  }, [contentFilter, searchQuery, debouncedNameFilter]);
+
   const meta = useQuery({
     queryKey: ["meta"],
     queryFn: () => tweetsRepo.getMeta(),
   });
+
   const search = useQuery({
     queryKey,
     queryFn: async () => {
       invariant(settings.data, "Settings must be defined");
       invariant(searchQuery, "Search query must be defined");
-      const tweets = await tweetsRepo.search({
+      console.log({
         q: searchQuery,
         nameFilter: debouncedNameFilter,
         contentFilter,
         settings: settings.data,
       });
-
-      return tweets;
+      return tweetsRepo.search({
+        q: searchQuery,
+        nameFilter: debouncedNameFilter,
+        contentFilter,
+        settings: settings.data,
+      });
     },
-    staleTime: Infinity,
+
     enabled: Boolean(
       searchQuery &&
         opened &&
         settings.data?.openaiApiKey &&
-        settings.data.openaiEmbeddingModel &&
-        allDOMElementsCaptured,
+        settings.data.openaiEmbeddingModel,
     ),
   });
+
   return (
     <>
       <SettingsDialog
@@ -83,7 +113,7 @@ export const VectorSearch = ({
               className="w-96"
               placeholder="Filter by handle / username..."
               onChange={(event) => setNameFilter(event.target.value)}
-              value={nameFilter}
+              value={nameFilter ?? ""}
             />
             <Button
               variant="link"
@@ -143,7 +173,34 @@ export const VectorSearch = ({
           </div>
         </div>
         <div id="wrapper" className="z-10 w-full">
-          {search.isFetching && <div>Loading...</div>}
+          {search.isFetching && (
+            <div className="flex justify-center py-16">
+              <div className="size-[26px]">
+                <svg className="h-full w-full" viewBox="0 0 32 32">
+                  <circle
+                    cx="16"
+                    cy="16"
+                    fill="none"
+                    r="14"
+                    strokeWidth={4}
+                    className="stroke-[rgb(29,155,240)] opacity-20"
+                  ></circle>
+                  <circle
+                    cx="16"
+                    cy="16"
+                    fill="none"
+                    r="14"
+                    strokeWidth={4}
+                    className="stroke-[rgb(29,155,240)]"
+                    style={{
+                      strokeDashoffset: 60,
+                      strokeDasharray: 80,
+                    }}
+                  ></circle>
+                </svg>
+              </div>
+            </div>
+          )}
           {settings.data && !settings.data.openaiApiKey && (
             <NonIdealState
               title={"Please enter your OpenAI API Key"}

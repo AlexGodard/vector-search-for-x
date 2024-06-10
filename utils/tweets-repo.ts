@@ -258,7 +258,7 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
                   .includes(nameFilter.toLowerCase()) ||
                 z
                   .string()
-                  .parse(document.metadata.username)
+                  .parse(document.metadata.handle)
                   .toLowerCase()
                   .includes(nameFilter.toLowerCase());
               conditions.push(cond);

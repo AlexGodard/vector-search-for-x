@@ -18,6 +18,7 @@ export const tweetSchema = z
     verified: z.boolean(),
     silverVerified: z.boolean(),
     goldVerified: z.boolean(),
+    isProtected: z.boolean(),
     timestamp: z.string(),
     // It may just be a photo or a video, so it's optional
     content: z.string().optional(),

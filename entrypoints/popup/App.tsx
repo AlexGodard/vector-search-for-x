@@ -2,9 +2,11 @@ import { ErrorBoundary } from "react-error-boundary";
 
 import "../../assets/content.css";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
+import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { persistQueryClient } from "@tanstack/react-query-persist-client";
 import { useDebounce } from "@uidotdev/usehooks";
 
 import { Input } from "@acme/ui/input";
@@ -15,12 +17,17 @@ import { VectorSearch } from "../content/components/vector-search";
 import { sentry } from "../lib/sentry";
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { refetchOnWindowFocus: false, retry: false } },
+  defaultOptions: { queries: { retry: false, gcTime: 1000 * 60 * 60 * 24 } },
+});
+
+export const localStoragePersister = createSyncStoragePersister({
+  storage: window.localStorage,
 });
 
 function App() {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState<string | undefined>(undefined);
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
+
   return (
     <ErrorBoundary
       FallbackComponent={Fallback}
@@ -30,7 +37,7 @@ function App() {
     >
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
-          <div className="min-h-[599px] divide-y">
+          <div className="min-h-[599px] min-w-[598px] divide-y">
             <div className="p-4 text-xl font-semibold">Vector Search for X</div>
             <div className="p-2">
               <Input
@@ -41,7 +48,11 @@ function App() {
                 leftIcon={<MagnifyingGlassIcon />}
               />
             </div>
-            <VectorSearch opened={true} searchQuery={debouncedSearchQuery} />
+            <VectorSearch
+              opened={true}
+              searchQuery={debouncedSearchQuery}
+              onSearchQueryChange={setSearchQuery}
+            />
           </div>
         </ThemeProvider>
       </QueryClientProvider>

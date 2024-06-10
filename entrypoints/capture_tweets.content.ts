@@ -14,6 +14,14 @@ import type { TweetsRepo } from "../utils/tweets-repo";
 import { getTweetsRepo } from "../utils/tweets-repo";
 import { sentry } from "./lib/sentry";
 
+const omitQuotedContent = (element: Element) => {
+  const clone = element.cloneNode(true) as Element;
+  clone
+    .querySelector('div[tabindex="0"][role="link"]')
+    ?.parentElement?.parentElement?.remove();
+  return clone;
+};
+
 const parseTweetElement = async (tweetElement: Element) => {
   const regex = new RegExp("UserAvatar-Container-.*");
   const allElements = Array.from(
@@ -25,9 +33,10 @@ const parseTweetElement = async (tweetElement: Element) => {
   if (matchedElement) {
     await waitForElementInsideParent(matchedElement, "img");
   }
-  const hasQuotedTweet =
-    tweetElement.querySelectorAll('[data-testid="Tweet-User-Avatar"]').length >
-    1;
+  const avatars = tweetElement.querySelectorAll(
+    '[data-testid="Tweet-User-Avatar"]',
+  );
+  const quotedTweet = avatars[1]?.closest('div[tabindex="0"][role="link"]');
 
   invariant(matchedElement, "matchedElement not found");
   const avatarUrl = matchedElement.querySelector("img")?.src;
@@ -42,15 +51,12 @@ const parseTweetElement = async (tweetElement: Element) => {
     '[data-testid="User-Name"] div[dir="ltr"]',
   )?.textContent;
   const timestamp = tweetElement.querySelector("time")?.dateTime;
-  const tweetTexts = tweetElement.querySelectorAll('[data-testid="tweetText"]');
-  const content =
-    hasQuotedTweet && tweetTexts.length === 1
-      ? undefined
-      : tweetTexts[0]?.textContent;
-  const contentRaw =
-    hasQuotedTweet && tweetTexts.length === 1
-      ? undefined
-      : tweetTexts[0]?.innerHTML;
+  const content = omitQuotedContent(tweetElement).querySelector(
+    '[data-testid="tweetText"]',
+  )?.textContent;
+  const contentRaw = omitQuotedContent(tweetElement).querySelector(
+    '[data-testid="tweetText"]',
+  )?.innerHTML;
   const interactionsElement = tweetElement.querySelector('div[role="group"]');
 
   /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
@@ -73,19 +79,25 @@ const parseTweetElement = async (tweetElement: Element) => {
   )[3]?.textContent;
   const views = viewsAsString ? convertKStringToNumber(viewsAsString) : 0;
 
-  const verifiedIcons = tweetElement.querySelectorAll(
+  const verifiedIcon = tweetElement.querySelector(
     '[data-testid="User-Name"] [data-testid="icon-verified"]',
   );
 
+  const isProtected = Boolean(
+    tweetElement.querySelector(
+      '[data-testid="User-Name"] [data-testid="icon-lock"]',
+    ),
+  );
+
   const silverVerified = Boolean(
-    verifiedIcons[0]?.querySelector('path[fill="#829aab"]'),
+    verifiedIcon?.querySelector('path[fill="#829aab"]'),
   );
 
   const goldVerified = Boolean(
-    verifiedIcons[0]?.querySelector('path[fill="#d18800"]'),
+    verifiedIcon?.querySelector('path[fill="#d18800"]'),
   );
 
-  const verified = Boolean(verifiedIcons[0]);
+  const verified = Boolean(verifiedIcon);
   // Extracting social context to determine likedBy and repostedBy
   const socialContextElement = tweetElement.querySelector(
     '[data-testid="socialContext"]',
@@ -113,7 +125,7 @@ const parseTweetElement = async (tweetElement: Element) => {
 
   // await new Promise((resolve) => setTimeout(resolve, 1000))
 
-  const tweetPhotosElements = hasQuotedTweet
+  const tweetPhotosElements = quotedTweet
     ? []
     : tweetElement.querySelectorAll('[data-testid="tweetPhoto"]');
   const mediaElements = [];
@@ -330,6 +342,7 @@ const parseTweetElement = async (tweetElement: Element) => {
     timestamp,
     content,
     contentRaw,
+    isProtected,
     interactions: {
       replies,
       likes,
@@ -377,6 +390,7 @@ async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
 
     // Validate the data
     const tweet = tweetSchema.parse(tweetData);
+    console.log("tweet", tweet);
     if (tweet.content) {
       await tweetsRepo.createOrUpdate(tweet);
     }
