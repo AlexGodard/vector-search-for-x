@@ -34,7 +34,7 @@ const DebugDialog = () => {
           <div className="space-y-2">
             {capturedElements.isLoading && <ReloadIcon className="size-16" />}
             {capturedElements.isError && (
-              <div className="text-red-500">
+              <div className="text-destructive">
                 {capturedElements.error.message}
               </div>
             )}
