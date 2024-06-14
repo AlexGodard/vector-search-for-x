@@ -23,7 +23,6 @@ import { Checkbox } from "@acme/ui/checkbox";
 import { Input } from "@acme/ui/input";
 import { NonIdealState } from "@acme/ui/shared/non-ideal-state";
 
-import Logo from "../../assets/input.svg";
 import useIsTopTab from "../../hooks/useIsTopTab";
 import { useStorage } from "../../hooks/useStorage";
 import type { CapturedElements } from "../../utils/storage";
