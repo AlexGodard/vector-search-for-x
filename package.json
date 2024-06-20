@@ -66,15 +66,15 @@
     "@acme/tsconfig": "workspace:*",
     "@ianvs/prettier-plugin-sort-imports": "^4.2.1",
     "@types/chrome": "^0.0.268",
-    "@types/node": "^20.14.6",
+    "@types/node": "^20.14.7",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.19",
     "postcss": "^8.4.38",
     "prettier": "^3.3.2",
-    "typescript": "^5.4.5",
-    "wxt": "^0.18.7"
+    "typescript": "^5.5.2",
+    "wxt": "^0.18.9"
   },
   "prettier": "@acme/prettier-config",
   "manifest": {
