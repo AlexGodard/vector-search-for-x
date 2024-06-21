@@ -35,9 +35,6 @@ import { getTweetsRepo } from "../../utils/tweets-repo";
 import {
   getAvatar,
   getBase,
-  getBody,
-  getBodyWithPhoto,
-  getBodyWithVideo,
   getInteractionsSection,
   getUserName,
   toElement,
@@ -132,9 +129,6 @@ export const App = () => {
             <div style="padding-bottom: 12px; width: 100%">
               ${(await getUserName(tweetTemplate, tweet)).outerHTML}
                 <div style="padding: 1px"></div>
-              ${tweet.mediaElements[0]?.type === "photo" ? (await getBodyWithPhoto(tweet)).outerHTML : ""}
-              ${tweet.mediaElements[0]?.type === "video" ? (await getBodyWithVideo(tweet)).outerHTML : ""}
-              ${tweet.mediaElements.length === 0 ? (await getBody(tweet)).outerHTML : ""}
               
               ${getInteractionsSection(tweetTemplate, tweet.interactions).outerHTML}
             </div>
@@ -156,7 +150,7 @@ export const App = () => {
     ),
   });
 
-  useSectionVisibility(opened, ref);
+  useSectionVisibility(opened);
   useInputChangeListener(
     'input[data-testid="SearchBox_Search_Input"]',
     setInput,
