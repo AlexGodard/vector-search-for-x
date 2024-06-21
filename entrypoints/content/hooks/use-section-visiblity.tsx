@@ -1,10 +1,7 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
-export const useSectionVisibility = (
-  opened: boolean,
-  ref: React.RefObject<HTMLElement>,
-) => {
+export const useSectionVisibility = (opened: boolean) => {
   const client = useQueryClient();
 
   useEffect(() => {
@@ -28,6 +25,7 @@ export const useSectionVisibility = (
       section.style.overflow = "hidden";
       section.style.opacity = "0";
     } else {
+      // @ts-expect-error should be fine
       clearTimeout(timeoutId);
       section.style.visibility = "visible";
       section.style.height = "auto";

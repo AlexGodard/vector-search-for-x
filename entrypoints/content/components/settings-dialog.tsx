@@ -15,7 +15,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@acme/ui/dialog";
 import {
   Form,
@@ -38,11 +37,7 @@ import {
 } from "@acme/ui/select";
 
 import { useStorage } from "../../../hooks/useStorage";
-import {
-  numTokensItem,
-  settingsItem,
-  settingsItemDefaultValue,
-} from "../../../utils/storage";
+import { numTokensItem, settingsItem } from "../../../utils/storage";
 import { getTweetsRepo } from "../../../utils/tweets-repo";
 import RecreateEmbeddings from "./recreate-embeddings";
 
@@ -61,11 +56,9 @@ const formSchema = z.object({
 const tweetsRepo = getTweetsRepo();
 
 const SettingsDialog = ({
-  label = "Settings",
   open,
   onClose,
 }: {
-  label?: string;
   open: boolean;
   onClose: (open: boolean) => void;
 }) => {
@@ -250,7 +243,7 @@ const SettingsDialog = ({
                                 field.onChange(value);
                               }
                             }}
-                            value={field.value || ""}
+                            value={field.value}
                           >
                             <SelectTrigger className="w-[260px]">
                               <SelectValue placeholder="Select a model" />

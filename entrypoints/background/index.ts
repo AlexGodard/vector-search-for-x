@@ -1,4 +1,3 @@
-import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/sandbox";
 
 import { openExtensionDatabase } from "../../utils/idb";

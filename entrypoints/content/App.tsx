@@ -42,7 +42,6 @@ import {
   getUserName,
   toElement,
 } from "../dom_elements.content";
-import CapturedElementsChecklist from "./components/captured-elements-checklist";
 import DebugDialog from "./components/debug-dialog";
 import SettingsDialog from "./components/settings-dialog";
 import { ThemeProvider, useTheme } from "./components/theme-provider";
@@ -301,7 +300,6 @@ export const App = () => {
                         }}
                       ></div>
                     ) : null}
-                    {!allDOMElementsCaptured && <CapturedElementsChecklist />}
                     {settings.data && !settings.data.openaiApiKey && (
                       <NonIdealState
                         title={"Please enter your OpenAI API Key"}

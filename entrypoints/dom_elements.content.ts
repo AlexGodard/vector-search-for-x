@@ -1,8 +1,6 @@
 import invariant from "tiny-invariant";
 import { defineContentScript } from "wxt/sandbox";
 
-import { noop } from "@acme/ts-utils";
-
 import logo from "../assets/input.svg";
 import type { Tweet } from "../shared/tweets";
 import {
@@ -12,16 +10,11 @@ import {
   setDeepestLastBranchLeafText,
   waitForElementInsideParent,
 } from "../utils";
-import type { CapturedElements } from "../utils/storage";
 import {
   capturedElementsItem,
   setElement,
   settingsItem,
 } from "../utils/storage";
-import { startCapturingAvatar } from "./content/templates/avatar";
-import { startCapturingLoading } from "./content/templates/loading";
-import { startCapturingTweetWithPhoto } from "./content/templates/tweet-with-photo";
-import { startCapturingTweetWithVideo } from "./content/templates/tweet-with-video";
 
 export const toElement = (html: string | undefined): HTMLElement => {
   if (!html) {
@@ -39,26 +32,6 @@ export const toElement = (html: string | undefined): HTMLElement => {
   }
 
   return template.firstChild as HTMLElement;
-};
-
-export const getElement = async (elementKey: keyof CapturedElements) => {
-  try {
-    return toElement((await capturedElementsItem.getValue())[elementKey]);
-  } catch (error) {
-    console.warn("Element not found", elementKey);
-    noop();
-  }
-};
-
-export const getElementOrThrow = async (elementKey: keyof CapturedElements) => {
-  try {
-    return toElement((await capturedElementsItem.getValue())[elementKey]);
-  } catch (error) {
-    if (process.env.NODE_ENV === "development") {
-      console.warn("Element not found", elementKey);
-    }
-    throw error;
-  }
 };
 
 export const getAvatar = async (tweet: Tweet) => {
@@ -83,100 +56,6 @@ export const getAvatar = async (tweet: Tweet) => {
   }
 
   return avatarElement;
-};
-
-export const getBody = async (tweet: Tweet) => {
-  const tweetElement = await getElementOrThrow("tweetWithPhotoElement");
-  const tweetText = tweetElement
-    .querySelector('div[data-testid="tweetText"]')
-    ?.cloneNode(true) as HTMLDivElement;
-
-  tweetText.replaceChildren(toElement(tweet.contentRaw));
-  tweetText.id = "injected-body";
-  tweetElement
-    .querySelector('[data-testid="tweetPhoto"]')
-    ?.closest("[aria-labelledby]")
-    ?.remove();
-  return tweetText;
-};
-
-export const getBodyWithPhoto = async (tweet: Tweet) => {
-  const clone = (await getElementOrThrow("tweetWithPhotoElement")).cloneNode(
-    true,
-  ) as HTMLDivElement;
-  const bodyElement = clone.querySelector('div[data-testid="tweetText"]');
-  invariant(bodyElement, "Body element not found");
-  invariant(tweet.content, "Tweet content not found");
-  bodyElement.replaceChildren(toElement(tweet.contentRaw));
-  bodyElement.id = "injected-body-photo";
-  const img: HTMLImageElement | null = clone.querySelector(
-    'div[data-testid="tweetPhoto"] img',
-  );
-  invariant(img, "Tweet image not found");
-  const image = tweet.mediaElements[0];
-  invariant(image, "Tweet image not found");
-  img.src = image.src;
-  (img.previousElementSibling as HTMLDivElement).style.backgroundImage =
-    `url(${image.src})`;
-
-  const newDiv = document.createElement("div");
-  invariant(bodyElement.parentElement, "Body element not found");
-  invariant(
-    bodyElement.parentElement.nextElementSibling,
-    "Body element not found",
-  );
-  newDiv.replaceChildren(
-    bodyElement.parentElement,
-    bodyElement.parentElement.nextElementSibling,
-  );
-  return newDiv;
-};
-
-export const getBodyWithVideo = async (tweet: Tweet) => {
-  const clone = (await getElementOrThrow("tweetWithVideoElement")).cloneNode(
-    true,
-  ) as HTMLDivElement;
-  const bodyElement = clone.querySelector('div[data-testid="tweetText"]');
-  invariant(bodyElement, "Body element not found");
-  invariant(tweet.content, "Tweet content not found");
-  bodyElement.replaceChildren(toElement(tweet.contentRaw));
-  bodyElement.id = "injected-body-photo";
-
-  // Remove "from" if it's there
-  clone
-    .querySelector('div[data-testid="tweetPhoto"]')
-    ?.parentElement?.parentElement?.nextElementSibling?.remove();
-
-  const videoToReplace: HTMLVideoElement | null = clone.querySelector("video");
-  invariant(videoToReplace, "Tweet image not found");
-  const video = tweet.mediaElements[0];
-  invariant(video, "Tweet image not found");
-  invariant(video.src, "Thumbnail not found");
-  videoToReplace.setAttribute("poster", video.src);
-  videoToReplace.querySelector("source")?.remove();
-
-  // Let's replace the thumbnail if we end up with this version
-  const tweetPhotoImg = clone.querySelector(
-    'div[data-testid="tweetPhoto"] img',
-  );
-  tweetPhotoImg?.setAttribute("src", video.src);
-  if (tweetPhotoImg) {
-    (
-      tweetPhotoImg.previousElementSibling as HTMLElement
-    ).style.backgroundImage = `url(${video.src})`;
-  }
-
-  const newDiv = document.createElement("div");
-  invariant(bodyElement.parentElement, "Body element not found");
-  invariant(
-    bodyElement.parentElement.nextElementSibling,
-    "Body element not found",
-  );
-  newDiv.replaceChildren(
-    bodyElement.parentElement,
-    bodyElement.parentElement.nextElementSibling,
-  );
-  return newDiv;
 };
 
 export const getUserName = async (
@@ -325,11 +204,6 @@ export default defineContentScript({
       clone.id = "loading-element";
       await setElement({ loadingElement: clone.outerHTML });
     })();
-    void startCapturingTweetWithPhoto();
-    void startCapturingTweetWithVideo();
-    void startCapturingAvatar();
-    void startCapturingLoading();
-
     const image = document.createElement("img");
     image.src = logo;
     document.body.append(image);
