@@ -23,7 +23,7 @@
   "dependencies": {
     "@acme/ts-utils": "workspace:*",
     "@acme/ui": "workspace:*",
-    "@hookform/resolvers": "^3.6.0",
+    "@hookform/resolvers": "^3.7.0",
     "@langchain/core": "^0.2.12",
     "@langchain/openai": "^0.2.1",
     "@radix-ui/react-accordion": "^1.2.0",
@@ -74,7 +74,7 @@
     "postcss": "^8.4.39",
     "prettier": "^3.3.2",
     "typescript": "^5.5.3",
-    "wxt": "^0.18.10"
+    "wxt": "^0.18.11"
   },
   "prettier": "@acme/prettier-config",
   "manifest": {
