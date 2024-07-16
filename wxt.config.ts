@@ -8,7 +8,7 @@ export default defineConfig({
     permissions: ["storage"],
   },
   runner: {
-    disabled: true,
+    disabled: false,
   },
   vite: () => ({
     plugins: [react()],
