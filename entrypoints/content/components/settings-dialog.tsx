@@ -59,7 +59,6 @@ const SettingsDialog = ({
   open,
   onClose,
 }: {
-  label?: string;
   open: boolean;
   onClose: (open: boolean) => void;
 }) => {
@@ -245,7 +244,7 @@ const SettingsDialog = ({
                                 field.onChange(value);
                               }
                             }}
-                            value={field.value || ""}
+                            value={field.value}
                           >
                             <SelectTrigger className="w-[260px]">
                               <SelectValue placeholder="Select a model" />

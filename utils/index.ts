@@ -2,18 +2,13 @@ export const waitForElementInsideParent = (
   parentElement: Element,
   selector: string,
   timeout = 1200,
-  // Added a filter callback with a default that always returns true, making it optional
-  filterCallback = (element: Element) => true,
 ): Promise<Element> => {
   return new Promise((resolve, reject) => {
     const observer = new MutationObserver((mutations, obs) => {
-      const foundElements = parentElement.querySelectorAll(selector);
-      for (const element of foundElements) {
-        if (filterCallback(element)) {
-          resolve(element);
-          obs.disconnect();
-          return;
-        }
+      const foundElement = parentElement.querySelector(selector);
+      if (foundElement) {
+        resolve(foundElement);
+        obs.disconnect();
       }
     });
 
@@ -23,12 +18,9 @@ export const waitForElementInsideParent = (
     });
 
     // Immediately check for an existing element that meets the criteria
-    const existingElements = parentElement.querySelectorAll(selector);
-    for (const element of existingElements) {
-      if (filterCallback(element)) {
-        resolve(element);
-        return;
-      }
+    const existingElement = parentElement.querySelector(selector);
+    if (existingElement) {
+      resolve(existingElement);
     }
 
     // Optional: Add a timeout to reject if a suitable element doesn't appear within a certain timeframe
