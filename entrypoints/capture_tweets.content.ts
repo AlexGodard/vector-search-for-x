@@ -5,11 +5,7 @@ import { z } from "zod";
 import { noop } from "@acme/ts-utils";
 
 import { tweetSchema } from "../shared/tweets";
-import {
-  convertKStringToNumber,
-  throttle,
-  waitForElementInsideParent,
-} from "../utils";
+import { throttle, waitForElementInsideParent } from "../utils";
 import type { TweetsRepo } from "../utils/tweets-repo";
 import { getTweetsRepo } from "../utils/tweets-repo";
 import { sentry } from "./lib/sentry";
@@ -17,7 +13,9 @@ import { sentry } from "./lib/sentry";
 const omitQuotedContent = (element: Element) => {
   const clone = element.cloneNode(true) as Element;
   clone
-    .querySelector('div[tabindex="0"][role="link"]')
+    .querySelector(
+      'div[tabindex="0"][role="link"]:not([data-testid="tweet-text-show-more-link"])',
+    )
     ?.parentElement?.parentElement?.remove();
   return clone;
 };
@@ -38,53 +36,82 @@ const parseTweetElement = async (tweetElement: Element) => {
   );
   const quotedTweet = avatars[1]?.closest('div[tabindex="0"][role="link"]');
 
+  const getMainTweet = (element: Element) => {
+    const clone = element.cloneNode(true) as Element;
+    Array.from(clone.querySelectorAll('[data-testid="Tweet-User-Avatar"]'))
+      .at(1)
+      ?.closest('div[tabindex="0"][role="link"]')
+      ?.parentElement?.parentElement?.remove();
+    return clone;
+  };
+  const mainTweet = quotedTweet ? getMainTweet(tweetElement) : tweetElement;
+
   invariant(matchedElement, "matchedElement not found");
   const avatarUrl = matchedElement.querySelector("img")?.src;
-  const handle = tweetElement
+  const handle = mainTweet
     .querySelector('[data-testid="User-Name"] a')
     ?.getAttribute("href")
     ?.replace("/", "");
-  const displayNameRaw = tweetElement.querySelector(
+  const displayNameRaw = mainTweet.querySelector(
     '[data-testid="User-Name"] > div',
   )?.outerHTML;
-  const displayName = tweetElement.querySelector(
+  const displayName = mainTweet.querySelector(
     '[data-testid="User-Name"] div[dir="ltr"]',
   )?.textContent;
-  const timestamp = tweetElement.querySelector("time")?.dateTime;
-  const content = omitQuotedContent(tweetElement).querySelector(
+  const timestamp = mainTweet.querySelector("time")?.dateTime;
+  const content = mainTweet.querySelector(
     '[data-testid="tweetText"]',
   )?.textContent;
-  const contentRaw = omitQuotedContent(tweetElement).querySelector(
+  const contentRaw = mainTweet.querySelector(
     '[data-testid="tweetText"]',
   )?.innerHTML;
-  const interactionsElement = tweetElement.querySelector('div[role="group"]');
+  const interactionsElement = mainTweet
+    .querySelector('[data-testid="reply"]')
+    ?.closest('div[role="group"]');
+  invariant(interactionsElement, "Interactions element not found");
+  const counts = interactionsElement
+    .getAttribute("aria-label")
+    ?.split(",")
+    .map((val) => parseInt(val, 10));
+  const ariaLabels = Array.from(
+    interactionsElement.querySelectorAll("*[aria-label]"),
+  );
 
-  /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
-  const replies = parseInt(
-    tweetElement.querySelector('[data-testid="reply"]')?.textContent || "0",
-  );
-  const likes = parseInt(
-    tweetElement.querySelector('[data-testid="like"]')?.textContent || "0",
-  );
-  const retweets = parseInt(
-    tweetElement.querySelector('[data-testid="retweet"]')?.textContent || "0",
-  );
-  const bookmarks = parseInt(
-    tweetElement.querySelector('[data-testid="bookmark"]')?.textContent || "0",
-  );
-  /* eslint-enable @typescript-eslint/prefer-nullish-coalescing */
+  const parse = (element?: Element) => {
+    if (!element) {
+      return 0;
+    }
+    const parsedNumber = parseInt(
+      element.getAttribute("aria-label") ?? "0",
+      10,
+    );
+    if (!Number.isFinite(parsedNumber)) {
+      return 0;
+    }
+    return parsedNumber;
+  };
 
-  const viewsAsString = interactionsElement?.querySelectorAll(
-    '[data-testid="app-text-transition-container"]',
-  )[3]?.textContent;
-  const views = viewsAsString ? convertKStringToNumber(viewsAsString) : 0;
+  const replies = parse(ariaLabels[0]);
+  const retweets = parse(ariaLabels[1]);
+  const likes = parse(ariaLabels[2]);
+  const views = parse(ariaLabels[3]);
 
-  const verifiedIcon = tweetElement.querySelector(
+  // Take the number that's different from the others
+  const bookmarks =
+    counts?.find(
+      (count) =>
+        count !== replies &&
+        count !== likes &&
+        count !== retweets &&
+        count !== views,
+    ) ?? 0;
+
+  const verifiedIcon = mainTweet.querySelector(
     '[data-testid="User-Name"] [data-testid="icon-verified"]',
   );
 
   const isProtected = Boolean(
-    tweetElement.querySelector(
+    mainTweet.querySelector(
       '[data-testid="User-Name"] [data-testid="icon-lock"]',
     ),
   );
@@ -99,7 +126,7 @@ const parseTweetElement = async (tweetElement: Element) => {
 
   const verified = Boolean(verifiedIcon);
   // Extracting social context to determine likedBy and repostedBy
-  const socialContextElement = tweetElement.querySelector(
+  const socialContextElement = mainTweet.querySelector(
     '[data-testid="socialContext"]',
   );
   const socialContextText = socialContextElement?.textContent ?? "";
@@ -111,13 +138,13 @@ const parseTweetElement = async (tweetElement: Element) => {
   // Distinguishing between liked and reposted based on the text content
   if (socialContextText.includes("liked")) {
     likedByDisplayName = socialContextText.replace(" liked", "");
-    likedByHandle = tweetElement
+    likedByHandle = mainTweet
       .querySelector("a")
       ?.getAttribute("href")
       ?.replace("/", "");
   } else if (socialContextText.includes("reposted")) {
     repostedByDisplayName = socialContextText.replace(" reposted", "");
-    repostedByHandle = tweetElement
+    repostedByHandle = mainTweet
       .querySelector("a")
       ?.getAttribute("href")
       ?.replace("/", "");
@@ -125,9 +152,9 @@ const parseTweetElement = async (tweetElement: Element) => {
 
   // await new Promise((resolve) => setTimeout(resolve, 1000))
 
-  const tweetPhotosElements = quotedTweet
-    ? []
-    : tweetElement.querySelectorAll('[data-testid="tweetPhoto"]');
+  const tweetPhotosElements = mainTweet.querySelectorAll(
+    '[data-testid="tweetPhoto"]',
+  );
   const mediaElements = [];
   for (const [index, tweetPhotoElement] of Array.from(
     tweetPhotosElements,
@@ -159,7 +186,7 @@ const parseTweetElement = async (tweetElement: Element) => {
     }
   }
 
-  const clickableLinks = tweetElement.querySelectorAll('div[role="link"]');
+  const clickableLinks = mainTweet.querySelectorAll('div[role="link"]');
   let companyImage;
   let quoteTweet;
   if (clickableLinks[0]?.querySelector('img[draggable="false"]')) {
@@ -168,56 +195,51 @@ const parseTweetElement = async (tweetElement: Element) => {
         | HTMLImageElement
         | undefined
     )?.src;
-  } else if (
-    clickableLinks[0] &&
-    !clickableLinks[0]
-      .getAttribute("data-testid")
-      ?.includes("tweet-text-show-more-link")
-  ) {
+  }
+  if (quotedTweet) {
     // It's a quoted tweet... Let's parse everything again
     // There are no interactions though
-    const quotedTweetElement = clickableLinks[0];
-    await waitForElementInsideParent(quotedTweetElement, "img").catch(
-      (error) => {
-        console.error(
-          "Error waiting for quoted tweet avatar",
-          error,
-          quotedTweetElement,
-        );
-      },
-    );
-    const avatarUrl = quotedTweetElement.querySelector("img")?.src;
-    const usernameSpans = quotedTweetElement.querySelectorAll(
+    await waitForElementInsideParent(quotedTweet, "img").catch((error) => {
+      console.error(
+        "Error waiting for quoted tweet avatar",
+        error,
+        quotedTweet,
+      );
+    });
+    const avatarUrl = quotedTweet.querySelector("img")?.src;
+    const usernameSpans = quotedTweet.querySelectorAll(
       '[data-testid="User-Name"] span',
     );
-    const handle = usernameSpans[usernameSpans.length - 2]?.textContent;
-    const displayName = quotedTweetElement.querySelector(
+    const handle = usernameSpans[
+      usernameSpans.length - 2
+    ]?.textContent?.replace("@", "");
+    const displayName = quotedTweet.querySelector(
       '[data-testid="User-Name"] div[dir="ltr"]',
     )?.textContent;
-    const displayNameRaw = quotedTweetElement.querySelector(
+    const displayNameRaw = quotedTweet.querySelector(
       '[data-testid="User-Name"] div',
     )?.outerHTML;
-    const timestamp = quotedTweetElement.querySelector("time")?.dateTime;
-    const content = quotedTweetElement.querySelector(
+    const timestamp = quotedTweet.querySelector("time")?.dateTime;
+    const content = quotedTweet.querySelector(
       '[data-testid="tweetText"]',
     )?.textContent;
-    const contentRaw = quotedTweetElement.querySelector(
+    const contentRaw = quotedTweet.querySelector(
       '[data-testid="tweetText"]',
     )?.innerHTML;
     const verified = Boolean(
-      quotedTweetElement.querySelector('[data-testid="icon-verified"]'),
+      quotedTweet.querySelector('[data-testid="icon-verified"]'),
     );
     const silverVerified = Boolean(
-      quotedTweetElement.querySelector(
+      quotedTweet.querySelector(
         '[data-testid="icon-verified"] path[fill="#829aab"]',
       ),
     );
     const goldVerified = Boolean(
-      quotedTweetElement.querySelector(
+      quotedTweet.querySelector(
         '[data-testid="icon-verified"] path[fill="#d18800"]',
       ),
     );
-    const quotedTweetPhotosElements = quotedTweetElement.querySelectorAll(
+    const quotedTweetPhotosElements = quotedTweet.querySelectorAll(
       '[data-testid="tweetPhoto"]',
     );
     const quoteTweetMediaElements = [];
@@ -263,6 +285,9 @@ const parseTweetElement = async (tweetElement: Element) => {
       verified,
       silverVerified,
       goldVerified,
+      isLongTweet: Boolean(
+        quotedTweet.querySelector('[data-testid="tweet-text-show-more-link"]'),
+      ),
     };
   }
 

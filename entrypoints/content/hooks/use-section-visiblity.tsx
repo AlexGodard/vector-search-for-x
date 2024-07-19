@@ -12,9 +12,9 @@ export const useSectionVisibility = (opened: boolean) => {
     ].pop() as HTMLElement;
 
     // Add transition styles
-    section.style.transition = "opacity 1s";
+    section.style.transition = "opacity 200ms";
 
-    let timeoutId: NodeJS.Timeout | null = null;
+    let timeoutId: NodeJS.Timeout | undefined;
 
     if (opened) {
       timeoutId = setTimeout(() => {

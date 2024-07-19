@@ -7,8 +7,10 @@ import type { SetRequired } from "type-fest";
 
 import { cn } from "@acme/ui";
 
+import { useStorage } from "../../../hooks/useStorage";
 import type { Tweet as TweetType } from "../../../shared/tweets";
 import { compactNumber, formatCompactTimeAgo } from "../../../utils";
+import { settingsItem } from "../../../utils/storage";
 
 // @ts-expect-error Yeah
 const isElement = (domNode: DOMNode): domNode is Element => {
@@ -24,51 +26,72 @@ export const Tweet = ({
 }: {
   tweet: SetRequired<TweetType, "content" | "contentRaw">;
 }) => {
-  const svgElements: ReactElement[] = []; // Parse the HTML string
-  const options: HTMLReactParserOptions = {
-    replace: (domNode) => {
-      if (isElement(domNode)) {
-        if (domNode.tagName === "svg" || domNode.tagName === "img") {
-          const element = domToReact([domNode]) as React.ReactElement;
-          const clonedElement = React.cloneElement(element, {
-            className: cn(
-              "h-[18.75px] relative ml-0.5 inline-block user-select-none max-w-[20px] max-h-[20px]",
-              {
-                "fill-[#1DA1F2]":
-                  tweet.verified &&
-                  !tweet.goldVerified &&
-                  !tweet.silverVerified,
-                "fill-[#829aab]": tweet.silverVerified,
-                "fill-[#FFD600]": tweet.goldVerified,
-                "fill-[rgba(231,233,234,1.00)]": tweet.isProtected,
-              },
-            ),
-          });
-          svgElements.push(clonedElement);
-          return <></>;
+  const [settings] = useStorage("settings", settingsItem);
+  const svgElements: ReactElement[] = [];
+  const svgElementsQuoteTweet: ReactElement[] = [];
+
+  const parseSVGElements = (
+    rawContent: string,
+    targetArray: ReactElement[],
+  ) => {
+    const options: HTMLReactParserOptions = {
+      replace: (domNode) => {
+        if (isElement(domNode)) {
+          if (domNode.tagName === "svg" || domNode.tagName === "img") {
+            const element = domToReact([domNode]) as React.ReactElement;
+            const clonedElement = React.cloneElement(element, {
+              className: cn(
+                "h-[18.75px] relative ml-0.5 inline-block user-select-none max-w-[20px] max-h-[20px]",
+                {
+                  "fill-[#1DA1F2]":
+                    tweet.verified &&
+                    !tweet.goldVerified &&
+                    !tweet.silverVerified,
+                  "fill-[#829aab]": tweet.silverVerified,
+                  "fill-[#FFD600]": tweet.goldVerified,
+                  "fill-[rgba(231,233,234,1.00)]": tweet.isProtected,
+                },
+              ),
+            });
+            targetArray.push(clonedElement);
+            return <></>;
+          }
         }
-      }
-    },
+      },
+    };
+    parse(rawContent, options);
   };
+
+  parseSVGElements(tweet.displayNameRaw, svgElements);
+
+  if (tweet.quoteTweet) {
+    parseSVGElements(tweet.quoteTweet.displayNameRaw, svgElementsQuoteTweet);
+  }
+
   const contentOptions: HTMLReactParserOptions = {
     replace(domNode) {
       if (isElement(domNode)) {
         const props = attributesToProps(domNode.attribs);
+        console.log(domNode.name, props);
+
         if (domNode.name === "a") {
-          const children = domNode.children.filter(
-            (child) => isElement(child) && child.name === "span",
-          );
           return (
             <a {...props} className="hover:underline">
               {domToReact(domNode.children, {
                 replace: (childNode, index) => {
-                  if (
-                    isElement(childNode) &&
-                    childNode.name === "span" &&
-                    index < children.length - 1
-                  ) {
-                    const childProps = attributesToProps(childNode.attribs);
-                    return <span {...childProps} className="new-class" />;
+                  if (isElement(childNode)) {
+                    if (childNode.name === "span") {
+                      const childProps = attributesToProps(childNode.attribs);
+                      return <span {...childProps} className="new-class" />;
+                    } else if (childNode.name === "img") {
+                      const imgProps = attributesToProps(childNode.attribs);
+                      return (
+                        <img
+                          {...imgProps}
+                          className="mx-[0.075rem] inline-block size-[1.2rem] align-[-20%]"
+                        />
+                      );
+                    }
                   }
                   return domToReact(childNode) as ReactElement;
                 },
@@ -92,16 +115,15 @@ export const Tweet = ({
       return domNode;
     },
   };
-  parse(tweet.displayNameRaw, options);
-  console.log(svgElements);
+  console.log(tweet.contentRaw);
   return (
-    <div className="font-chirp flex border-b px-4 pt-4">
+    <div className="font-chirp flex border-b px-4 pt-4 transition hover:cursor-pointer hover:bg-primary/[0.03]">
       <div className="mr-[8px]">
         <a href={"https://x.com/" + tweet.handle} target="_blank">
           <img
             src={tweet.avatarUrl}
             className={cn(
-              "size-10 max-w-none transition-opacity hover:opacity-90",
+              "size-[40px] max-w-none transition-opacity hover:opacity-90",
               tweet.goldVerified ? "rounded-sm" : "rounded-full",
             )}
             alt={tweet.displayName}
@@ -136,12 +158,14 @@ export const Tweet = ({
           >
             {formatCompactTimeAgo(new Date(tweet.timestamp))}
           </a>
-          <>
-            <span className="px-1">·</span>
-            <span className="text-muted">
-              {tweet.score ? `${tweet.score.toFixed(2)}` : ""}
-            </span>
-          </>
+          {settings.showScores && (
+            <>
+              <span className="px-1">·</span>
+              <span className="text-muted">
+                {tweet.score ? `${tweet.score.toFixed(2)}` : ""}
+              </span>
+            </>
+          )}
         </div>
         <div className="inline whitespace-pre-wrap font-normal [&>div]:inline-flex">
           {parse(tweet.contentRaw, contentOptions)}
@@ -149,7 +173,9 @@ export const Tweet = ({
             <a
               className="block text-[rgb(29,155,240)] hover:underline"
               target="_blank"
-              href={tweet.handle + "/status/" + tweet.tweetId}
+              href={
+                "https://x.com/" + tweet.handle + "/status/" + tweet.tweetId
+              }
             >
               Show more
             </a>
@@ -287,27 +313,35 @@ export const Tweet = ({
           </div>
         )}
         {tweet.quoteTweet && (
-          <div className="mt-2 rounded-xl border">
-            <div className="p-4">
+          <div className="mt-2 rounded-xl border transition hover:cursor-pointer hover:bg-primary/[0.04]">
+            <div className="whitespace-pre-wrap p-4">
               <div className="flex w-full items-center text-muted">
                 <img
                   src={tweet.quoteTweet.avatarUrl}
-                  className="mr-1 h-6 w-6 rounded-full"
+                  className="mr-1 size-7 rounded-full"
                 />
-                <a href={tweet.handle} className="group" target="_blank">
+                <a
+                  href={"https://x.com/" + tweet.quoteTweet.handle}
+                  className="group"
+                  target="_blank"
+                >
                   <span className="font-bold text-primary group-hover:underline">
                     {tweet.quoteTweet.displayName}
                   </span>
+                  {svgElementsQuoteTweet.map((svgElement, index) => (
+                    <span key={index}>{svgElement}</span>
+                  ))}
                 </a>
                 <a
                   href={
+                    "https://x.com/" +
                     tweet.quoteTweet.handle +
                     "/status/" +
                     tweet.quoteTweet.tweetId
                   }
                   target="_blank"
                 >
-                  <span className="ml-1">{tweet.quoteTweet.handle}</span>
+                  <span className="ml-1">@{tweet.quoteTweet.handle}</span>
                 </a>
                 <span className="px-1">·</span>
                 <a
@@ -319,20 +353,27 @@ export const Tweet = ({
                   className="hover:underline"
                   target="_blank"
                 >
-                  {formatCompactTimeAgo(new Date(tweet.timestamp))}
+                  {formatCompactTimeAgo(new Date(tweet.quoteTweet.timestamp))}
                 </a>
               </div>
-              {tweet.quoteTweet.contentRaw &&
-                parse(tweet.quoteTweet.contentRaw, contentOptions)}
-              {tweet.isLongTweet && (
-                <a
-                  className="block text-[rgb(29,155,240)] hover:underline"
-                  target="_blank"
-                  href={tweet.handle + "/status/" + tweet.tweetId}
-                >
-                  Show more
-                </a>
-              )}
+              <div className="mt-1">
+                {tweet.quoteTweet.contentRaw &&
+                  parse(tweet.quoteTweet.contentRaw, contentOptions)}
+                {tweet.quoteTweet.isLongTweet && (
+                  <a
+                    className="block text-[rgb(29,155,240)] hover:underline"
+                    target="_blank"
+                    href={
+                      "https://x.com/" +
+                      tweet.quoteTweet.handle +
+                      "/status/" +
+                      tweet.quoteTweet.tweetId
+                    }
+                  >
+                    Show more
+                  </a>
+                )}
+              </div>
             </div>
             <div className="overflow-hidden">
               {" "}
@@ -376,14 +417,16 @@ export const Tweet = ({
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden="true"
-                className="user-select-none height-[1.25rem] relative inline-block w-[1.25rem] max-w-full fill-current"
+                className="user-select-none relative inline-block size-5 max-w-full fill-current"
               >
                 <g>
                   <path d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01zm8.005-6c-3.317 0-6.005 2.69-6.005 6 0 3.37 2.77 6.08 6.138 6.01l.351-.01h1.761v2.3l5.087-2.81c1.951-1.08 3.163-3.13 3.163-5.36 0-3.39-2.744-6.13-6.129-6.13H9.756z"></path>
                 </g>
               </svg>
               <span className="px-1 align-middle">
-                {tweet.interactions.replies || ""}
+                {tweet.interactions.replies
+                  ? compactNumber(tweet.interactions.replies).toString()
+                  : ""}
               </span>
             </div>
           </div>
@@ -392,14 +435,16 @@ export const Tweet = ({
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden="true"
-                className="user-select-none height-[1.25rem] relative inline-block w-[1.25rem] max-w-full fill-current"
+                className="user-select-none relative inline-block size-5 max-w-full fill-current"
               >
                 <g>
                   <path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"></path>
                 </g>
               </svg>
               <span className="px-1 align-middle">
-                {tweet.interactions.retweets || ""}
+                {tweet.interactions.retweets
+                  ? compactNumber(tweet.interactions.retweets).toString()
+                  : ""}
               </span>
             </div>
           </div>
@@ -408,14 +453,16 @@ export const Tweet = ({
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden="true"
-                className="user-select-none height-[1.25rem] relative inline-block w-[1.25rem] max-w-full fill-current"
+                className="user-select-none relative inline-block size-5 max-w-full fill-current"
               >
                 <g>
                   <path d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z"></path>
                 </g>
               </svg>
               <span className="px-1 align-middle">
-                {tweet.interactions.likes || ""}
+                {tweet.interactions.likes
+                  ? compactNumber(tweet.interactions.likes).toString()
+                  : ""}
               </span>
             </div>
           </div>
@@ -424,7 +471,7 @@ export const Tweet = ({
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden="true"
-                className="user-select-none height-[1.25rem] relative inline-block w-[1.25rem] max-w-full fill-current"
+                className="user-select-none relative inline-block size-5 max-w-full fill-current"
               >
                 <g>
                   <path d="M8.75 21V3h2v18h-2zM18 21V8.5h2V21h-2zM4 21l.004-10h2L6 21H4zm9.248 0v-7h2v7h-2z"></path>
@@ -442,7 +489,7 @@ export const Tweet = ({
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden="true"
-                className="user-select-none height-[1.25rem] relative inline-block w-[1.25rem] max-w-full fill-current"
+                className="user-select-none relative inline-block size-5 max-w-full fill-current"
               >
                 <g>
                   <path d="M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v18.44l-8-5.71-8 5.71V4.5zM6.5 4c-.276 0-.5.22-.5.5v14.56l6-4.29 6 4.29V4.5c0-.28-.224-.5-.5-.5h-11z"></path>

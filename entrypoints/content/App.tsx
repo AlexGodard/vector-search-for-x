@@ -55,8 +55,8 @@ export const App = () => {
     <>
       <div
         className={cx(
-          "w-full overflow-hidden transition-[height]",
-          isTopTab && !opened && "h-[60px]",
+          "w-full overflow-hidden",
+          isTopTab && !opened && "h-auto",
           !isTopTab && "h-0",
         )}
       >

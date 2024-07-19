@@ -35,8 +35,8 @@ export const VectorSearch = ({
   >(undefined);
 
   const [nameFilter, setNameFilter] = useState<string | undefined>(undefined);
+  const [showFilters, setShowFilters] = useState(false);
   const debouncedNameFilter = useDebounce(nameFilter, 500);
-  console.log(popupState);
 
   const queryKey = [
     "search",
@@ -54,11 +54,6 @@ export const VectorSearch = ({
   }, [popupState.isFetched]);
 
   useEffect(() => {
-    console.log("setPopupState", {
-      contentFilter,
-      searchQuery,
-      nameFilter: debouncedNameFilter,
-    });
     void setPopupState({
       contentFilter,
       searchQuery,
@@ -76,12 +71,6 @@ export const VectorSearch = ({
     queryFn: async () => {
       invariant(settings.data, "Settings must be defined");
       invariant(searchQuery, "Search query must be defined");
-      console.log({
-        q: searchQuery,
-        nameFilter: debouncedNameFilter,
-        contentFilter,
-        settings: settings.data,
-      });
       return tweetsRepo.search({
         q: searchQuery,
         nameFilter: debouncedNameFilter,
@@ -107,14 +96,13 @@ export const VectorSearch = ({
       <div className="divide-y">
         <div className="p-4">
           <div className="flex w-full justify-between space-x-4">
-            <Input
-              type="handle"
-              id="handle"
-              className="w-96"
-              placeholder="Filter by handle / username..."
-              onChange={(event) => setNameFilter(event.target.value)}
-              value={nameFilter ?? ""}
-            />
+            <Button
+              variant="link"
+              className="h-auto p-0 text-[rgb(29,155,240)]"
+              onClick={() => setShowFilters(!showFilters)}
+            >
+              {showFilters ? "Hide" : "Show"} Filters +
+            </Button>
             <Button
               variant="link"
               className="h-auto p-0 text-[rgb(29,155,240)]"
@@ -123,44 +111,54 @@ export const VectorSearch = ({
               Settings
             </Button>
           </div>
-          <div className="flex space-x-4 py-4">
-            <div className="items-top flex space-x-2">
-              <Checkbox
-                id="has-media"
-                checked={contentFilter === "has-media"}
-                onCheckedChange={(checked) =>
-                  setContentFilter(checked ? "has-media" : undefined)
-                }
+          {showFilters && (
+            <div className="flex items-center space-x-4 py-4">
+              <Input
+                type="handle"
+                id="handle"
+                className="w-full"
+                placeholder="Filter by handle / username..."
+                onChange={(event) => setNameFilter(event.target.value)}
+                value={nameFilter ?? ""}
               />
-              <div className="grid gap-1.5 leading-none">
-                <label
-                  htmlFor="has-media"
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  Has Media
-                </label>
+              <div className="items-top flex space-x-2">
+                <Checkbox
+                  id="has-media"
+                  checked={contentFilter === "has-media"}
+                  onCheckedChange={(checked) =>
+                    setContentFilter(checked ? "has-media" : undefined)
+                  }
+                />
+                <div className="grid gap-1.5 leading-none">
+                  <label
+                    htmlFor="has-media"
+                    className="whitespace-nowrap text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    Has Media
+                  </label>
+                </div>
+              </div>
+              <div className="items-top flex space-x-2">
+                <Checkbox
+                  id="text-only"
+                  checked={contentFilter === "text-only"}
+                  onCheckedChange={(checked) =>
+                    setContentFilter(checked ? "text-only" : undefined)
+                  }
+                />
+                <div className="grid gap-1.5 leading-none">
+                  <label
+                    htmlFor="text-only"
+                    className="whitespace-nowrap text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    Text Only
+                  </label>
+                </div>
               </div>
             </div>
-            <div className="items-top flex space-x-2">
-              <Checkbox
-                id="text-only"
-                checked={contentFilter === "text-only"}
-                onCheckedChange={(checked) =>
-                  setContentFilter(checked ? "text-only" : undefined)
-                }
-              />
-              <div className="grid gap-1.5 leading-none">
-                <label
-                  htmlFor="text-only"
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  Text Only
-                </label>
-              </div>
-            </div>
-          </div>
+          )}
 
-          <div className="text-xs">
+          <div className="pt-2 text-xs">
             <div>
               {meta.isLoading
                 ? "Loading post counts..."
@@ -175,7 +173,7 @@ export const VectorSearch = ({
         <div id="wrapper" className="z-10 w-full">
           {search.isFetching && (
             <div className="flex justify-center py-16">
-              <div className="size-[26px]">
+              <div className="size-[26px] animate-spin duration-700">
                 <svg className="h-full w-full" viewBox="0 0 32 32">
                   <circle
                     cx="16"
@@ -266,11 +264,16 @@ export const VectorSearch = ({
                 description={`(searched ${meta.data?.tweetsWithContent} posts)`}
               />
             )}
-          <div className="bg-[rgb(0, 0, 0)] hidden bg-[rgba(0,0,0,0.03)] bg-[rgba(255,255,255,0.03)]"></div>
+          <div
+            id="tailwind-trigger"
+            className="bg-[rgb(0, 0, 0)] hidden bg-[rgba(0,0,0,0.03)] bg-[rgba(255,255,255,0.03)]"
+          ></div>
           {!search.isFetching &&
-            search.data?.map((tweet) => {
-              return <Tweet tweet={tweet} key={tweet.tweetId} />;
-            })}
+            search.data
+              ?.filter((tweet) => tweet.content.includes("PEDE MAIS UM"))
+              .map((tweet) => {
+                return <Tweet tweet={tweet} key={tweet.tweetId} />;
+              })}
         </div>
       </div>
     </>

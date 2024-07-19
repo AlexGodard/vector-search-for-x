@@ -131,9 +131,15 @@ export function setDeepestLastBranchLeafText(
 
 export const compactNumber = (num: number) => {
   if (num >= 1000 && num < 1000000) {
-    return (num / 1000).toFixed(1) + "K";
+    const kValue = num / 1000;
+    return kValue >= 10
+      ? Math.round(kValue).toString() + "K"
+      : kValue.toFixed(1).replace(/\.0$/, "") + "K";
   } else if (num >= 1000000) {
-    return (num / 1000000).toFixed(1) + "M";
+    const mValue = num / 1000000;
+    return mValue >= 10
+      ? Math.round(mValue).toString() + "M"
+      : mValue.toFixed(1).replace(/\.0$/, "") + "M";
   } else {
     return num.toString();
   }

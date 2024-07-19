@@ -4,7 +4,11 @@ import uiConfig from "@acme/ui/config";
 
 export default {
   presets: [uiConfig],
-  content: [...uiConfig.content, "./entrypoints/**/*.{ts,tsx}"],
+  content: [
+    ...uiConfig.content,
+    "./entrypoints/**/*.{ts,tsx}",
+    "./node_modules/@acme/ui/src/components/**/*.{ts,tsx}",
+  ],
   theme: {
     extend: {
       fontFamily: {

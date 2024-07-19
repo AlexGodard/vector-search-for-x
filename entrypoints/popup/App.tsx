@@ -2,11 +2,9 @@ import { ErrorBoundary } from "react-error-boundary";
 
 import "../../assets/content.css";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
-import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { persistQueryClient } from "@tanstack/react-query-persist-client";
 import { useDebounce } from "@uidotdev/usehooks";
 
 import { Input } from "@acme/ui/input";
@@ -18,10 +16,6 @@ import { sentry } from "../lib/sentry";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, gcTime: 1000 * 60 * 60 * 24 } },
-});
-
-export const localStoragePersister = createSyncStoragePersister({
-  storage: window.localStorage,
 });
 
 function App() {
@@ -37,15 +31,15 @@ function App() {
     >
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
-          <div className="min-h-[599px] min-w-[598px] divide-y">
+          <div className="min-h-[599px] min-w-[598px]">
             <div className="p-4 text-xl font-semibold">Vector Search for X</div>
-            <div className="p-2">
+            <div className="px-4">
               <Input
-                className="rounded-full"
+                className="h-12 rounded-full border-none bg-primary/10 text-[14px]"
                 onChange={(event) => setSearchQuery(event.target.value)}
                 value={searchQuery}
                 placeholder="Search"
-                leftIcon={<MagnifyingGlassIcon />}
+                leftIcon={<MagnifyingGlassIcon className="size-6" />}
               />
             </div>
             <VectorSearch
