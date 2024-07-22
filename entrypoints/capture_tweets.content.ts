@@ -264,6 +264,11 @@ const parseTweetElement = async (tweetElement: Element) => {
       }
     }
     quoteTweet = {
+      isProtected: Boolean(
+        quotedTweet.querySelector(
+          '[data-testid="User-Name"] [data-testid="icon-lock"]',
+        ),
+      ),
       tweetId: quotedTweet
         .querySelector("a > time")
         ?.parentElement?.getAttribute("href")
@@ -410,7 +415,6 @@ async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
 
     // Validate the data
     const tweet = tweetSchema.parse(tweetData);
-    console.log("tweet", tweet);
     if (tweet.content) {
       await tweetsRepo.createOrUpdate(tweet);
     }

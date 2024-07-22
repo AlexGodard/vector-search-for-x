@@ -33,6 +33,7 @@ export const Tweet = ({
   const parseSVGElements = (
     rawContent: string,
     targetArray: ReactElement[],
+    tweetData: TweetType | NonNullable<TweetType["quoteTweet"]>,
   ) => {
     const options: HTMLReactParserOptions = {
       replace: (domNode) => {
@@ -44,12 +45,12 @@ export const Tweet = ({
                 "h-[18.75px] relative ml-0.5 inline-block user-select-none max-w-[20px] max-h-[20px]",
                 {
                   "fill-[#1DA1F2]":
-                    tweet.verified &&
-                    !tweet.goldVerified &&
-                    !tweet.silverVerified,
-                  "fill-[#829aab]": tweet.silverVerified,
-                  "fill-[#FFD600]": tweet.goldVerified,
-                  "fill-[rgba(231,233,234,1.00)]": tweet.isProtected,
+                    tweetData.verified &&
+                    !tweetData.goldVerified &&
+                    !tweetData.silverVerified,
+                  "fill-[#829aab]": tweetData.silverVerified,
+                  "fill-[#FFD600]": tweetData.goldVerified,
+                  "dark:fill-[rgba(231,233,234,1.00)]": tweetData.isProtected,
                 },
               ),
             });
@@ -62,10 +63,14 @@ export const Tweet = ({
     parse(rawContent, options);
   };
 
-  parseSVGElements(tweet.displayNameRaw, svgElements);
+  parseSVGElements(tweet.displayNameRaw, svgElements, tweet);
 
   if (tweet.quoteTweet) {
-    parseSVGElements(tweet.quoteTweet.displayNameRaw, svgElementsQuoteTweet);
+    parseSVGElements(
+      tweet.quoteTweet.displayNameRaw,
+      svgElementsQuoteTweet,
+      tweet.quoteTweet,
+    );
   }
 
   const contentOptions: HTMLReactParserOptions = {

@@ -1,12 +1,11 @@
 import react from "@vitejs/plugin-react";
-import { visualizer } from "rollup-plugin-visualizer";
 import { defineConfig } from "wxt";
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   imports: false,
   analysis: {
-    enabled: true,
+    enabled: false,
   },
   manifest: {
     permissions: ["storage"],

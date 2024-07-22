@@ -31,7 +31,6 @@ const client = new BrowserClient({
       if (event.message?.includes("Receiving end does not exist")) {
         return null;
       }
-      console.log(event);
       return event;
     }
     return null;

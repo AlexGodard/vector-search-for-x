@@ -59,6 +59,7 @@ export const tweetSchema = z
         silverVerified: z.boolean(),
         goldVerified: z.boolean(),
         isLongTweet: z.boolean(),
+        isProtected: z.boolean(),
       })
       .optional(),
     companyImage: z.string().url().optional(),

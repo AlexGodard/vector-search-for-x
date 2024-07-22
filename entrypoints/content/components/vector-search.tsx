@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { GearIcon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@uidotdev/usehooks";
@@ -22,12 +22,14 @@ export const VectorSearch = ({
   opened,
   searchQuery,
   onSearchQueryChange,
+  saveStateInBrowser,
   tuckAwayFilters,
 }: {
   opened: boolean;
   searchQuery?: string;
   onSearchQueryChange: (searchQuery?: string) => void;
   tuckAwayFilters: boolean;
+  saveStateInBrowser: boolean;
 }) => {
   const [popupState, setPopupState] = useStorage("popupState", popupStateItem);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -41,6 +43,10 @@ export const VectorSearch = ({
   const [showFilters, setShowFilters] = useState(!tuckAwayFilters);
   const debouncedNameFilter = useDebounce(nameFilter, 500);
 
+  const appliedFiltersCount = [nameFilter, contentFilter].filter(
+    Boolean,
+  ).length;
+
   const queryKey = [
     "search",
     debouncedNameFilter,
@@ -49,20 +55,22 @@ export const VectorSearch = ({
     JSON.stringify(settings.data),
   ];
   useEffect(() => {
-    if (popupState.isFetched) {
+    if (popupState.isFetched && saveStateInBrowser) {
       setContentFilter(popupState.data?.contentFilter);
       onSearchQueryChange(popupState.data?.searchQuery);
       setNameFilter(popupState.data?.nameFilter);
     }
-  }, [popupState.isFetched]);
+  }, [popupState.isFetched, saveStateInBrowser]);
 
   useEffect(() => {
-    void setPopupState({
-      contentFilter,
-      searchQuery,
-      nameFilter: debouncedNameFilter,
-    });
-  }, [contentFilter, searchQuery, debouncedNameFilter]);
+    if (saveStateInBrowser) {
+      void setPopupState({
+        contentFilter,
+        searchQuery,
+        nameFilter: debouncedNameFilter,
+      });
+    }
+  }, [contentFilter, searchQuery, debouncedNameFilter, saveStateInBrowser]);
 
   const meta = useQuery({
     queryKey: ["meta"],
@@ -109,7 +117,10 @@ export const VectorSearch = ({
               className="h-auto p-0 text-[rgb(29,155,240)]"
               onClick={() => setShowFilters(!showFilters)}
             >
-              {showFilters ? "Hide" : "Show"} Filters
+              {showFilters ? "Hide" : "Show"} Filters{" "}
+              {!showFilters && appliedFiltersCount
+                ? `(${appliedFiltersCount})`
+                : ""}
             </Button>
             <Button
               variant="link"

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect } from "react";
+import { z } from "zod";
 
 import { useStorage } from "../../../hooks/useStorage";
 import { themeItem } from "../../../utils/storage";
@@ -26,11 +27,12 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
   const [theme, setTheme] = useStorage("theme", themeItem);
 
   useEffect(() => {
-    if (!theme.data) {
+    if (!theme.data && theme.isSuccess) {
       if (props.detectTheme) {
-        const capturedBackgroundColor = document.body.style.backgroundColor;
-        void setTheme(capturedBackgroundColor as Theme);
-        return;
+        const capturedBackgroundColor = z
+          .enum(["rgb(0, 0, 0)", "rgb(21, 32, 43)", "rgb(255, 255, 255)"])
+          .parse(document.body.style.backgroundColor);
+        void setTheme(capturedBackgroundColor);
       } else {
         void setTheme(
           window.matchMedia("(prefers-color-scheme: dark)").matches
@@ -58,7 +60,7 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
   };
 
   if (!value.theme) {
-    return null;
+    return <div>No theme</div>;
   }
 
   return (

@@ -109,6 +109,7 @@ export const App = () => {
                   opened={opened}
                   searchQuery={debouncedInput}
                   onSearchQueryChange={setInput}
+                  saveStateInBrowser={false}
                 />
               </AccordionContent>
             </AccordionItem>

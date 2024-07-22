@@ -48,7 +48,7 @@ const RecreateEmbeddings = ({
     };
 
     // Calculate tokens assuming some average tokens per post (e.g., 100 tokens)
-    const tokensPerPost = 100;
+    const tokensPerPost = 50;
     const totalTokens = count * tokensPerPost;
 
     // Calculate cost based on the model and total tokens

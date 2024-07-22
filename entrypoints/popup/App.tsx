@@ -42,23 +42,26 @@ function App() {
             <div className="p-4 text-xl font-semibold">Vector Search for X</div>
             <div className="px-4">
               <Input
-                className="h-12 rounded-full border-none bg-primary/10 text-[14px]"
+                className="h-12 rounded-full border-none bg-primary/5 text-[14px]"
                 onChange={(event) => setSearchQuery(event.target.value)}
-                value={searchQuery}
+                value={searchQuery ?? ""}
                 placeholder="Search"
                 leftIcon={<MagnifyingGlassIcon className="size-6" />}
                 icon={
-                  <CrossCircledIcon
-                    className="size-6 transition hover:cursor-pointer hover:text-gray-400/80"
-                    onClick={() => {
-                      setSearchQuery(undefined);
-                      setActualSearchQuery(undefined);
-                    }}
-                  />
+                  searchQuery && (
+                    <CrossCircledIcon
+                      className="size-6 transition hover:cursor-pointer hover:text-gray-400/80"
+                      onClick={() => {
+                        setSearchQuery(undefined);
+                        setActualSearchQuery(undefined);
+                      }}
+                    />
+                  )
                 }
               />
             </div>
             <VectorSearch
+              saveStateInBrowser
               tuckAwayFilters
               opened={true}
               searchQuery={actualSearchQuery}

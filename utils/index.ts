@@ -38,18 +38,6 @@ export const waitForElementInsideParent = (
   });
 };
 
-export function convertKStringToNumber(str: string) {
-  // Check if the string ends with 'K'
-  if (str.toUpperCase().endsWith("K")) {
-    // Remove the 'K' and convert the remaining string to a number
-    const numberWithoutK = parseFloat(str.slice(0, -1));
-    // Multiply by 1000 to convert from 'K' to the full number
-    return numberWithoutK * 1000;
-  }
-  // If the string does not end with 'K', just convert it to a number
-  return parseFloat(str);
-}
-
 export function throttle<T extends (...args: unknown[]) => void>(
   func: T,
   limit: number,

@@ -138,7 +138,6 @@ const SettingsDialog = ({
   }, [validateApiKey.isFetching, validateApiKey.isSuccess]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(settings, values);
     await setSettings(values);
     onClose(false);
   }
