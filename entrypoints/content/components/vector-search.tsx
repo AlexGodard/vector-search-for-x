@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@uidotdev/usehooks";
 import invariant from "tiny-invariant";
 
+import { cn } from "@acme/ui";
 import { Button } from "@acme/ui/button";
 import { Checkbox } from "@acme/ui/checkbox";
 import { Input } from "@acme/ui/input";
@@ -21,10 +22,12 @@ export const VectorSearch = ({
   opened,
   searchQuery,
   onSearchQueryChange,
+  tuckAwayFilters,
 }: {
   opened: boolean;
   searchQuery?: string;
   onSearchQueryChange: (searchQuery?: string) => void;
+  tuckAwayFilters: boolean;
 }) => {
   const [popupState, setPopupState] = useStorage("popupState", popupStateItem);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -35,7 +38,7 @@ export const VectorSearch = ({
   >(undefined);
 
   const [nameFilter, setNameFilter] = useState<string | undefined>(undefined);
-  const [showFilters, setShowFilters] = useState(false);
+  const [showFilters, setShowFilters] = useState(!tuckAwayFilters);
   const debouncedNameFilter = useDebounce(nameFilter, 500);
 
   const queryKey = [
@@ -43,7 +46,7 @@ export const VectorSearch = ({
     debouncedNameFilter,
     contentFilter,
     searchQuery,
-    JSON.stringify(settings),
+    JSON.stringify(settings.data),
   ];
   useEffect(() => {
     if (popupState.isFetched) {
@@ -93,15 +96,20 @@ export const VectorSearch = ({
         open={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
       />
-      <div className="divide-y">
-        <div className="p-4">
-          <div className="flex w-full justify-between space-x-4">
+      <div>
+        <div
+          className={cn(
+            "border-b py-2",
+            tuckAwayFilters ? "px-4 py-2" : "px-2 py-4",
+          )}
+        >
+          <div className="flex w-full justify-between space-x-4 px-2">
             <Button
               variant="link"
               className="h-auto p-0 text-[rgb(29,155,240)]"
               onClick={() => setShowFilters(!showFilters)}
             >
-              {showFilters ? "Hide" : "Show"} Filters +
+              {showFilters ? "Hide" : "Show"} Filters
             </Button>
             <Button
               variant="link"
@@ -112,7 +120,7 @@ export const VectorSearch = ({
             </Button>
           </div>
           {showFilters && (
-            <div className="flex items-center space-x-4 py-4">
+            <div className="flex items-center space-x-4 px-2 py-2">
               <Input
                 type="handle"
                 id="handle"
@@ -158,12 +166,12 @@ export const VectorSearch = ({
             </div>
           )}
 
-          <div className="pt-2 text-xs">
+          <div className="px-2 pt-4 text-xs">
             <div>
               {meta.isLoading
                 ? "Loading post counts..."
                 : meta.data?.tweetsWithContent.toLocaleString() +
-                  " posts" +
+                  " posts indexed" +
                   (settings.data?.openaiEmbeddingModel
                     ? " (" + settings.data.openaiEmbeddingModel + ")"
                     : "")}
@@ -268,12 +276,12 @@ export const VectorSearch = ({
             id="tailwind-trigger"
             className="bg-[rgb(0, 0, 0)] hidden bg-[rgba(0,0,0,0.03)] bg-[rgba(255,255,255,0.03)]"
           ></div>
-          {!search.isFetching &&
-            search.data
-              ?.filter((tweet) => tweet.content.includes("PEDE MAIS UM"))
-              .map((tweet) => {
+          <div className="divide-y">
+            {!search.isFetching &&
+              search.data?.map((tweet) => {
                 return <Tweet tweet={tweet} key={tweet.tweetId} />;
               })}
+          </div>
         </div>
       </div>
     </>

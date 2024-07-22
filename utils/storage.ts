@@ -15,10 +15,6 @@ export const settingsItem = storage.defineItem<Settings>("sync:settings", {
   defaultValue: settingsItemDefaultValue,
 });
 
-export const numTokensItem = storage.defineItem<number>("sync:numTokens", {
-  defaultValue: 0,
-});
-
 export const themeItem = storage.defineItem<Theme>("local:theme", {
   defaultValue: "rgb(255, 255, 255)",
 });

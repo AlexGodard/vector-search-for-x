@@ -2,7 +2,6 @@ import { Document } from "@langchain/core/documents";
 import { OpenAIEmbeddings } from "@langchain/openai";
 import { defineProxyService } from "@webext-core/proxy-service";
 import type { IDBPDatabase } from "idb";
-import { getEncoding } from "js-tiktoken";
 import { MemoryVectorStore } from "langchain/vectorstores/memory";
 import invariant from "tiny-invariant";
 import type { SetRequired } from "type-fest";
@@ -10,7 +9,7 @@ import { z } from "zod";
 
 import type { Settings } from "../shared/settings";
 import type { Tweet } from "../shared/tweets";
-import { numTokensItem, settingsItem } from "./storage";
+import { settingsItem } from "./storage";
 
 export interface SearchOptions {
   q: string;
@@ -45,7 +44,9 @@ export interface TweetsRepo {
     nameFilter,
     contentFilter,
     settings,
-  }: SearchOptions): Promise<SetRequired<Tweet, "content" | "contentRaw">[]>;
+  }: SearchOptions): Promise<
+    SetRequired<Tweet & { score: number }, "content" | "contentRaw">[]
+  >;
 }
 
 function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
@@ -63,12 +64,6 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
         });
         invariant(tweet.content, "Tweet content is required");
         const documentRes = await embeddings.embedDocuments([tweet.content]);
-        const numTokens = getEncoding("cl100k_base").encode(
-          tweet.content,
-        ).length;
-        await numTokensItem.setValue(
-          Number((await numTokensItem.getValue()) || 0) + numTokens,
-        );
 
         invariant(embeddingModel, "Embedding model is required");
 
@@ -119,10 +114,6 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
       });
       const documentRes = await embeddings.embedDocuments(
         allTweetsWithContent.map((tweet) => tweet.content),
-      );
-      await numTokensItem.setValue(
-        Number((await numTokensItem.getValue()) || 0) +
-          documentRes.map((res) => res.length).reduce((a, b) => a + b),
       );
 
       const tweetsToUpsert = allTweetsWithContent.map((tweet, i) => ({

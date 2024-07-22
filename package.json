@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "dev": "DISPLAY=:0 wxt",
-    "build": "wxt build",
+    "build": "tsc && wxt build",
     "zip": "wxt zip",
     "submit": "wxt submit --chrome-zip .output/*-chrome.zip",
     "clean": "rm -rf .turbo node_modules dist",
@@ -46,7 +46,6 @@
     "dexie": "^4.0.8",
     "html-react-parser": "^5.1.10",
     "idb": "^8.0.0",
-    "js-tiktoken": "^1.0.12",
     "langchain": "^0.2.10",
     "qs": "^6.12.3",
     "react": "^18.3.1",

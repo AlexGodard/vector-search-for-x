@@ -10,16 +10,6 @@ import type { TweetsRepo } from "../utils/tweets-repo";
 import { getTweetsRepo } from "../utils/tweets-repo";
 import { sentry } from "./lib/sentry";
 
-const omitQuotedContent = (element: Element) => {
-  const clone = element.cloneNode(true) as Element;
-  clone
-    .querySelector(
-      'div[tabindex="0"][role="link"]:not([data-testid="tweet-text-show-more-link"])',
-    )
-    ?.parentElement?.parentElement?.remove();
-  return clone;
-};
-
 const parseTweetElement = async (tweetElement: Element) => {
   const regex = new RegExp("UserAvatar-Container-.*");
   const allElements = Array.from(
@@ -274,6 +264,11 @@ const parseTweetElement = async (tweetElement: Element) => {
       }
     }
     quoteTweet = {
+      tweetId: quotedTweet
+        .querySelector("a > time")
+        ?.parentElement?.getAttribute("href")
+        ?.split("/")
+        .pop(),
       avatarUrl,
       handle,
       displayNameRaw,

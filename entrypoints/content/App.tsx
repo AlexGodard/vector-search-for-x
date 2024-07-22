@@ -43,7 +43,7 @@ export const App = () => {
     strictNullHandling: true,
   });
   const q = query.q;
-  const [input, setInput] = useState<string>(q as string);
+  const [input, setInput] = useState<string | undefined>(q as string);
   useInputChangeListener(
     'input[data-testid="SearchBox_Search_Input"]',
     setInput,
@@ -62,6 +62,7 @@ export const App = () => {
       >
         <div className={cn("z-0 w-full")}>
           <Accordion
+            className="border-b-0"
             type="single"
             collapsible
             value={opened ? "item-1" : ""}
@@ -71,10 +72,11 @@ export const App = () => {
           >
             <AccordionItem value="item-1">
               <AccordionTrigger
-                className={cx("w-full border-b px-4", {
+                className={cx("w-full px-4", {
                   "hover:bg-[rgba(0,0,0,0.03)]": theme === "rgb(255, 255, 255)",
                   "hover:bg-[rgba(255,255,255,0.03)]":
                     theme === "rgb(21, 32, 43)" || theme === "rgb(0, 0, 0)",
+                  "border-b": opened,
                 })}
               >
                 <div className="flex items-center space-x-2">
@@ -103,6 +105,7 @@ export const App = () => {
               </AccordionTrigger>
               <AccordionContent className="pb-0">
                 <VectorSearch
+                  tuckAwayFilters={false}
                   opened={opened}
                   searchQuery={debouncedInput}
                   onSearchQueryChange={setInput}

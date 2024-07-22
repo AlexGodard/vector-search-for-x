@@ -2,8 +2,8 @@ import { ErrorBoundary } from "react-error-boundary";
 
 import "../../assets/content.css";
 
-import { useState } from "react";
-import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
+import { useEffect, useState } from "react";
+import { CrossCircledIcon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useDebounce } from "@uidotdev/usehooks";
 
@@ -21,6 +21,13 @@ const queryClient = new QueryClient({
 function App() {
   const [searchQuery, setSearchQuery] = useState<string | undefined>(undefined);
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
+  const [actualSearchQuery, setActualSearchQuery] = useState<
+    string | undefined
+  >(debouncedSearchQuery);
+
+  useEffect(() => {
+    setActualSearchQuery(debouncedSearchQuery);
+  }, [debouncedSearchQuery]);
 
   return (
     <ErrorBoundary
@@ -40,11 +47,21 @@ function App() {
                 value={searchQuery}
                 placeholder="Search"
                 leftIcon={<MagnifyingGlassIcon className="size-6" />}
+                icon={
+                  <CrossCircledIcon
+                    className="size-6 transition hover:cursor-pointer hover:text-gray-400/80"
+                    onClick={() => {
+                      setSearchQuery(undefined);
+                      setActualSearchQuery(undefined);
+                    }}
+                  />
+                }
               />
             </div>
             <VectorSearch
+              tuckAwayFilters
               opened={true}
-              searchQuery={debouncedSearchQuery}
+              searchQuery={actualSearchQuery}
               onSearchQueryChange={setSearchQuery}
             />
           </div>

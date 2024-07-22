@@ -37,7 +37,7 @@ import {
 } from "@acme/ui/select";
 
 import { useStorage } from "../../../hooks/useStorage";
-import { numTokensItem, settingsItem } from "../../../utils/storage";
+import { settingsItem } from "../../../utils/storage";
 import { getTweetsRepo } from "../../../utils/tweets-repo";
 import RecreateEmbeddings from "./recreate-embeddings";
 
@@ -86,7 +86,6 @@ const SettingsDialog = ({
   useEffect(() => {
     void fetchTweetsWithoutEmbeddings.refetch();
   }, [open, pendingEmbeddingsModel]);
-  const [numTokens, setNumTokens] = useStorage("numTokens", numTokensItem);
 
   const { data } = useQuery({
     queryKey: ["meta"],
@@ -139,6 +138,7 @@ const SettingsDialog = ({
   }, [validateApiKey.isFetching, validateApiKey.isSuccess]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    console.log(settings, values);
     await setSettings(values);
     onClose(false);
   }
@@ -166,7 +166,6 @@ const SettingsDialog = ({
             <DialogTitle>Vector Search Settings</DialogTitle>
           </DialogHeader>
           <Form {...form}>
-            OPENAI_API_KEY_REMOVED
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="space-y-4">
                 <div className="space-y-2">
@@ -264,7 +263,14 @@ const SettingsDialog = ({
                         </FormControl>
                         <FormDescription>
                           Estimated cost so far: $
-                          {(Number(numTokens.data ?? 0) * 2e-8).toFixed(5)}
+                          {(
+                            Number(data?.countWithSmallEmbeddings ?? 0) *
+                              50 *
+                              2e-8 +
+                            Number(data?.countWithLargeEmbeddings ?? 0) *
+                              50 *
+                              13e-8
+                          ).toFixed(5)}
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -379,7 +385,6 @@ const SettingsDialog = ({
                         className="h-auto p-0 text-[rgb(29,155,240)]"
                         onClick={() => {
                           resetBrowsingHistory.mutate();
-                          void setNumTokens(0);
                           setShowAreYouSure(false);
                         }}
                       >

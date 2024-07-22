@@ -24,7 +24,7 @@ const isElement = (domNode: DOMNode): domNode is Element => {
 export const Tweet = ({
   tweet,
 }: {
-  tweet: SetRequired<TweetType, "content" | "contentRaw">;
+  tweet: SetRequired<TweetType & { score: number }, "content" | "contentRaw">;
 }) => {
   const [settings] = useStorage("settings", settingsItem);
   const svgElements: ReactElement[] = [];
@@ -71,19 +71,28 @@ export const Tweet = ({
   const contentOptions: HTMLReactParserOptions = {
     replace(domNode) {
       if (isElement(domNode)) {
+        // @ts-expect-error Yeah
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
         const props = attributesToProps(domNode.attribs);
-        console.log(domNode.name, props);
-
+        // console.log(domNode.name, props);
+        // @ts-expect-error Yeah
         if (domNode.name === "a") {
           return (
             <a {...props} className="hover:underline">
+              {/* @ts-expect-error Yeah */}
               {domToReact(domNode.children, {
-                replace: (childNode, index) => {
+                replace: (childNode) => {
                   if (isElement(childNode)) {
+                    // @ts-expect-error Yeah
                     if (childNode.name === "span") {
+                      // @ts-expect-error Yeah
+                      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
                       const childProps = attributesToProps(childNode.attribs);
                       return <span {...childProps} className="new-class" />;
+                      // @ts-expect-error Yeah
                     } else if (childNode.name === "img") {
+                      // @ts-expect-error Yeah
+                      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
                       const imgProps = attributesToProps(childNode.attribs);
                       return (
                         <img
@@ -93,12 +102,14 @@ export const Tweet = ({
                       );
                     }
                   }
+                  // @ts-expect-error Yeah
                   return domToReact(childNode) as ReactElement;
                 },
               })}
             </a>
           );
         }
+        // @ts-expect-error Yeah
         if (domNode.name === "img") {
           return (
             <img
@@ -107,17 +118,33 @@ export const Tweet = ({
             />
           );
         }
+        // @ts-expect-error Yeah
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         if (domNode.attribs?.class) {
+          // @ts-expect-error Yeah
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
           delete domNode.attribs.class;
         }
+        // @ts-expect-error Yeah
         return domToReact(domNode, contentOptions) as ReactElement;
       }
       return domNode;
     },
   };
-  console.log(tweet.contentRaw);
+
+  const ignoreClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.stopPropagation();
+  };
   return (
-    <div className="font-chirp flex border-b px-4 pt-4 transition hover:cursor-pointer hover:bg-primary/[0.03]">
+    <div
+      className="font-chirp flex px-4 pt-4 transition hover:cursor-pointer hover:bg-primary/[0.03]"
+      onClick={() =>
+        window.open(
+          "https://x.com/" + tweet.handle + "/status/" + tweet.tweetId,
+          "_blank",
+        )
+      }
+    >
       <div className="mr-[8px]">
         <a href={"https://x.com/" + tweet.handle} target="_blank">
           <img
@@ -136,6 +163,7 @@ export const Tweet = ({
             href={"https://x.com/" + tweet.handle}
             className="group"
             target="_blank"
+            onClick={ignoreClick}
           >
             <span className="font-bold text-primary group-hover:underline">
               {tweet.displayName}
@@ -145,8 +173,9 @@ export const Tweet = ({
             ))}
           </a>
           <a
-            href={"https://x.com/" + tweet.handle + "/status/" + tweet.tweetId}
+            href={"https://x.com/" + tweet.handle}
             target="_blank"
+            onClick={ignoreClick}
           >
             <span className="ml-1 text-muted">@{tweet.handle}</span>
           </a>
@@ -155,10 +184,11 @@ export const Tweet = ({
             href={tweet.handle + "/status/" + tweet.tweetId}
             target="_blank"
             className="hover:underline"
+            onClick={ignoreClick}
           >
             {formatCompactTimeAgo(new Date(tweet.timestamp))}
           </a>
-          {settings.showScores && (
+          {settings.data?.displayScores && (
             <>
               <span className="px-1">·</span>
               <span className="text-muted">
@@ -176,6 +206,7 @@ export const Tweet = ({
               href={
                 "https://x.com/" + tweet.handle + "/status/" + tweet.tweetId
               }
+              onClick={ignoreClick}
             >
               Show more
             </a>
@@ -193,7 +224,11 @@ export const Tweet = ({
             {tweet.mediaElements.map((mediaElement, index) => (
               <Fragment key={index}>
                 {mediaElement.type === "photo" && (
-                  <a href={"https://x.com" + mediaElement.url} target="_blank">
+                  <a
+                    href={"https://x.com" + mediaElement.url}
+                    target="_blank"
+                    onClick={ignoreClick}
+                  >
                     <img
                       src={mediaElement.src}
                       className="h-full max-h-[510px] object-cover"
@@ -235,7 +270,11 @@ export const Tweet = ({
             {tweet.mediaElements.slice(0, 1).map((mediaElement, index) => (
               <Fragment key={index}>
                 {mediaElement.type === "photo" && (
-                  <a href={"https://x.com" + mediaElement.url} target="_blank">
+                  <a
+                    href={"https://x.com" + mediaElement.url}
+                    target="_blank"
+                    onClick={ignoreClick}
+                  >
                     <img
                       src={mediaElement.src}
                       className="h-full max-h-[510px] object-cover"
@@ -244,6 +283,7 @@ export const Tweet = ({
                 )}
                 {mediaElement.type === "video" && (
                   <a
+                    onClick={ignoreClick}
                     href={
                       "https://x.com/" +
                       tweet.handle +
@@ -277,6 +317,7 @@ export const Tweet = ({
                       <a
                         href={"https://x.com" + mediaElement.url}
                         target="_blank"
+                        onClick={ignoreClick}
                       >
                         <img
                           src={mediaElement.src}
@@ -292,6 +333,7 @@ export const Tweet = ({
                           "/status/" +
                           tweet.tweetId
                         }
+                        onClick={ignoreClick}
                         target="_blank"
                         className="relative block"
                       >
@@ -313,7 +355,15 @@ export const Tweet = ({
           </div>
         )}
         {tweet.quoteTweet && (
-          <div className="mt-2 rounded-xl border transition hover:cursor-pointer hover:bg-primary/[0.04]">
+          <div
+            className="mt-2 rounded-xl border transition hover:cursor-pointer hover:bg-primary/[0.04]"
+            onClick={() =>
+              window.open(
+                "https://x.com/" + tweet.handle + "/status/" + tweet.tweetId,
+                "_blank",
+              )
+            }
+          >
             <div className="whitespace-pre-wrap p-4">
               <div className="flex w-full items-center text-muted">
                 <img
@@ -324,6 +374,7 @@ export const Tweet = ({
                   href={"https://x.com/" + tweet.quoteTweet.handle}
                   className="group"
                   target="_blank"
+                  onClick={ignoreClick}
                 >
                   <span className="font-bold text-primary group-hover:underline">
                     {tweet.quoteTweet.displayName}
@@ -333,25 +384,18 @@ export const Tweet = ({
                   ))}
                 </a>
                 <a
-                  href={
-                    "https://x.com/" +
-                    tweet.quoteTweet.handle +
-                    "/status/" +
-                    tweet.quoteTweet.tweetId
-                  }
+                  href={"https://x.com/" + tweet.quoteTweet.handle}
                   target="_blank"
+                  onClick={ignoreClick}
                 >
                   <span className="ml-1">@{tweet.quoteTweet.handle}</span>
                 </a>
                 <span className="px-1">·</span>
                 <a
-                  href={
-                    tweet.quoteTweet.handle +
-                    "/status/" +
-                    tweet.quoteTweet.tweetId
-                  }
+                  href={tweet.handle + "/status/" + tweet.tweetId}
                   className="hover:underline"
                   target="_blank"
+                  onClick={ignoreClick}
                 >
                   {formatCompactTimeAgo(new Date(tweet.quoteTweet.timestamp))}
                 </a>
@@ -365,10 +409,11 @@ export const Tweet = ({
                     target="_blank"
                     href={
                       "https://x.com/" +
-                      tweet.quoteTweet.handle +
+                      tweet.handle +
                       "/status/" +
-                      tweet.quoteTweet.tweetId
+                      tweet.tweetId
                     }
+                    onClick={ignoreClick}
                   >
                     Show more
                   </a>
@@ -382,7 +427,11 @@ export const Tweet = ({
                 .map((mediaElement, index) => (
                   <Fragment key={index}>
                     {mediaElement.type === "photo" && (
-                      <a href={mediaElement.url} target="_blank">
+                      <a
+                        href={mediaElement.url}
+                        target="_blank"
+                        onClick={ignoreClick}
+                      >
                         <img
                           src={mediaElement.src}
                           className="h-full max-h-[510px] object-cover"
@@ -394,6 +443,7 @@ export const Tweet = ({
                         href={tweet.handle + "/status/" + tweet.tweetId}
                         target="_blank"
                         className="relative block"
+                        onClick={ignoreClick}
                       >
                         <div className="absolute inset-0 flex items-center justify-center">
                           <div className="flex size-14 items-center justify-center rounded-full bg-secondary/50">
