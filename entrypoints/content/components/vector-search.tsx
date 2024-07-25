@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { GearIcon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@uidotdev/usehooks";
+import { TextIcon, ZapIcon } from "lucide-react";
 import invariant from "tiny-invariant";
 
 import { cn } from "@acme/ui";
@@ -11,7 +12,11 @@ import { Input } from "@acme/ui/input";
 import { NonIdealState } from "@acme/ui/shared/non-ideal-state";
 
 import { useStorage } from "../../../hooks/useStorage";
-import { popupStateItem, settingsItem } from "../../../utils/storage";
+import {
+  countItem,
+  popupStateItem,
+  settingsItem,
+} from "../../../utils/storage";
 import { getTweetsRepo } from "../../../utils/tweets-repo";
 import SettingsDialog from "./settings-dialog";
 import { Tweet } from "./tweet";
@@ -77,6 +82,20 @@ export const VectorSearch = ({
     queryFn: () => tweetsRepo.getMeta(),
   });
 
+  const [count, setCount] = useStorage("count", countItem, true);
+
+  useEffect(() => {
+    if (meta.data?.tweetsWithContent) {
+      void setCount(meta.data.tweetsWithContent);
+    }
+  }, [meta.data?.tweetsWithContent]);
+
+  const enableSearch = Boolean(
+    searchQuery &&
+      opened &&
+      settings.data?.openaiApiKey &&
+      settings.data.openaiEmbeddingModel,
+  );
   const search = useQuery({
     queryKey,
     queryFn: async () => {
@@ -90,13 +109,12 @@ export const VectorSearch = ({
       });
     },
 
-    enabled: Boolean(
-      searchQuery &&
-        opened &&
-        settings.data?.openaiApiKey &&
-        settings.data.openaiEmbeddingModel,
-    ),
+    enabled: enableSearch,
   });
+
+  const shouldShowSpinner = Boolean(
+    search.isFetching || (searchQuery && false),
+  );
 
   return (
     <>
@@ -181,7 +199,7 @@ export const VectorSearch = ({
             <div>
               {meta.isLoading
                 ? "Loading post counts..."
-                : meta.data?.tweetsWithContent.toLocaleString() +
+                : count.data?.toLocaleString() +
                   " posts indexed" +
                   (settings.data?.openaiEmbeddingModel
                     ? " (" + settings.data.openaiEmbeddingModel + ")"
@@ -190,7 +208,7 @@ export const VectorSearch = ({
           </div>
         </div>
         <div id="wrapper" className="z-10 w-full">
-          {search.isFetching && (
+          {shouldShowSpinner && (
             <div className="flex justify-center py-16">
               <div className="size-[26px] animate-spin duration-700">
                 <svg className="h-full w-full" viewBox="0 0 32 32">
@@ -281,6 +299,28 @@ export const VectorSearch = ({
                 icon={MagnifyingGlassIcon}
                 title={"No results found."}
                 description={`(searched ${meta.data?.tweetsWithContent} posts)`}
+              />
+            )}
+
+          {!search.isFetching &&
+            !searchQuery &&
+            settings.data?.openaiApiKey && (
+              <NonIdealState
+                icon={MagnifyingGlassIcon}
+                title={"Ready to explore?"}
+                description={`Enter a query to search across ${count.data} tweets.`}
+                action={
+                  <div className="flex justify-center space-x-4">
+                    <div className="flex items-center space-x-1">
+                      <TextIcon className="size-5" />
+                      <div>{settings.data.openaiEmbeddingModel} model</div>
+                    </div>
+                    <div className="flex items-center space-x-1">
+                      <ZapIcon className="size-5" />
+                      <div>Fast Vector Search</div>
+                    </div>
+                  </div>
+                }
               />
             )}
           <div

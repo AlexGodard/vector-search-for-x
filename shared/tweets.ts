@@ -6,6 +6,7 @@ const mediaElementSchema = z.object({
   src: z.string().url(),
   index: z.number(),
   type: z.enum(["photo", "video"]),
+  caption: z.string().optional(),
 });
 export const tweetSchema = z
   .object({
@@ -65,12 +66,15 @@ export const tweetSchema = z
     companyImage: z.string().url().optional(),
     embeddedLink: z
       .object({
+        size: z.enum(["small", "large"]),
         href: z.string().optional(),
         thumbnail: z.string().url().optional(),
         caption: z.string().optional(),
+        captionRaw: z.string().optional(),
         domain: z.string().optional(),
         title: z.string().optional(),
         description: z.string().optional(),
+        isVideo: z.boolean(),
       })
       .optional(),
     "text-embedding-3-small": z.array(z.number()).optional(),

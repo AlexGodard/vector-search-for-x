@@ -37,7 +37,7 @@ import {
 } from "@acme/ui/select";
 
 import { useStorage } from "../../../hooks/useStorage";
-import { settingsItem } from "../../../utils/storage";
+import { countItem, settingsItem } from "../../../utils/storage";
 import { getTweetsRepo } from "../../../utils/tweets-repo";
 import RecreateEmbeddings from "./recreate-embeddings";
 
@@ -384,6 +384,7 @@ const SettingsDialog = ({
                         className="h-auto p-0 text-[rgb(29,155,240)]"
                         onClick={() => {
                           resetBrowsingHistory.mutate();
+                          void countItem.setValue(0);
                           setShowAreYouSure(false);
                         }}
                       >

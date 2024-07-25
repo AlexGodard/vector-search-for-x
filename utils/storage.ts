@@ -30,3 +30,7 @@ export const popupStateItem = storage.defineItem<{
     nameFilter: undefined,
   },
 });
+
+export const countItem = storage.defineItem<number>("local:count", {
+  defaultValue: 0,
+});

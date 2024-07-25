@@ -10,6 +10,60 @@ import type { TweetsRepo } from "../utils/tweets-repo";
 import { getTweetsRepo } from "../utils/tweets-repo";
 import { sentry } from "./lib/sentry";
 
+function waitForProgressBarToDisappear(tweetElement: Element) {
+  return new Promise<void>((resolve) => {
+    const progressBar = tweetElement.querySelector('div[role="progressbar"]');
+
+    // If the progress bar doesn't exist, resolve immediately
+    if (!progressBar) {
+      resolve();
+      return;
+    }
+
+    const observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (
+          mutation.type === "childList" &&
+          !tweetElement.contains(progressBar)
+        ) {
+          observer.disconnect();
+          resolve();
+          return;
+        }
+      }
+    });
+
+    observer.observe(tweetElement, { childList: true, subtree: true });
+  });
+}
+
+function removeAllClasses(element?: Element | null) {
+  if (!element) {
+    return undefined;
+  }
+  // Create a deep clone of the element
+  const clonedElement = element.cloneNode(true) as HTMLElement;
+
+  // Recursive function to remove classes
+  function removeClasses(el: HTMLElement): void {
+    // Remove classes from the current element
+    el.removeAttribute("class");
+
+    // Recursively remove classes from child elements
+    const children = el.children;
+    for (const child of children) {
+      if (child instanceof HTMLElement) {
+        removeClasses(child);
+      }
+    }
+  }
+
+  // Apply the class removal to the cloned element
+  removeClasses(clonedElement);
+
+  return clonedElement;
+}
+
 const parseTweetElement = async (tweetElement: Element) => {
   const regex = new RegExp("UserAvatar-Container-.*");
   const allElements = Array.from(
@@ -19,7 +73,7 @@ const parseTweetElement = async (tweetElement: Element) => {
     regex.test(el.getAttribute("data-testid") ?? ""),
   );
   if (matchedElement) {
-    await waitForElementInsideParent(matchedElement, "img");
+    await waitForElementInsideParent(matchedElement, "img", 1201);
   }
   const avatars = tweetElement.querySelectorAll(
     '[data-testid="Tweet-User-Avatar"]',
@@ -31,7 +85,7 @@ const parseTweetElement = async (tweetElement: Element) => {
     Array.from(clone.querySelectorAll('[data-testid="Tweet-User-Avatar"]'))
       .at(1)
       ?.closest('div[tabindex="0"][role="link"]')
-      ?.parentElement?.parentElement?.remove();
+      ?.parentElement?.remove();
     return clone;
   };
   const mainTweet = quotedTweet ? getMainTweet(tweetElement) : tweetElement;
@@ -42,8 +96,8 @@ const parseTweetElement = async (tweetElement: Element) => {
     .querySelector('[data-testid="User-Name"] a')
     ?.getAttribute("href")
     ?.replace("/", "");
-  const displayNameRaw = mainTweet.querySelector(
-    '[data-testid="User-Name"] > div',
+  const displayNameRaw = removeAllClasses(
+    mainTweet.querySelector('[data-testid="User-Name"] > div'),
   )?.outerHTML;
   const displayName = mainTweet.querySelector(
     '[data-testid="User-Name"] div[dir="ltr"]',
@@ -52,8 +106,8 @@ const parseTweetElement = async (tweetElement: Element) => {
   const content = mainTweet.querySelector(
     '[data-testid="tweetText"]',
   )?.textContent;
-  const contentRaw = mainTweet.querySelector(
-    '[data-testid="tweetText"]',
+  const contentRaw = removeAllClasses(
+    mainTweet.querySelector('[data-testid="tweetText"]'),
   )?.innerHTML;
   const interactionsElement = mainTweet
     .querySelector('[data-testid="reply"]')
@@ -140,8 +194,6 @@ const parseTweetElement = async (tweetElement: Element) => {
       ?.replace("/", "");
   }
 
-  // await new Promise((resolve) => setTimeout(resolve, 1000))
-
   const tweetPhotosElements = mainTweet.querySelectorAll(
     '[data-testid="tweetPhoto"]',
   );
@@ -157,10 +209,26 @@ const parseTweetElement = async (tweetElement: Element) => {
     if (video) {
       const videoThumbnail = video.getAttribute("poster");
 
+      // console.time("Waiting for caption");
+      await waitForElementInsideParent(
+        tweetPhotoElement,
+        "[data-testid=videoComponent] div[dir] span",
+        100000,
+      );
+      // console.timeEnd("Waiting for caption");
+
       mediaElements.push({
         src: videoThumbnail,
         index,
         type: "video",
+        caption: Array.from(
+          tweetPhotoElement.querySelectorAll(
+            "[data-testid=videoComponent] div[dir]",
+          ),
+        )
+          .map((el) => el.textContent)
+          .filter(Boolean)
+          .join(" - "),
       });
     } else if (img) {
       const imageUrl = img.closest("a")?.getAttribute("href");
@@ -206,15 +274,15 @@ const parseTweetElement = async (tweetElement: Element) => {
     const displayName = quotedTweet.querySelector(
       '[data-testid="User-Name"] div[dir="ltr"]',
     )?.textContent;
-    const displayNameRaw = quotedTweet.querySelector(
-      '[data-testid="User-Name"] div',
+    const displayNameRaw = removeAllClasses(
+      quotedTweet.querySelector('[data-testid="User-Name"] div'),
     )?.outerHTML;
     const timestamp = quotedTweet.querySelector("time")?.dateTime;
-    const content = quotedTweet.querySelector(
+    const quoteContent = quotedTweet.querySelector(
       '[data-testid="tweetText"]',
     )?.textContent;
-    const contentRaw = quotedTweet.querySelector(
-      '[data-testid="tweetText"]',
+    const quoteContentRaw = removeAllClasses(
+      quotedTweet.querySelector('[data-testid="tweetText"]'),
     )?.innerHTML;
     const verified = Boolean(
       quotedTweet.querySelector('[data-testid="icon-verified"]'),
@@ -236,12 +304,14 @@ const parseTweetElement = async (tweetElement: Element) => {
     for (const [index, tweetPhotoElement] of Array.from(
       quotedTweetPhotosElements,
     ).entries()) {
-      const mediaElement = await Promise.race([
-        waitForElementInsideParent(tweetPhotoElement, "img"),
-        waitForElementInsideParent(tweetPhotoElement, "video"),
-      ]);
+      const mediaElement = await waitForElementInsideParent(
+        tweetPhotoElement,
+        "img",
+        4000,
+      ).catch(noop);
+      const video = tweetPhotoElement.querySelector("video");
 
-      if (mediaElement.tagName === "IMG") {
+      if (!video && mediaElement) {
         const imageUrl = mediaElement.closest("a")?.getAttribute("href");
         const imageSrc = mediaElement.getAttribute("src");
         const imageAltText = mediaElement.getAttribute("alt");
@@ -253,13 +323,19 @@ const parseTweetElement = async (tweetElement: Element) => {
           type: "photo",
         });
       }
-      if (mediaElement.tagName === "VIDEO") {
-        const videoThumbnail = mediaElement.getAttribute("poster");
+      if (video) {
+        const el = await waitForElementInsideParent(
+          tweetPhotoElement,
+          "[data-testid=videoComponent] div[dir] span",
+          100000,
+        );
+        const videoThumbnail = video.getAttribute("poster");
 
         quoteTweetMediaElements.push({
-          thumbnail: videoThumbnail,
+          src: videoThumbnail,
           index,
           type: "video",
+          caption: el.textContent,
         });
       }
     }
@@ -279,8 +355,8 @@ const parseTweetElement = async (tweetElement: Element) => {
       displayNameRaw,
       displayName,
       timestamp,
-      content,
-      contentRaw,
+      content: quoteContent,
+      contentRaw: quoteContentRaw,
       mediaElements: quoteTweetMediaElements,
       verified,
       silverVerified,
@@ -289,6 +365,11 @@ const parseTweetElement = async (tweetElement: Element) => {
         quotedTweet.querySelector('[data-testid="tweet-text-show-more-link"]'),
       ),
     };
+  }
+
+  const progressBar = tweetElement.querySelector('div[role="progressbar"]');
+  if (progressBar) {
+    await waitForProgressBarToDisappear(tweetElement);
   }
 
   const cardWrapper = tweetElement.querySelector(
@@ -302,7 +383,9 @@ const parseTweetElement = async (tweetElement: Element) => {
     const largeMedia = cardWrapper.querySelector(
       '[data-testid="card.layoutLarge.media"]',
     );
-    const href = cardWrapper.querySelector("a")?.getAttribute("href");
+    const href = cardWrapper.parentElement
+      ?.querySelector("a")
+      ?.getAttribute("href");
     if (smallMedia) {
       const thumbnailEl = await waitForElementInsideParent(
         cardWrapper,
@@ -320,37 +403,55 @@ const parseTweetElement = async (tweetElement: Element) => {
       const title = meta[2]?.textContent;
       const description = meta[4]?.textContent;
       embeddedLink = {
+        size: "small",
         href,
         thumbnail,
         domain,
         title,
         description,
-        type: "embed",
+        isVideo: false,
       };
     } else if (largeMedia) {
-      await waitForElementInsideParent(cardWrapper, "img").catch((error) => {
+      await waitForElementInsideParent(
+        cardWrapper,
+        "img[draggable=true]",
+      ).catch((error) => {
         sentry.captureException(
-          new Error("Error waiting for (not) small media thumbnails", {
+          new Error("Error waiting for large media thumbnails", {
             cause: error,
           }),
         );
       });
       const thumbnail =
-        cardWrapper.querySelector("img")?.getAttribute("src") ??
+        cardWrapper
+          .querySelector('img[draggable="true"]')
+          ?.getAttribute("src") ??
         cardWrapper.querySelector("video")?.getAttribute("poster");
-      const caption = Array.from(cardWrapper.querySelectorAll("a div[dir]"))
-        .map((el) => el.textContent)
-        .join(" - ");
+      const isVideo = Boolean(
+        cardWrapper.querySelector("[data-testid='videoPlayer']"),
+      );
+      const caption = isVideo
+        ? Array.from(
+            cardWrapper.querySelectorAll(
+              "[data-testid=videoComponent] div[dir]",
+            ),
+          ).at(-1)
+        : cardWrapper.querySelector("a div[dir]");
+      invariant(caption, "Caption is required");
 
       embeddedLink = {
+        size: "large",
         href,
         thumbnail,
-        caption,
+        caption: caption.textContent,
+        captionRaw: removeAllClasses(caption)?.outerHTML,
+        domain: cardWrapper.nextElementSibling?.textContent?.split(" ").at(-1),
+        isVideo: isVideo,
       };
     }
   }
 
-  const href = tweetElement
+  const href = mainTweet
     .querySelector("a > time")
     ?.parentElement?.getAttribute("href");
   const tweetId = href?.split("/").pop();
@@ -387,7 +488,7 @@ const parseTweetElement = async (tweetElement: Element) => {
       : undefined,
     socialContext: socialContextText,
     isLongTweet: Boolean(
-      tweetElement.querySelector('[data-testid="tweet-text-show-more-link"]'),
+      mainTweet.querySelector('[data-testid="tweet-text-show-more-link"]'),
     ),
     quoteTweet,
     companyImage,

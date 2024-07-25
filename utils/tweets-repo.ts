@@ -9,7 +9,7 @@ import { z } from "zod";
 
 import type { Settings } from "../shared/settings";
 import type { Tweet } from "../shared/tweets";
-import { settingsItem } from "./storage";
+import { countItem, settingsItem } from "./storage";
 
 export interface SearchOptions {
   q: string;
@@ -80,6 +80,7 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
           await (await db).put("tweets", tweet);
           //console.log("New tweet without embedding model set");
         }
+        await countItem.setValue((await countItem.getValue()) + 1);
       }
 
       if (existingTweet) {
@@ -211,7 +212,7 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
               pageContent: tweet.content,
               metadata: {
                 tweetId: tweet.tweetId,
-                hasMedia: tweet.mediaElements.length > 0,
+                hasMedia: tweet.mediaElements.length > 0 || tweet.embeddedLink,
                 handle: tweet.handle,
                 displayName: tweet.displayName,
               },

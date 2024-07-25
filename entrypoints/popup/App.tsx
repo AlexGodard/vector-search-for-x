@@ -29,6 +29,8 @@ function App() {
     setActualSearchQuery(debouncedSearchQuery);
   }, [debouncedSearchQuery]);
 
+  console.log(actualSearchQuery);
+
   return (
     <ErrorBoundary
       FallbackComponent={Fallback}
@@ -64,7 +66,7 @@ function App() {
               saveStateInBrowser
               tuckAwayFilters
               opened={true}
-              searchQuery={actualSearchQuery}
+              searchQuery={actualSearchQuery ?? searchQuery}
               onSearchQueryChange={setSearchQuery}
             />
           </div>

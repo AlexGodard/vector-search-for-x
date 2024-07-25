@@ -28,9 +28,13 @@ export const waitForElementInsideParent = (
       observer.disconnect();
       reject(
         new Error(
-          "Suitable element did not appear within expected time: " +
+          "Suitable element did not appear within expected time (timeout: " +
+            timeout +
+            "): " +
             selector +
             " in " +
+            parentElement.textContent +
+            "\n" +
             parentElement.outerHTML,
         ),
       );

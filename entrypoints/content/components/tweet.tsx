@@ -52,6 +52,7 @@ export const Tweet = ({
                   "fill-[#FFD600]": tweetData.goldVerified,
                   "dark:fill-[rgba(231,233,234,1.00)]": tweetData.isProtected,
                 },
+                domNode.tagName === "svg" ? "h-[18.75px]" : "h-[14px]",
               ),
             });
             targetArray.push(clonedElement);
@@ -102,7 +103,7 @@ export const Tweet = ({
                       return (
                         <img
                           {...imgProps}
-                          className="mx-[0.075rem] inline-block size-[1.2rem] align-[-20%]"
+                          className="mx-[0.075rem] inline-block size-[18px] align-[-20%]"
                         />
                       );
                     }
@@ -119,7 +120,7 @@ export const Tweet = ({
           return (
             <img
               {...props}
-              className="mx-[0.075rem] inline-block size-[1.2rem] align-[-20%]"
+              className="mx-[0.075rem] inline-block size-[18px] align-[-20%]"
             />
           );
         }
@@ -139,6 +140,68 @@ export const Tweet = ({
 
   const ignoreClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.stopPropagation();
+  };
+  const renderMediaElement = (
+    mediaElement: TweetType["mediaElements"][0],
+    quote: boolean,
+    numElements: number,
+  ) => {
+    const className = cn(
+      "h-full object-cover",
+      quote && numElements > 1
+        ? "max-h-[290px] w-full"
+        : "max-h-[510px] mx-auto",
+    );
+    if (mediaElement.type === "photo") {
+      return (
+        <a
+          href={"https://x.com" + mediaElement.url}
+          target="_blank"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <img src={mediaElement.src} className={className} />
+        </a>
+      );
+    }
+    return (
+      <a
+        href={mediaElement.url}
+        target="_blank"
+        className="relative block bg-black"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="flex size-14 items-center justify-center rounded-full bg-secondary/50">
+            <PlayIcon className="h-[32px] w-[32px] text-primary" />
+          </div>
+        </div>
+        <img src={mediaElement.src} className={className} />
+        <div className="absolute bottom-[12px] left-[12px] right-[12px]">
+          <span className="inline-block h-[20px] whitespace-nowrap break-words rounded bg-black/70 px-1.5 text-[13px]">
+            {mediaElement.caption}
+          </span>
+        </div>
+      </a>
+    );
+  };
+  const renderQuoteTweetMedia = (mediaElements: TweetType["mediaElements"]) => {
+    if (mediaElements.length === 0) return null;
+
+    const gridClassName = cn("grid gap-0.5 overflow-hidden ", {
+      "grid-cols-1 max-h-[510px]": mediaElements.length === 1,
+      "grid-cols-2 max-h-[290px]": mediaElements.length === 2,
+      "grid-cols-2 grid-rows-2 max-h-[290px]": mediaElements.length >= 3,
+    });
+
+    return (
+      <div className={gridClassName}>
+        {mediaElements.map((mediaElement, index) => (
+          <Fragment key={index}>
+            {renderMediaElement(mediaElement, true, mediaElements.length)}
+          </Fragment>
+        ))}
+      </div>
+    );
   };
   return (
     <div
@@ -186,7 +249,7 @@ export const Tweet = ({
           </a>
           <span className="px-1">·</span>
           <a
-            href={tweet.handle + "/status/" + tweet.tweetId}
+            href={"https://x.com/" + tweet.handle + "/status/" + tweet.tweetId}
             target="_blank"
             className="hover:underline"
             onClick={ignoreClick}
@@ -202,7 +265,7 @@ export const Tweet = ({
             </>
           )}
         </div>
-        <div className="inline whitespace-pre-wrap font-normal [&>div]:inline-flex">
+        <div className="inline whitespace-pre-wrap font-normal [&>div]:inline-flex [&>div]:leading-3">
           {parse(tweet.contentRaw, contentOptions)}
           {tweet.isLongTweet && (
             <a
@@ -222,7 +285,7 @@ export const Tweet = ({
             className={cn(
               "mt-[12px] w-fit overflow-hidden rounded-[16px] border",
               {
-                "grid grid-cols-2": tweet.mediaElements.length === 2,
+                "grid grid-cols-2 gap-0.5": tweet.mediaElements.length === 2,
               },
             )}
           >
@@ -236,7 +299,7 @@ export const Tweet = ({
                   >
                     <img
                       src={mediaElement.src}
-                      className="h-full max-h-[510px] object-cover"
+                      className="h-full max-h-[510px] w-full object-cover"
                     />
                   </a>
                 )}
@@ -260,108 +323,70 @@ export const Tweet = ({
                       src={mediaElement.src}
                       className="h-full max-h-[510px] object-cover"
                     />
+                    {mediaElement.caption && (
+                      <div className="absolute bottom-[12px] left-[12px] right-[12px] h-[20px]">
+                        <span className="inline-block break-words rounded bg-black/70 px-1.5 text-[13px]">
+                          {parse(mediaElement.caption, contentOptions)}
+                        </span>
+                      </div>
+                    )}
                   </a>
                 )}
               </Fragment>
             ))}
           </div>
         )}
-        {tweet.mediaElements.length > 2 && (
-          <div
-            className={
-              "mt-[12px] grid max-h-[320px] w-fit grid-cols-2 overflow-hidden rounded-[16px] border"
-            }
-          >
-            {tweet.mediaElements.slice(0, 1).map((mediaElement, index) => (
-              <Fragment key={index}>
-                {mediaElement.type === "photo" && (
-                  <a
-                    href={"https://x.com" + mediaElement.url}
-                    target="_blank"
-                    onClick={ignoreClick}
-                  >
-                    <img
-                      src={mediaElement.src}
-                      className="h-full max-h-[510px] object-cover"
-                    />
-                  </a>
-                )}
-                {mediaElement.type === "video" && (
-                  <a
-                    onClick={ignoreClick}
-                    href={
-                      "https://x.com/" +
-                      tweet.handle +
-                      "/status/" +
-                      tweet.tweetId
-                    }
-                    target="_blank"
-                    className="relative block"
-                  >
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="flex size-14 items-center justify-center rounded-full bg-secondary/50">
-                        <PlayIcon className="h-[32px] w-[32px] text-primary" />
-                      </div>
-                    </div>
-                    <img
-                      src={mediaElement.src}
-                      className="h-full max-h-[510px] object-cover"
-                    />
-                  </a>
-                )}
-              </Fragment>
-            ))}
-            <div className="flex flex-grow basis-0 flex-col">
-              {tweet.mediaElements.slice(-2).map((mediaElement, index) => {
-                return (
-                  <div
-                    className="relative max-h-[255px] grow basis-0"
-                    key={index}
-                  >
-                    {mediaElement.type === "photo" && (
-                      <a
-                        href={"https://x.com" + mediaElement.url}
-                        target="_blank"
-                        onClick={ignoreClick}
-                      >
-                        <img
-                          src={mediaElement.src}
-                          className="h-full max-h-[510px] object-cover"
-                        />
-                      </a>
-                    )}
-                    {mediaElement.type === "video" && (
-                      <a
-                        href={
-                          "https://x.com/" +
-                          tweet.handle +
-                          "/status/" +
-                          tweet.tweetId
-                        }
-                        onClick={ignoreClick}
-                        target="_blank"
-                        className="relative block"
-                      >
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="flex size-14 items-center justify-center rounded-full bg-secondary/50">
-                            <PlayIcon className="h-[32px] w-[32px] text-primary" />
-                          </div>
-                        </div>
-                        <img
-                          src={mediaElement.src}
-                          className="h-full max-h-[510px] object-cover"
-                        />
-                      </a>
-                    )}
-                  </div>
-                );
-              })}
+        {tweet.mediaElements.length === 3 && (
+          <div className="mt-[12px] grid w-fit grid-cols-2 gap-0.5 overflow-hidden rounded-[16px] border">
+            <div className="col-span-1 row-span-2">
+              {/* eslint-disable-next-line @typescript-eslint/no-non-null-assertion */}
+              {renderMediaElement(tweet.mediaElements[0]!, false, 3)}
+            </div>
+            <div className="col-span-1 row-span-1">
+              {/* eslint-disable-next-line @typescript-eslint/no-non-null-assertion */}
+              {renderMediaElement(tweet.mediaElements[1]!, false, 4)}
+            </div>
+            <div className="col-span-1 row-span-1">
+              {/* eslint-disable-next-line @typescript-eslint/no-non-null-assertion */}
+              {renderMediaElement(tweet.mediaElements[2]!, false, 5)}
             </div>
           </div>
         )}
+        {tweet.mediaElements.length > 3 && (
+          <div className="mt-[12px] grid max-h-[320px] w-fit grid-cols-2 gap-0.5 overflow-hidden rounded-[16px] border">
+            <div className="flex flex-grow basis-0 flex-col space-y-0.5">
+              {tweet.mediaElements
+                .filter((_, index) => index % 2 === 0)
+                .slice(0, 2)
+                .map((mediaElement, index) => (
+                  <Fragment key={index}>
+                    {renderMediaElement(
+                      mediaElement,
+                      false,
+                      tweet.mediaElements.length,
+                    )}
+                  </Fragment>
+                ))}
+            </div>
+            <div className="flex flex-grow basis-0 flex-col space-y-0.5">
+              {tweet.mediaElements
+                .filter((_, index) => index % 2 === 1)
+                .slice(0, 2)
+                .map((mediaElement, index) => (
+                  <Fragment key={index}>
+                    {renderMediaElement(
+                      mediaElement,
+                      false,
+                      tweet.mediaElements.length,
+                    )}
+                  </Fragment>
+                ))}
+            </div>
+          </div>
+        )}{" "}
         {tweet.quoteTweet && (
           <div
-            className="mt-2 rounded-xl border transition hover:cursor-pointer hover:bg-primary/[0.04]"
+            className="mt-[12px] overflow-hidden rounded-2xl border transition hover:cursor-pointer hover:bg-primary/[0.04]"
             onClick={() =>
               window.open(
                 "https://x.com/" + tweet.handle + "/status/" + tweet.tweetId,
@@ -377,11 +402,11 @@ export const Tweet = ({
                 />
                 <a
                   href={"https://x.com/" + tweet.quoteTweet.handle}
-                  className="group"
+                  className="group overflow-x-clip whitespace-nowrap"
                   target="_blank"
                   onClick={ignoreClick}
                 >
-                  <span className="font-bold text-primary group-hover:underline">
+                  <span className="break-words font-bold text-primary group-hover:underline">
                     {tweet.quoteTweet.displayName}
                   </span>
                   {svgElementsQuoteTweet.map((svgElement, index) => (
@@ -397,7 +422,9 @@ export const Tweet = ({
                 </a>
                 <span className="px-1">·</span>
                 <a
-                  href={tweet.handle + "/status/" + tweet.tweetId}
+                  href={
+                    "https://x.com/" + tweet.handle + "/status/" + tweet.tweetId
+                  }
                   className="hover:underline"
                   target="_blank"
                   onClick={ignoreClick}
@@ -425,44 +452,102 @@ export const Tweet = ({
                 )}
               </div>
             </div>
-            <div className="overflow-hidden">
-              {" "}
-              {tweet.quoteTweet.mediaElements
-                .slice(0, 1)
-                .map((mediaElement, index) => (
-                  <Fragment key={index}>
-                    {mediaElement.type === "photo" && (
-                      <a
-                        href={mediaElement.url}
-                        target="_blank"
-                        onClick={ignoreClick}
-                      >
-                        <img
-                          src={mediaElement.src}
-                          className="h-full max-h-[510px] object-cover"
-                        />
-                      </a>
-                    )}
-                    {mediaElement.type === "video" && (
-                      <a
-                        href={tweet.handle + "/status/" + tweet.tweetId}
-                        target="_blank"
-                        className="relative block"
-                        onClick={ignoreClick}
-                      >
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="flex size-14 items-center justify-center rounded-full bg-secondary/50">
-                            <PlayIcon className="h-[32px] w-[32px] text-primary" />
-                          </div>
-                        </div>
-                        <img
-                          src={mediaElement.src}
-                          className="h-full max-h-[510px] object-cover"
-                        />
-                      </a>
-                    )}
-                  </Fragment>
-                ))}
+            {renderQuoteTweetMedia(tweet.quoteTweet.mediaElements)}
+          </div>
+        )}
+        {tweet.embeddedLink && tweet.embeddedLink.size === "large" && (
+          <>
+            <a
+              href={tweet.embeddedLink.href}
+              target="_blank"
+              onClick={ignoreClick}
+              className="relative mt-[12px] block overflow-hidden rounded-2xl border"
+            >
+              {tweet.embeddedLink.captionRaw && (
+                <div className="absolute bottom-[12px] left-[12px] right-[12px]">
+                  <span className="inline-block h-[20px] whitespace-nowrap break-words rounded bg-black/70 px-1.5 text-[13px]">
+                    {parse(tweet.embeddedLink.captionRaw, contentOptions)}
+                  </span>
+                </div>
+              )}
+              <img
+                src={tweet.embeddedLink.thumbnail}
+                className="h-full max-h-[510px] object-cover"
+              />
+              {tweet.embeddedLink.isVideo && (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="flex size-14 items-center justify-center rounded-full bg-secondary/50">
+                    <PlayIcon className="h-[32px] w-[32px] text-primary" />
+                  </div>
+                </div>
+              )}
+            </a>
+            <a
+              className="text-sm text-muted hover:cursor-pointer hover:underline"
+              href={tweet.embeddedLink.href}
+              target="_blank"
+              onClick={ignoreClick}
+            >
+              From {tweet.embeddedLink.domain}
+            </a>
+          </>
+        )}
+        {tweet.embeddedLink && tweet.embeddedLink.size === "small" && (
+          <div
+            data-testid="card.wrapper"
+            className="mt-[12px] flex divide-x overflow-hidden rounded-2xl border transition"
+          >
+            <div
+              data-testid="card.layoutSmall.media"
+              className="h-[129px] w-[129px] shrink-0"
+            >
+              <a
+                href={tweet.embeddedLink.href}
+                rel="noopener noreferrer nofollow"
+                target="_blank"
+                role="link"
+                tabIndex={-1}
+                className="overflow-hidden bg-blue-500 transition"
+              >
+                <div className="flex h-full w-full items-center justify-center bg-primary/10">
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    className="size-[30px] max-w-full fill-current text-muted"
+                  >
+                    <g>
+                      <path d="M1.998 5.5c0-1.38 1.119-2.5 2.5-2.5h15c1.381 0 2.5 1.12 2.5 2.5v13c0 1.38-1.119 2.5-2.5 2.5h-15c-1.381 0-2.5-1.12-2.5-2.5v-13zm2.5-.5c-.276 0-.5.22-.5.5v13c0 .28.224.5.5.5h15c.276 0 .5-.22.5-.5v-13c0-.28-.224-.5-.5-.5h-15zM6 7h6v6H6V7zm2 2v2h2V9H8zm10 0h-4V7h4v2zm0 4h-4v-2h4v2zm-.002 4h-12v-2h12v2z"></path>
+                    </g>
+                  </svg>
+                </div>
+              </a>
+            </div>
+            <div className="flex grow items-center transition hover:bg-primary/[0.02]">
+              <a
+                href={tweet.embeddedLink.href}
+                rel="noopener noreferrer nofollow"
+                target="_blank"
+                role="link"
+                className="transition"
+              >
+                <div
+                  className="grid grow gap-1 p-[12px]"
+                  data-testid="card.layoutSmall.detail"
+                >
+                  <div dir="auto" className="text-[15px] leading-5 text-muted">
+                    {tweet.embeddedLink.domain}
+                  </div>
+                  <div dir="auto" className="text-[15px] leading-5">
+                    {tweet.embeddedLink.title}
+                  </div>
+                  <div
+                    dir="auto"
+                    className="line-clamp-2 text-[15px] leading-5 text-muted"
+                  >
+                    {tweet.embeddedLink.description}
+                  </div>
+                </div>
+              </a>
             </div>
           </div>
         )}
