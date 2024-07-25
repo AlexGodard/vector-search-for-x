@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@uidotdev/usehooks";
 import { TextIcon, ZapIcon } from "lucide-react";
 import invariant from "tiny-invariant";
+import { browser } from "wxt/browser";
 
 import { cn } from "@acme/ui";
 import { Button } from "@acme/ui/button";
@@ -146,6 +147,19 @@ export const VectorSearch = ({
               onClick={() => setIsSettingsOpen(true)}
             >
               Settings
+            </Button>
+            <Button
+              onClick={() =>
+                browser.runtime.sendMessage({
+                  action: "syncData",
+                  type: "syncData",
+                  timestamp: Date.now(),
+                })
+              }
+              variant="link"
+              className="h-auto p-0 text-[rgb(29,155,240)]"
+            >
+              Sync
             </Button>
           </div>
           {showFilters && (
