@@ -9,6 +9,7 @@ export const settingsItemDefaultValue = {
   displayScores: true,
   maxNumberOfResults: 10,
   hideResultsUnder: 0.2,
+  cloudSyncEnabled: false,
 };
 
 export const settingsItem = storage.defineItem<Settings>("sync:settings", {
@@ -18,6 +19,10 @@ export const settingsItem = storage.defineItem<Settings>("sync:settings", {
 export const themeItem = storage.defineItem<Theme>("local:theme", {
   defaultValue: "rgb(255, 255, 255)",
 });
+
+export const lastSyncedAtItem = storage.defineItem<number | undefined>(
+  "local:lastSyncedAt",
+);
 
 export const popupStateItem = storage.defineItem<{
   contentFilter?: "has-media" | "text-only";

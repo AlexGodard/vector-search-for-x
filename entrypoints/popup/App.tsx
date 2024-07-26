@@ -29,8 +29,6 @@ function App() {
     setActualSearchQuery(debouncedSearchQuery);
   }, [debouncedSearchQuery]);
 
-  console.log(actualSearchQuery);
-
   return (
     <ErrorBoundary
       FallbackComponent={Fallback}

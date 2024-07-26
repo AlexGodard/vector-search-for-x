@@ -9,6 +9,7 @@ export const settingsSchema = z.object({
   maxNumberOfResults: z.number(),
   hideResultsUnder: z.number(),
   sendUsageStatistics: z.boolean(),
+  cloudSyncEnabled: z.boolean(),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

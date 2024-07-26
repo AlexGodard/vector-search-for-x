@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckIcon } from "@radix-ui/react-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { differenceInMinutes, formatDistanceToNow } from "date-fns";
 import { useForm, useWatch } from "react-hook-form";
 import invariant from "tiny-invariant";
 import { z } from "zod";
 
+import { useInterval } from "@acme/hooks";
 import { cn } from "@acme/ui";
 import { Button } from "@acme/ui/button";
 import { Checkbox } from "@acme/ui/checkbox";
@@ -37,6 +39,7 @@ import {
 } from "@acme/ui/select";
 
 import { useStorage } from "../../../hooks/useStorage";
+import { getDriveStorage } from "../../../utils/drive-storage";
 import { countItem, settingsItem } from "../../../utils/storage";
 import { getTweetsRepo } from "../../../utils/tweets-repo";
 import RecreateEmbeddings from "./recreate-embeddings";
@@ -54,6 +57,7 @@ const formSchema = z.object({
 });
 
 const tweetsRepo = getTweetsRepo();
+const driveStorage = getDriveStorage();
 
 const SettingsDialog = ({
   open,
@@ -72,20 +76,11 @@ const SettingsDialog = ({
     defaultValues: settings.data,
   });
 
-  const fetchTweetsWithoutEmbeddings = useQuery({
-    queryKey: ["fetch-tweets-without-embeddings"],
-    queryFn: () => tweetsRepo.getTweetsWithoutEmbeddings(),
-  });
-
   useEffect(() => {
     if (open) {
       form.reset(settings.data);
     }
   }, [open]);
-
-  useEffect(() => {
-    void fetchTweetsWithoutEmbeddings.refetch();
-  }, [open, pendingEmbeddingsModel]);
 
   const { data } = useQuery({
     queryKey: ["meta"],
@@ -136,6 +131,46 @@ const SettingsDialog = ({
       }
     }
   }, [validateApiKey.isFetching, validateApiKey.isSuccess]);
+
+  const meta = useQuery({
+    queryKey: ["meta"],
+    queryFn: () => tweetsRepo.getMeta(),
+  });
+
+  const sync = useMutation({
+    mutationKey: ["sync"],
+    mutationFn: async () => {
+      return driveStorage.sync();
+    },
+    onSuccess: async () => {
+      await meta.refetch();
+    },
+  });
+
+  useEffect(() => {
+    // Check lastSyncedAt and trigger sync if more than 5 minutes have passed
+    if (!sync.isPending && !meta.isPending && settings.data?.cloudSyncEnabled) {
+      if (meta.data?.lastSyncedAt) {
+        const minutesSinceLastSync = differenceInMinutes(
+          new Date(),
+          new Date(meta.data.lastSyncedAt),
+        );
+        if (minutesSinceLastSync >= 5) {
+          sync.mutate();
+        }
+      } else {
+        sync.mutate();
+      }
+    }
+  }, [meta.data?.lastSyncedAt]);
+
+  useInterval(
+    () => {
+      if (!settings.data?.cloudSyncEnabled) return;
+      sync.mutate();
+    },
+    1000 * 60 * 5,
+  );
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     await setSettings(values);
@@ -229,17 +264,16 @@ const SettingsDialog = ({
                                 | "text-embedding-3-small"
                                 | "text-embedding-3-large",
                             ) => {
-                              invariant(
-                                fetchTweetsWithoutEmbeddings.data,
-                                "Data is required",
-                              );
+                              invariant(meta.data, "Data is required");
+                              const missingEmbeddingsForNewModel =
+                                meta.data.count - meta.data[value];
                               if (
-                                fetchTweetsWithoutEmbeddings.data[value] > 0
+                                !settings.data?.cloudSyncEnabled &&
+                                missingEmbeddingsForNewModel === 0
                               ) {
-                                setPendingEmbeddingsModel(value);
-                                field.onChange(field.value);
-                              } else {
                                 field.onChange(value);
+                              } else {
+                                setPendingEmbeddingsModel(value);
                               }
                             }}
                             value={field.value}
@@ -263,10 +297,10 @@ const SettingsDialog = ({
                         <FormDescription>
                           Estimated cost so far: $
                           {(
-                            Number(data?.countWithSmallEmbeddings ?? 0) *
+                            Number(data?.["text-embedding-3-small"] ?? 0) *
                               50 *
                               2e-8 +
-                            Number(data?.countWithLargeEmbeddings ?? 0) *
+                            Number(data?.["text-embedding-3-large"] ?? 0) *
                               50 *
                               13e-8
                           ).toFixed(5)}
@@ -364,6 +398,51 @@ const SettingsDialog = ({
                     />
                   </div>
                 </div>
+                {meta.data && (
+                  <div className="text-xs text-muted-foreground">
+                    <span>
+                      Last cloud sync:{" "}
+                      {meta.data.lastSyncedAt &&
+                        settings.data?.cloudSyncEnabled &&
+                        formatDistanceToNow(meta.data.lastSyncedAt, {
+                          addSuffix: true,
+                        })}
+                      {!meta.data.lastSyncedAt &&
+                        settings.data?.cloudSyncEnabled &&
+                        "never"}
+                      {!settings.data?.cloudSyncEnabled && " disabled"} •{" "}
+                    </span>
+                    {settings.data?.cloudSyncEnabled && (
+                      <>
+                        <Button
+                          type="button"
+                          onClick={() => sync.mutate()}
+                          variant="link"
+                          className="h-auto p-0 text-xs text-[rgb(29,155,240)]"
+                          disabled={sync.isPending}
+                        >
+                          {sync.isPending ? "Syncing..." : "Sync Now"}
+                        </Button>{" "}
+                        •{" "}
+                      </>
+                    )}
+                    <Button
+                      type="button"
+                      onClick={async () => {
+                        void setSettings({
+                          cloudSyncEnabled: !settings.data?.cloudSyncEnabled,
+                        });
+                        if (!settings.data?.cloudSyncEnabled) {
+                          await sync.mutateAsync();
+                        }
+                      }}
+                      variant="link"
+                      className="h-auto p-0 text-xs text-[rgb(29,155,240)]"
+                    >
+                      {settings.data?.cloudSyncEnabled ? "Disable" : "Enable"}
+                    </Button>
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   {!showAreYouSure ? (

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { GearIcon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@uidotdev/usehooks";
+import { formatDistanceToNow } from "date-fns";
 import { TextIcon, ZapIcon } from "lucide-react";
+import theme from "tailwindcss/defaultTheme";
 import invariant from "tiny-invariant";
 import { browser } from "wxt/browser";
 
@@ -11,6 +13,8 @@ import { Button } from "@acme/ui/button";
 import { Checkbox } from "@acme/ui/checkbox";
 import { Input } from "@acme/ui/input";
 import { NonIdealState } from "@acme/ui/shared/non-ideal-state";
+import { Toaster } from "@acme/ui/sonner";
+import { ToasterReact } from "@acme/ui/sonner-react";
 
 import { useStorage } from "../../../hooks/useStorage";
 import {
@@ -20,6 +24,7 @@ import {
 } from "../../../utils/storage";
 import { getTweetsRepo } from "../../../utils/tweets-repo";
 import SettingsDialog from "./settings-dialog";
+import { useTheme } from "./theme-provider";
 import { Tweet } from "./tweet";
 
 const tweetsRepo = getTweetsRepo();
@@ -109,19 +114,24 @@ export const VectorSearch = ({
         settings: settings.data,
       });
     },
-
     enabled: enableSearch,
   });
-
   const shouldShowSpinner = Boolean(
     search.isFetching || (searchQuery && false),
   );
+
+  const { theme } = useTheme();
 
   return (
     <>
       <SettingsDialog
         open={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
+      />
+      <ToasterReact
+        richColors
+        closeButton
+        theme={theme === "rgb(255, 255, 255)" ? "light" : "dark"}
       />
       <div>
         <div
@@ -147,19 +157,6 @@ export const VectorSearch = ({
               onClick={() => setIsSettingsOpen(true)}
             >
               Settings
-            </Button>
-            <Button
-              onClick={() =>
-                browser.runtime.sendMessage({
-                  action: "syncData",
-                  type: "syncData",
-                  timestamp: Date.now(),
-                })
-              }
-              variant="link"
-              className="h-auto p-0 text-[rgb(29,155,240)]"
-            >
-              Sync
             </Button>
           </div>
           {showFilters && (
@@ -211,13 +208,10 @@ export const VectorSearch = ({
 
           <div className="px-2 pt-4 text-xs">
             <div>
-              {meta.isLoading
-                ? "Loading post counts..."
-                : count.data?.toLocaleString() +
-                  " posts indexed" +
-                  (settings.data?.openaiEmbeddingModel
-                    ? " (" + settings.data.openaiEmbeddingModel + ")"
-                    : "")}
+              {meta.isLoading && "Loading post counts..."}
+              {!meta.isLoading && meta.isSuccess && (
+                <span>{count.data?.toLocaleString() + " posts indexed"}</span>
+              )}
             </div>
           </div>
         </div>

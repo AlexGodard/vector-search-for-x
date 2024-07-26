@@ -9,7 +9,8 @@ import { z } from "zod";
 
 import type { Settings } from "../shared/settings";
 import type { Tweet } from "../shared/tweets";
-import { countItem, settingsItem } from "./storage";
+import { deleteAllTweetsFromCloud } from "./get-last-synced-at";
+import { countItem, lastSyncedAtItem, settingsItem } from "./storage";
 
 export interface SearchOptions {
   q: string;
@@ -29,15 +30,12 @@ export interface TweetsRepo {
   getOneOrThrow(id: Tweet["tweetId"]): Promise<Tweet>;
   getAll(): Promise<Tweet[]>;
   getMany(ids: Tweet["tweetId"][]): Promise<Tweet[]>;
-  getTweetsWithoutEmbeddings(): Promise<{
-    "text-embedding-3-large": number;
-    "text-embedding-3-small": number;
-  }>;
   getMeta(): Promise<{
     count: number;
     tweetsWithContent: number;
-    countWithLargeEmbeddings: number;
-    countWithSmallEmbeddings: number;
+    "text-embedding-3-large": number;
+    "text-embedding-3-small": number;
+    lastSyncedAt?: Date;
   }>;
   search({
     q,
@@ -133,6 +131,10 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
     },
     async deleteAll() {
       await (await db).clear("tweets");
+      // Also delete everything on cloud
+      await deleteAllTweetsFromCloud();
+      await lastSyncedAtItem.setValue(new Date().getTime());
+      await countItem.setValue(0);
     },
     async getOne(id) {
       return (await (await db).get("tweets", id)) as Tweet;
@@ -152,34 +154,21 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
         ids.map(async (id) => (await (await db).get("tweets", id)) as Tweet),
       );
     },
-    async getTweetsWithoutEmbeddings() {
-      const allTweets = await this.getAll();
-      const allTweetsWithContent = allTweets.filter(
-        (tweet): tweet is SetRequired<Tweet, "content" | "contentRaw"> =>
-          Boolean(tweet.content),
-      );
-      return {
-        "text-embedding-3-large": allTweetsWithContent.filter(
-          (tweet) => !tweet["text-embedding-3-large"],
-        ).length,
-        "text-embedding-3-small": allTweetsWithContent.filter(
-          (tweet) => !tweet["text-embedding-3-small"],
-        ).length,
-      };
-    },
     async getMeta() {
       const allTweets = await this.getAll();
 
       const tweetsWithContent = allTweets.filter((tweet) => tweet.content);
+      const lastSyncedAt = await lastSyncedAtItem.getValue();
       return {
         count: allTweets.length,
         tweetsWithContent: tweetsWithContent.length,
-        countWithLargeEmbeddings: tweetsWithContent.filter(
+        "text-embedding-3-large": tweetsWithContent.filter(
           (tweet) => tweet["text-embedding-3-large"],
         ).length,
-        countWithSmallEmbeddings: tweetsWithContent.filter(
+        "text-embedding-3-small": tweetsWithContent.filter(
           (tweet) => tweet["text-embedding-3-small"],
         ).length,
+        lastSyncedAt: lastSyncedAt ? new Date(lastSyncedAt) : undefined,
       };
     },
     async search({ q, nameFilter, contentFilter, settings }: SearchOptions) {

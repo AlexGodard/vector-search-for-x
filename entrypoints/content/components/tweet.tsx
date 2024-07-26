@@ -157,7 +157,7 @@ export const Tweet = ({
         <a
           href={"https://x.com" + mediaElement.url}
           target="_blank"
-          onClick={(e) => e.stopPropagation()}
+          onClick={ignoreClick}
         >
           <img src={mediaElement.src} className={className} />
         </a>
@@ -168,7 +168,7 @@ export const Tweet = ({
         href={mediaElement.url}
         target="_blank"
         className="relative block bg-black"
-        onClick={(e) => e.stopPropagation()}
+        onClick={ignoreClick}
       >
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="flex size-14 items-center justify-center rounded-full bg-secondary/50">
@@ -313,6 +313,7 @@ export const Tweet = ({
                     }
                     target="_blank"
                     className="relative block"
+                    onClick={ignoreClick}
                   >
                     <div className="absolute inset-0 flex items-center justify-center">
                       <div className="flex size-14 items-center justify-center rounded-full bg-secondary/50">
@@ -387,12 +388,13 @@ export const Tweet = ({
         {tweet.quoteTweet && (
           <div
             className="mt-[12px] overflow-hidden rounded-2xl border transition hover:cursor-pointer hover:bg-primary/[0.04]"
-            onClick={() =>
-              window.open(
+            onClick={(e) => {
+              e.stopPropagation();
+              return window.open(
                 "https://x.com/" + tweet.handle + "/status/" + tweet.tweetId,
                 "_blank",
-              )
-            }
+              );
+            }}
           >
             <div className="whitespace-pre-wrap p-4">
               <div className="flex w-full items-center text-muted">
@@ -508,6 +510,7 @@ export const Tweet = ({
                 role="link"
                 tabIndex={-1}
                 className="overflow-hidden bg-blue-500 transition"
+                onClick={ignoreClick}
               >
                 <div className="flex h-full w-full items-center justify-center bg-primary/10">
                   <svg
@@ -529,6 +532,7 @@ export const Tweet = ({
                 target="_blank"
                 role="link"
                 className="transition"
+                onClick={ignoreClick}
               >
                 <div
                   className="grid grow gap-1 p-[12px]"

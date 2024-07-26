@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ReloadIcon } from "@radix-ui/react-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { cx } from "class-variance-authority";
@@ -15,11 +15,17 @@ import {
 } from "@acme/ui/dialog";
 import { Label } from "@acme/ui/label";
 import { RadioGroup, RadioGroupItem } from "@acme/ui/radio-group";
+import { NonIdealState } from "@acme/ui/shared/non-ideal-state";
 
+import { useStorage } from "../../../hooks/useStorage";
 import type { Settings } from "../../../shared/settings";
+import { getDriveStorage } from "../../../utils/drive-storage";
+import { settingsItem } from "../../../utils/storage";
 import { getTweetsRepo } from "../../../utils/tweets-repo";
 
 const tweetsRepo = getTweetsRepo();
+const driveStorage = getDriveStorage();
+
 const RecreateEmbeddings = ({
   embeddingModel,
   onClose,
@@ -27,18 +33,15 @@ const RecreateEmbeddings = ({
   embeddingModel: Settings["openaiEmbeddingModel"] | undefined;
   onClose: (refresh?: boolean) => void;
 }) => {
-  const { data: meta } = useQuery({
+  const [settings] = useStorage("settings", settingsItem);
+  const meta = useQuery({
     queryKey: ["meta"],
     queryFn: () => tweetsRepo.getMeta(),
+    enabled: false,
   });
   const [choice, setChoice] = useState<
     "create-embeddings" | "clear-history" | undefined
   >(undefined);
-
-  const fetchTweetsWithoutEmbeddings = useQuery({
-    queryKey: ["fetch-tweets-without-embeddings"],
-    queryFn: () => tweetsRepo.getTweetsWithoutEmbeddings(),
-  });
 
   const calculateCost = (count: number) => {
     // Define costs per million tokens for different models
@@ -91,9 +94,32 @@ const RecreateEmbeddings = ({
     }
   };
 
-  const missingEmbeddings = embeddingModel
-    ? fetchTweetsWithoutEmbeddings.data?.[embeddingModel]
-    : undefined;
+  const sync = useMutation({
+    mutationKey: ["sync"],
+    mutationFn: async () => {
+      return driveStorage.sync();
+    },
+    onSuccess: () => {
+      void meta.refetch();
+    },
+  });
+
+  useEffect(() => {
+    if (settings.data?.cloudSyncEnabled && embeddingModel) {
+      sync.mutate();
+    }
+  }, [embeddingModel]);
+
+  const missingEmbeddings =
+    embeddingModel && meta.data && !meta.isFetching && !sync.isPending
+      ? meta.data.count - meta.data[embeddingModel]
+      : undefined;
+
+  useEffect(() => {
+    if (missingEmbeddings === 0 && embeddingModel) {
+      onClose(true);
+    }
+  }, [meta.isFetching]);
 
   if (!embeddingModel) {
     return null;
@@ -109,96 +135,116 @@ const RecreateEmbeddings = ({
       }}
     >
       <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Generate embeddings or clear history?</DialogTitle>
-          <DialogDescription>
-            Switching to {embeddingModel} while keeping previously seen posts
-            searchable requires creating new embeddings.
-          </DialogDescription>
-        </DialogHeader>
-        <RadioGroup
-          value={choice}
-          onValueChange={(value: "create-embeddings" | "clear-history") => {
-            setChoice(value);
-          }}
-          className="w-full grid-cols-1"
-        >
-          <label
-            htmlFor="create-embeddings"
-            className={cx(
-              "flex items-center justify-between rounded border p-4 hover:cursor-pointer hover:border-accent-foreground hover:bg-accent hover:text-accent-foreground",
-              {
-                "border-popover-foreground bg-popover text-popover-foreground":
-                  choice === "create-embeddings",
-              },
-            )}
-          >
-            <div className="space-y-2">
-              <Label htmlFor="create-embeddings" className="block">
-                Create {missingEmbeddings} embeddings
-              </Label>
-              <Label
+        {meta.isFetching || sync.isPending ? (
+          <NonIdealState
+            icon={ReloadIcon}
+            title="Checking current embeddings..."
+            iconClassName="animate-spin"
+          ></NonIdealState>
+        ) : (
+          <>
+            <DialogHeader>
+              <DialogTitle>Generate embeddings or clear history?</DialogTitle>
+              <DialogDescription>
+                Switching to {embeddingModel} while keeping previously seen
+                posts searchable requires creating new embeddings.
+              </DialogDescription>
+            </DialogHeader>
+
+            <RadioGroup
+              value={choice}
+              onValueChange={(value: "create-embeddings" | "clear-history") => {
+                setChoice(value);
+              }}
+              className="w-full grid-cols-1"
+            >
+              <label
                 htmlFor="create-embeddings"
-                className="block font-medium text-muted-foreground"
+                className={cx(
+                  "flex items-center justify-between rounded border p-4 hover:cursor-pointer hover:border-accent-foreground hover:bg-accent hover:text-accent-foreground",
+                  {
+                    "border-popover-foreground bg-popover text-popover-foreground":
+                      choice === "create-embeddings",
+                  },
+                )}
               >
-                Will cost around ${calculateCost(missingEmbeddings ?? 0)}
-              </Label>
-            </div>
-            <RadioGroupItem value="create-embeddings" id="create-embeddings" />
-          </label>
-          <label
-            htmlFor="clear-history"
-            className={cx(
-              "flex items-center justify-between rounded border p-4 hover:cursor-pointer hover:border-accent-foreground hover:bg-accent hover:text-accent-foreground",
-              {
-                "border-popover-foreground bg-popover text-popover-foreground":
-                  choice === "clear-history",
-              },
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="create-embeddings"
+                    className="block hover:cursor-pointer"
+                  >
+                    Create {missingEmbeddings} embeddings
+                  </Label>
+                  <Label
+                    htmlFor="create-embeddings"
+                    className="block font-medium text-muted-foreground hover:cursor-pointer"
+                  >
+                    Will cost around ${calculateCost(missingEmbeddings ?? 0)}
+                  </Label>
+                </div>
+                <RadioGroupItem
+                  value="create-embeddings"
+                  id="create-embeddings"
+                />
+              </label>
+              <label
+                htmlFor="clear-history"
+                className={cx(
+                  "flex items-center justify-between rounded border p-4 hover:cursor-pointer hover:border-accent-foreground hover:bg-accent hover:text-accent-foreground",
+                  {
+                    "border-popover-foreground bg-popover text-popover-foreground":
+                      choice === "clear-history",
+                  },
+                )}
+              >
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="clear-history"
+                    className="block hover:cursor-pointer"
+                  >
+                    Clear history
+                  </Label>
+                  <Label
+                    htmlFor="clear-history"
+                    className="block font-medium text-muted-foreground hover:cursor-pointer"
+                  >
+                    You will lose to ability to search{" "}
+                    {meta.data?.tweetsWithContent} posts
+                  </Label>
+                </div>
+                <RadioGroupItem value="clear-history" id="clear-history" />
+              </label>
+            </RadioGroup>
+
+            {createEmbeddings.isError && (
+              <div className="text-destructive">
+                {createEmbeddings.error.message}
+              </div>
             )}
-          >
-            <div className="space-y-2">
-              <Label
-                htmlFor="clear-history"
-                className="block hover:cursor-pointer"
+            <DialogFooter>
+              <Button variant="secondary" onClick={handleClose}>
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSave}
+                disabled={
+                  !choice ||
+                  clearHistory.isPending ||
+                  createEmbeddings.isPending
+                }
               >
-                Clear history
-              </Label>
-              <Label
-                htmlFor="clear-history"
-                className="block font-medium text-muted-foreground hover:cursor-pointer"
-              >
-                You will lose to ability to search {meta?.tweetsWithContent}{" "}
-                posts
-              </Label>
-            </div>
-            <RadioGroupItem value="clear-history" id="clear-history" />
-          </label>
-        </RadioGroup>
-        {createEmbeddings.isError && (
-          <div className="text-destructive">
-            {createEmbeddings.error.message}
-          </div>
+                {(clearHistory.isPending || createEmbeddings.isPending) && (
+                  <ReloadIcon className="mr-2 h-4 w-4 animate-spin" />
+                )}
+                {clearHistory.isPending && "Clearing history..."}
+                {createEmbeddings.isPending && "Creating embeddings..."}
+                {!clearHistory.isPending &&
+                  !createEmbeddings.isPending &&
+                  "Continue"}
+              </Button>
+            </DialogFooter>
+          </>
         )}
-        <DialogFooter>
-          <Button variant="secondary" onClick={handleClose}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handleSave}
-            disabled={
-              !choice || clearHistory.isPending || createEmbeddings.isPending
-            }
-          >
-            {(clearHistory.isPending || createEmbeddings.isPending) && (
-              <ReloadIcon className="mr-2 h-4 w-4 animate-spin" />
-            )}
-            {clearHistory.isPending && "Clearing history..."}
-            {createEmbeddings.isPending && "Creating embeddings..."}
-            {!clearHistory.isPending &&
-              !createEmbeddings.isPending &&
-              "Continue"}
-          </Button>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

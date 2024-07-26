@@ -20,6 +20,7 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
+    "@zip.js/zip.js": "^2.7.47",
     "@acme/ts-utils": "workspace:*",
     "@acme/ui": "workspace:*",
     "@hookform/resolvers": "^3.9.0",
