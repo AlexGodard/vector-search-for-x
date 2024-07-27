@@ -116,9 +116,12 @@ export const VectorSearch = ({
     },
     enabled: enableSearch,
   });
-  const shouldShowSpinner = Boolean(
-    search.isFetching || (searchQuery && false),
-  );
+  const shouldShowSpinner = search.isFetching && settings.data?.openaiApiKey;
+  console.log({
+    shouldShowSpinner,
+    "search.isFetching": search.isFetching,
+    searchQuery,
+  });
 
   const { theme } = useTheme();
 
@@ -337,6 +340,7 @@ export const VectorSearch = ({
           ></div>
           <div className="divide-y">
             {!search.isFetching &&
+              enableSearch &&
               search.data?.map((tweet) => {
                 return <Tweet tweet={tweet} key={tweet.tweetId} />;
               })}

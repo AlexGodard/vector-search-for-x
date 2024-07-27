@@ -22,6 +22,8 @@ export default defineConfig({
   },
   runner: {
     disabled: false,
+    chromiumProfile: "./.profile",
+    keepProfileChanges: true,
     startUrls: ["https://x.com"],
   },
   vite: () => ({

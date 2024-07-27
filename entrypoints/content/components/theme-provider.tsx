@@ -47,10 +47,13 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
 
     if (theme.data === "rgb(0, 0, 0)") {
       root.classList.add("dark");
+      root.style.colorScheme = "dark";
     } else if (theme.data === "rgb(21, 32, 43)") {
       root.classList.add("dim");
+      root.style.colorScheme = "dark";
     } else if (theme.data === "rgb(255, 255, 255)") {
       root.classList.add("light");
+      root.style.colorScheme = "light";
     }
   }, [theme.data, props.detectTheme, setTheme]);
 

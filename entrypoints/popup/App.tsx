@@ -38,7 +38,7 @@ function App() {
     >
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
-          <div className="min-h-[599px] min-w-[598px]">
+          <div className="min-h-[599px] min-w-[598px] text-[14px]">
             <div className="p-4 text-xl font-semibold">Vector Search for X</div>
             <div className="px-4">
               <Input
