@@ -209,26 +209,28 @@ const parseTweetElement = async (tweetElement: Element) => {
     if (video) {
       const videoThumbnail = video.getAttribute("poster");
 
-      // console.time("Waiting for caption");
       await waitForElementInsideParent(
         tweetPhotoElement,
         "[data-testid=videoComponent] div[dir] span",
-        100000,
+        10000,
       );
-      // console.timeEnd("Waiting for caption");
+
+      const caption = Array.from(
+        tweetPhotoElement.querySelectorAll(
+          "[data-testid=videoComponent] div[dir]",
+        ),
+      )
+        .map((el) => el.textContent)
+        .filter(Boolean)
+        .join(" - ");
+
+      console.log("Found caption", caption);
 
       mediaElements.push({
         src: videoThumbnail,
         index,
         type: "video",
-        caption: Array.from(
-          tweetPhotoElement.querySelectorAll(
-            "[data-testid=videoComponent] div[dir]",
-          ),
-        )
-          .map((el) => el.textContent)
-          .filter(Boolean)
-          .join(" - "),
+        caption,
       });
     } else if (img) {
       const imageUrl = img.closest("a")?.getAttribute("href");
@@ -315,13 +317,15 @@ const parseTweetElement = async (tweetElement: Element) => {
         const imageUrl = mediaElement.closest("a")?.getAttribute("href");
         const imageSrc = mediaElement.getAttribute("src");
         const imageAltText = mediaElement.getAttribute("alt");
-        quoteTweetMediaElements.push({
+        const newPhoto = {
           url: imageUrl,
           alt: imageAltText,
           src: imageSrc,
+          caption: tweetPhotoElement.textContent,
           index,
           type: "photo",
-        });
+        };
+        quoteTweetMediaElements.push(newPhoto);
       }
       if (video) {
         const el = await waitForElementInsideParent(
@@ -509,6 +513,7 @@ async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
   }
 
   try {
+    const t0 = performance.now();
     const tweetData = await parseTweetElement(tweetNode);
     if (tweetData.isAd) {
       return;
@@ -516,6 +521,8 @@ async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
 
     // Validate the data
     const tweet = tweetSchema.parse(tweetData);
+    console.log("Parsed tweet in", performance.now() - t0, "ms", tweet.content);
+
     if (tweet.content) {
       await tweetsRepo.createOrUpdate(tweet);
     }

@@ -33,8 +33,8 @@ export const waitForElementInsideParent = (
             "): " +
             selector +
             " in " +
-            parentElement.textContent +
-            "\n" +
+            JSON.stringify(parentElement.textContent) +
+            "\n\n" +
             parentElement.outerHTML,
         ),
       );
@@ -125,12 +125,12 @@ export const compactNumber = (num: number) => {
   if (num >= 1000 && num < 1000000) {
     const kValue = num / 1000;
     return kValue >= 10
-      ? Math.round(kValue).toString() + "K"
+      ? Math.floor(kValue).toString() + "K"
       : kValue.toFixed(1).replace(/\.0$/, "") + "K";
   } else if (num >= 1000000) {
     const mValue = num / 1000000;
     return mValue >= 10
-      ? Math.round(mValue).toString() + "M"
+      ? Math.floor(mValue).toString() + "M"
       : mValue.toFixed(1).replace(/\.0$/, "") + "M";
   } else {
     return num.toString();

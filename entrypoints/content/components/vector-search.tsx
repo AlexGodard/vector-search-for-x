@@ -1,19 +1,15 @@
 import { useEffect, useState } from "react";
 import { GearIcon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@uidotdev/usehooks";
-import { formatDistanceToNow } from "date-fns";
 import { TextIcon, ZapIcon } from "lucide-react";
-import theme from "tailwindcss/defaultTheme";
 import invariant from "tiny-invariant";
-import { browser } from "wxt/browser";
 
 import { cn } from "@acme/ui";
 import { Button } from "@acme/ui/button";
 import { Checkbox } from "@acme/ui/checkbox";
 import { Input } from "@acme/ui/input";
 import { NonIdealState } from "@acme/ui/shared/non-ideal-state";
-import { Toaster } from "@acme/ui/sonner";
 import { ToasterReact } from "@acme/ui/sonner-react";
 
 import { useStorage } from "../../../hooks/useStorage";
@@ -25,7 +21,7 @@ import {
 import { getTweetsRepo } from "../../../utils/tweets-repo";
 import SettingsDialog from "./settings-dialog";
 import { useTheme } from "./theme-provider";
-import { Tweet } from "./tweet";
+import { Tweet } from "./tweet/tweet";
 
 const tweetsRepo = getTweetsRepo();
 
@@ -321,12 +317,12 @@ export const VectorSearch = ({
                 title={"Ready to explore?"}
                 description={`Enter a query to search across ${count.data} tweets.`}
                 action={
-                  <div className="flex justify-center space-x-4">
-                    <div className="flex items-center space-x-1">
+                  <div className="flex flex-wrap justify-center space-x-4">
+                    <div className="flex items-center space-x-1 whitespace-nowrap">
                       <TextIcon className="size-5" />
                       <div>{settings.data.openaiEmbeddingModel} model</div>
                     </div>
-                    <div className="flex items-center space-x-1">
+                    <div className="flex items-center space-x-1 whitespace-nowrap">
                       <ZapIcon className="size-5" />
                       <div>Fast Vector Search</div>
                     </div>
