@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import { getErrorMessage } from "@acme/ts-utils";
 
+import { sentry } from "../entrypoints/lib/sentry";
 import type { Tweet } from "../shared/tweets";
 import { tweetSchema } from "../shared/tweets";
 import { getAuthToken } from "./get-last-synced-at";
@@ -17,7 +18,6 @@ import { countItem, lastSyncedAtItem } from "./storage";
 import { getTweetsRepo } from "./tweets-repo";
 
 async function syncToDrive(localTweets: Tweet[]) {
-  console.log("Inside syncToDrive", localTweets);
   try {
     const token = z.string().parse(await getAuthToken());
 
@@ -180,13 +180,15 @@ function createDriveStorage(): DriveStorage {
     async sync() {
       try {
         const localTweets = await tweetsRepo.getAll();
+        const t0 = performance.now();
         const { combinedTweets, pulled, pushed } =
           await syncToDrive(localTweets);
-        console.time("upserting");
+        console.log("Sync tookaa", performance.now() - t0, "ms");
         await Promise.all(
           pulled.map((tweet) => tweetsRepo.createOrUpdate(tweet)),
         );
-        console.timeEnd("upserting");
+        throw new Error("Oh damn something bad happened");
+
         await lastSyncedAtItem.setValue(new Date().getTime());
         await countItem.setValue(combinedTweets.length);
         return {
@@ -196,6 +198,8 @@ function createDriveStorage(): DriveStorage {
           pushedCount: pushed.length,
         };
       } catch (error) {
+        console.log("Sending this to sentry", error);
+        sentry.captureException(error);
         return {
           success: false,
           tweets: [],

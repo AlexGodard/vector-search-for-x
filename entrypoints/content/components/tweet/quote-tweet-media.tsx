@@ -20,7 +20,7 @@ export const QuoteTweetMedia = ({ tweet }: { tweet: Tweet }) => {
   });
 
   const containerClassName = isCompact
-    ? "mr-[12px] size-[100px] flex-shrink-0 rounded-2xl overflow-hidden"
+    ? "mr-[12px] size-[100px] flex-shrink-0 rounded-2xl overflow-hidden border"
     : cn(
         "pt-2",
         mediaElements.length === 1 ? "max-h-[510px]" : "max-h-[300px] w-full",
@@ -65,7 +65,8 @@ export const QuoteTweetMedia = ({ tweet }: { tweet: Tweet }) => {
                 mediaElements.length > 1 &&
                   mediaElement.type === "photo" &&
                   "[&_img]:w-full [&_img]:object-cover",
-                mediaElement.type === "video" && "[&_img]:object-contain",
+                mediaElement.type === "video" &&
+                  "[&_img]:max-h-[290px] [&_img]:object-contain",
               )}
             />
           ))

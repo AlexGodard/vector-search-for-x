@@ -7,18 +7,19 @@ import { CrossCircledIcon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useDebounce } from "@uidotdev/usehooks";
 
+import { cn } from "@acme/ui";
 import { Input } from "@acme/ui/input";
 
-import Fallback from "../content/components/error-boundary-fallback";
-import { ThemeProvider } from "../content/components/theme-provider";
-import { VectorSearch } from "../content/components/vector-search";
 import { sentry } from "../lib/sentry";
+import Fallback from "./components/error-boundary-fallback";
+import { ThemeProvider } from "./components/theme-provider";
+import { VectorSearch } from "./components/vector-search";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, gcTime: 1000 * 60 * 60 * 24 } },
 });
 
-function App() {
+function App({ className }: { className?: string }) {
   const [searchQuery, setSearchQuery] = useState<string | undefined>(undefined);
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
   const [actualSearchQuery, setActualSearchQuery] = useState<
@@ -38,7 +39,9 @@ function App() {
     >
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
-          <div className="min-h-[599px] min-w-[598px] text-[14px]">
+          <div
+            className={cn("min-h-[599px] min-w-[598px] text-[14px]", className)}
+          >
             <div className="p-4 text-xl font-semibold">Vector Search for X</div>
             <div className="px-4">
               <Input

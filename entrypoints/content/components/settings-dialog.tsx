@@ -142,8 +142,8 @@ const SettingsDialog = ({
     mutationFn: async () => {
       return driveStorage.sync();
     },
-    onSuccess: async () => {
-      await meta.refetch();
+    onSuccess: () => {
+      void meta.refetch();
     },
   });
 
@@ -195,7 +195,7 @@ const SettingsDialog = ({
         }}
       />
       <Dialog open={open} onOpenChange={(value) => onClose(value)}>
-        <DialogContent>
+        <DialogContent aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle>Vector Search Settings</DialogTitle>
           </DialogHeader>
@@ -375,7 +375,7 @@ const SettingsDialog = ({
                         </FormItem>
                       )}
                     />
-                    <FormField
+                    {/*<FormField
                       control={form.control}
                       name="sendUsageStatistics"
                       render={({ field }) => (
@@ -395,52 +395,59 @@ const SettingsDialog = ({
                           </div>
                         </div>
                       )}
-                    />
+                    />*/}
                   </div>
                 </div>
                 {meta.data && (
-                  <div className="text-xs text-muted-foreground">
-                    <span>
-                      Last cloud sync:{" "}
-                      {meta.data.lastSyncedAt &&
-                        settings.data?.cloudSyncEnabled &&
-                        formatDistanceToNow(meta.data.lastSyncedAt, {
-                          addSuffix: true,
-                        })}
-                      {!meta.data.lastSyncedAt &&
-                        settings.data?.cloudSyncEnabled &&
-                        "never"}
-                      {!settings.data?.cloudSyncEnabled && " disabled"} •{" "}
-                    </span>
-                    {settings.data?.cloudSyncEnabled && (
-                      <>
-                        <Button
-                          type="button"
-                          onClick={() => sync.mutate()}
-                          variant="link"
-                          className="h-auto p-0 text-xs text-[rgb(29,155,240)]"
-                          disabled={sync.isPending}
-                        >
-                          {sync.isPending ? "Syncing..." : "Sync Now"}
-                        </Button>{" "}
-                        •{" "}
-                      </>
+                  <div>
+                    <div className="text-xs text-muted-foreground">
+                      <span>
+                        Last cloud sync:{" "}
+                        {meta.data.lastSyncedAt &&
+                          settings.data?.cloudSyncEnabled &&
+                          formatDistanceToNow(meta.data.lastSyncedAt, {
+                            addSuffix: true,
+                          })}
+                        {!meta.data.lastSyncedAt &&
+                          settings.data?.cloudSyncEnabled &&
+                          "never"}
+                        {!settings.data?.cloudSyncEnabled && " disabled"} •{" "}
+                      </span>
+                      {settings.data?.cloudSyncEnabled && (
+                        <>
+                          <Button
+                            type="button"
+                            onClick={() => sync.mutate()}
+                            variant="link"
+                            className="h-auto p-0 text-xs text-[rgb(29,155,240)]"
+                            disabled={sync.isPending}
+                          >
+                            {sync.isPending ? "Syncing..." : "Sync Now"}
+                          </Button>{" "}
+                          •{" "}
+                        </>
+                      )}
+                      <Button
+                        type="button"
+                        onClick={async () => {
+                          void setSettings({
+                            cloudSyncEnabled: !settings.data?.cloudSyncEnabled,
+                          });
+                          if (!settings.data?.cloudSyncEnabled) {
+                            await sync.mutateAsync();
+                          }
+                        }}
+                        variant="link"
+                        className="h-auto p-0 text-xs text-[rgb(29,155,240)]"
+                      >
+                        {settings.data?.cloudSyncEnabled ? "Disable" : "Enable"}
+                      </Button>
+                    </div>
+                    {sync.data?.error && (
+                      <div className="text-xs text-red-500">
+                        {sync.data.error}
+                      </div>
                     )}
-                    <Button
-                      type="button"
-                      onClick={async () => {
-                        void setSettings({
-                          cloudSyncEnabled: !settings.data?.cloudSyncEnabled,
-                        });
-                        if (!settings.data?.cloudSyncEnabled) {
-                          await sync.mutateAsync();
-                        }
-                      }}
-                      variant="link"
-                      className="h-auto p-0 text-xs text-[rgb(29,155,240)]"
-                    >
-                      {settings.data?.cloudSyncEnabled ? "Disable" : "Enable"}
-                    </Button>
                   </div>
                 )}
 

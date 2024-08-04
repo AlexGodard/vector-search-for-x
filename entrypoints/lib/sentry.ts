@@ -19,6 +19,19 @@ const integrations = getDefaultIntegrations({}).filter((defaultIntegration) => {
   ].includes(defaultIntegration.name);
 });
 
+function redactSearchQuery(url: string) {
+  try {
+    const urlObject = new URL(url);
+    if (urlObject.searchParams.has("q")) {
+      urlObject.searchParams.set("q", "[REDACTED]");
+    }
+    return urlObject.toString();
+  } catch (error) {
+    console.error("Invalid URL:", error);
+    return url;
+  }
+}
+
 const client = new BrowserClient({
   dsn: "SENTRY_DSN_REMOVED",
   transport: makeFetchTransport,
@@ -26,12 +39,15 @@ const client = new BrowserClient({
   integrations: integrations,
   release: version,
   async beforeSend(event) {
+    console.log("beforeSend", event);
     const settings = await settingsItem.getValue();
-    if (settings.sendUsageStatistics) {
+    if (true || settings.sendUsageStatistics) {
       if (event.message?.includes("Receiving end does not exist")) {
         return null;
       }
-      return event;
+      if (event.request?.url) {
+        event.request.url = redactSearchQuery(event.request.url);
+      }
     }
     return null;
   },

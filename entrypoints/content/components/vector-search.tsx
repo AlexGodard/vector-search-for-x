@@ -113,11 +113,6 @@ export const VectorSearch = ({
     enabled: enableSearch,
   });
   const shouldShowSpinner = search.isFetching && settings.data?.openaiApiKey;
-  console.log({
-    shouldShowSpinner,
-    "search.isFetching": search.isFetching,
-    searchQuery,
-  });
 
   const { theme } = useTheme();
 

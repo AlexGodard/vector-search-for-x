@@ -521,7 +521,10 @@ async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
 
     // Validate the data
     const tweet = tweetSchema.parse(tweetData);
-    console.log("Parsed tweet in", performance.now() - t0, "ms", tweet.content);
+    console.log({
+      took: Number((performance.now() - t0).toFixed(3)),
+      content: tweet.content,
+    });
 
     if (tweet.content) {
       await tweetsRepo.createOrUpdate(tweet);
