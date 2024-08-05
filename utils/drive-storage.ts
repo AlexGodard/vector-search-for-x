@@ -73,11 +73,9 @@ async function syncToDrive(localTweets: Tweet[]) {
     const pulled = existingTweets.filter(
       (tweet) => !localTweetIds.has(tweet.tweetId),
     );
-    const pulledCount = pulled.length;
     const pushed = localTweets.filter(
       (tweet) => !existingTweetIds.has(tweet.tweetId),
     );
-    const pushedCount = pushed.length;
 
     const combinedTweets = [...existingTweets, ...localTweets];
     // Remove duplicates based on tweet ID
@@ -131,11 +129,6 @@ async function syncToDrive(localTweets: Tweet[]) {
       throw new Error("Failed to upload to Drive");
     }
 
-    console.log("Data synced to Drive successfully", {
-      combinedTweets: uniqueTweets,
-      pulledCount,
-      pushedCount,
-    });
     return { combinedTweets: uniqueTweets, pulled, pushed };
   } catch (error) {
     console.error("Sync failed:", error);
@@ -185,7 +178,6 @@ function createDriveStorage(): DriveStorage {
         const t0 = performance.now();
         const { combinedTweets, pulled, pushed } =
           await syncToDrive(localTweets);
-        console.log("Sync tookaa", performance.now() - t0, "ms");
         await Promise.all(
           pulled.map((tweet) => tweetsRepo.createOrUpdate(tweet)),
         );
@@ -219,8 +211,7 @@ function createDriveStorage(): DriveStorage {
           pushedCount: pushed.length,
         };
       } catch (error) {
-        const id = sentry.captureException(error);
-        console.log("Sent this to sentry", error, id);
+        sentry.captureException(error);
 
         return {
           success: false,

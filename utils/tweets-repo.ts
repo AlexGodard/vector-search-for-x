@@ -87,10 +87,7 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
           //console.log(
           //  "ExistingTweet with embedding model set, no embeddings for that specific model",
           //);
-        } else if (
-          embeddingModel &&
-          /*existingTweet.content !== tweet.content*/ true
-        ) {
+        } else if (embeddingModel && existingTweet.content !== tweet.content) {
           await saveWithEmbeddings();
           //console.log(
           //  "ExistingTweet with embedding model set, but content has changed",

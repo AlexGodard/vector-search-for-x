@@ -27,6 +27,7 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
   const [theme, setTheme] = useStorage("theme", themeItem);
 
   useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     if (!theme.data && theme.isSuccess) {
       if (props.detectTheme) {
         const capturedBackgroundColor = z
@@ -55,7 +56,7 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
       root.classList.add("light");
       root.style.colorScheme = "light";
     }
-  }, [theme.data, props.detectTheme, setTheme]);
+  }, [theme.data, props.detectTheme, setTheme, theme.isSuccess]);
 
   const value = {
     theme: theme.data,

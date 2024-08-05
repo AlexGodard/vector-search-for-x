@@ -225,8 +225,6 @@ const parseTweetElement = async (tweetElement: Element) => {
           .filter(Boolean)
           .join(" - ") || "0:00";
 
-      console.log("Found caption", caption);
-
       mediaElements.push({
         src: videoThumbnail,
         index,
@@ -514,7 +512,6 @@ async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
   }
 
   try {
-    const t0 = performance.now();
     const tweetData = await parseTweetElement(tweetNode);
     if (tweetData.isAd) {
       return;
@@ -522,10 +519,10 @@ async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
 
     // Validate the data
     const tweet = tweetSchema.parse(tweetData);
-    console.log({
-      took: Number((performance.now() - t0).toFixed(3)),
-      content: tweet.content,
-    });
+    // console.log({
+    //   took: Number((performance.now() - t0).toFixed(3)),
+    //   content: tweet.content,
+    // });
 
     if (tweet.content) {
       await tweetsRepo.createOrUpdate(tweet);

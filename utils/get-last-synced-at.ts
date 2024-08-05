@@ -7,6 +7,7 @@ export function getAuthToken() {
   return new Promise((resolve, reject) => {
     chrome.identity.getAuthToken({ interactive: true }, function (token) {
       if (chrome.runtime.lastError) {
+        // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
         reject(chrome.runtime.lastError);
       } else {
         resolve(token);
@@ -36,7 +37,7 @@ export async function deleteAllTweetsFromCloud() {
     const existingFileId = listResult.files[0]?.id;
 
     if (!existingFileId) {
-      console.log("No existing tweets file found. Nothing to delete.");
+      // console.log("No existing tweets file found. Nothing to delete.");
       return { success: true };
     }
 
@@ -77,7 +78,7 @@ export async function deleteAllTweetsFromCloud() {
     // 4. Update last synced time
     await lastSyncedAtItem.setValue(new Date().getTime());
 
-    console.log("All tweets deleted from cloud storage successfully");
+    // console.log("All tweets deleted from cloud storage successfully");
     return { success: true };
   } catch (error) {
     console.error("Failed to delete tweets from cloud:", error);
