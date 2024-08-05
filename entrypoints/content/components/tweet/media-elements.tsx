@@ -9,8 +9,6 @@ export const MediaElements = ({ tweet }: { tweet: Tweet }) => {
   const mediaElements = tweet.mediaElements;
   if (mediaElements.length === 0) return null;
 
-  console.log(mediaElements);
-
   const className = cn(
     "grid gap-0.5 overflow-hidden rounded-2xl mt-[12px] border",
     {
@@ -25,14 +23,44 @@ export const MediaElements = ({ tweet }: { tweet: Tweet }) => {
 
   return (
     <div className={className}>
-      {mediaElements.slice(0, 4).map((mediaElement, index) => (
-        <MediaElement
-          key={index}
-          mediaElement={mediaElement}
-          tweet={tweet}
-          isCompact={mediaElements.length > 1}
-        />
-      ))}
+      {mediaElements.length === 3 ? (
+        <>
+          <MediaElement
+            /* eslint-disable-next-line @typescript-eslint/no-non-null-assertion */
+            mediaElement={mediaElements[0]!}
+            tweet={tweet}
+            className="row-span-2 [&_img]:w-full [&_img]:object-cover"
+          />
+          <MediaElement
+            /* eslint-disable-next-line @typescript-eslint/no-non-null-assertion */
+            mediaElement={mediaElements[1]!}
+            tweet={tweet}
+            className="[&_img]:w-full [&_img]:object-cover"
+          />
+          <MediaElement
+            /* eslint-disable-next-line @typescript-eslint/no-non-null-assertion */
+            mediaElement={mediaElements[2]!}
+            tweet={tweet}
+            className={cn(
+              /* eslint-disable-next-line @typescript-eslint/no-non-null-assertion */
+              mediaElements[2]!.type === "photo" &&
+                "[&_img]:w-full [&_img]:object-cover",
+            )}
+          />
+        </>
+      ) : (
+        mediaElements
+          .slice(0, 4)
+          .map((mediaElement, index) => (
+            <MediaElement
+              key={index}
+              mediaElement={mediaElement}
+              tweet={tweet}
+              isCompact={mediaElements.length > 1}
+              className="[&_img]:w-full [&_img]:object-cover"
+            />
+          ))
+      )}
     </div>
   );
 };

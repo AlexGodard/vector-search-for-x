@@ -31,23 +31,27 @@ export const QuoteTweetMedia = ({ tweet }: { tweet: Tweet }) => {
       {mediaElements.length === 3 ? (
         <>
           <MediaElement
-            mediaElement={mediaElements[0]}
+            /* eslint-disable-next-line @typescript-eslint/no-non-null-assertion */
+            mediaElement={mediaElements[0]!}
             tweet={tweet}
             isCompact={isCompact}
             className="row-span-2 [&_img]:w-full [&_img]:object-cover"
           />
           <MediaElement
-            mediaElement={mediaElements[1]}
+            /* eslint-disable-next-line @typescript-eslint/no-non-null-assertion */
+            mediaElement={mediaElements[1]!}
             tweet={tweet}
             isCompact={isCompact}
             className="[&_img]:w-full [&_img]:object-cover"
           />
           <MediaElement
-            mediaElement={mediaElements[2]}
+            /* eslint-disable-next-line @typescript-eslint/no-non-null-assertion */
+            mediaElement={mediaElements[2]!}
             tweet={tweet}
             isCompact={isCompact}
             className={cn(
-              mediaElements[2].type === "photo" &&
+              /* eslint-disable-next-line @typescript-eslint/no-non-null-assertion */
+              mediaElements[2]!.type === "photo" &&
                 "[&_img]:w-full [&_img]:object-cover",
             )}
           />

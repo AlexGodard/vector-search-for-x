@@ -5,7 +5,7 @@ import type { Settings } from "../shared/settings";
 
 export const settingsItemDefaultValue = {
   openaiApiKey: "",
-  sendUsageStatistics: false,
+  // sendUsageStatistics: false,
   displayScores: true,
   maxNumberOfResults: 10,
   hideResultsUnder: 0.2,

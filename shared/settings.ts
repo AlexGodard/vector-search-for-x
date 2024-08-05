@@ -8,7 +8,7 @@ export const settingsSchema = z.object({
     .optional(),
   maxNumberOfResults: z.number(),
   hideResultsUnder: z.number(),
-  sendUsageStatistics: z.boolean(),
+  // sendUsageStatistics: z.boolean(),
   cloudSyncEnabled: z.boolean(),
 });
 

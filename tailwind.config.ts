@@ -13,17 +13,15 @@ export default {
     extend: {
       fontFamily: {
         chirp: [
-          [
-            "TwitterChirp",
-            "Chirp",
-            "-apple-system",
-            "BlinkMacSystemFont",
-            "Segoe UI",
-            "Roboto",
-            "Helvetica",
-            "Arial",
-            "sans-serif",
-          ],
+          "TwitterChirp",
+          "Chirp",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "Roboto",
+          "Helvetica",
+          "Arial",
+          "sans-serif",
         ],
       },
     },

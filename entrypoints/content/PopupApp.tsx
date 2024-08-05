@@ -10,6 +10,8 @@ import { useDebounce } from "@uidotdev/usehooks";
 import { cn } from "@acme/ui";
 import { Input } from "@acme/ui/input";
 
+import { useStorage } from "../../hooks/useStorage";
+import { settingsItem } from "../../utils/storage";
 import { sentry } from "../lib/sentry";
 import Fallback from "./components/error-boundary-fallback";
 import { ThemeProvider } from "./components/theme-provider";

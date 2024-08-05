@@ -212,17 +212,18 @@ const parseTweetElement = async (tweetElement: Element) => {
       await waitForElementInsideParent(
         tweetPhotoElement,
         "[data-testid=videoComponent] div[dir] span",
-        10000,
-      );
+        4000,
+      ).catch(noop);
 
-      const caption = Array.from(
-        tweetPhotoElement.querySelectorAll(
-          "[data-testid=videoComponent] div[dir]",
-        ),
-      )
-        .map((el) => el.textContent)
-        .filter(Boolean)
-        .join(" - ");
+      const caption =
+        Array.from(
+          tweetPhotoElement.querySelectorAll(
+            "[data-testid=videoComponent] div[dir]",
+          ),
+        )
+          .map((el) => el.textContent)
+          .filter(Boolean)
+          .join(" - ") || "0:00";
 
       console.log("Found caption", caption);
 

@@ -58,7 +58,7 @@ export const MediaElement = ({
       ) : (
         <AnchorNoPropagation
           href={"https://x.com/" + tweet.handle + "/status/" + tweet.tweetId}
-          className="relative block"
+          className="relative block h-full"
         >
           {content}
         </AnchorNoPropagation>

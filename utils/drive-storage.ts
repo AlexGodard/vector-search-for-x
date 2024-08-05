@@ -6,8 +6,10 @@ import {
   ZipReader,
   ZipWriter,
 } from "@zip.js/zip.js";
+import invariant from "tiny-invariant";
 import { z } from "zod";
 
+import { axiomIngest } from "@acme/hooks/utils";
 import { getErrorMessage } from "@acme/ts-utils";
 
 import { sentry } from "../entrypoints/lib/sentry";
@@ -187,10 +189,29 @@ function createDriveStorage(): DriveStorage {
         await Promise.all(
           pulled.map((tweet) => tweetsRepo.createOrUpdate(tweet)),
         );
-        throw new Error("Oh damn something bad happened");
 
         await lastSyncedAtItem.setValue(new Date().getTime());
         await countItem.setValue(combinedTweets.length);
+
+        invariant(
+          import.meta.env.VITE_AXIOM_DATASET,
+          "AXIOM_DATASET is required",
+        );
+        invariant(import.meta.env.VITE_AXIOM_TOKEN, "AXIOM_TOKEN is required");
+        void axiomIngest(
+          {
+            msg: "Synced successfully",
+            pulledCount: pulled.length,
+            pushedCount: pushed.length,
+            tweets: combinedTweets.length,
+            duration: performance.now() - t0,
+          },
+          {
+            datasetName: import.meta.env.VITE_AXIOM_DATASET,
+            token: import.meta.env.VITE_AXIOM_TOKEN,
+            environment: import.meta.env.MODE,
+          },
+        );
         return {
           success: true,
           tweets: combinedTweets,
@@ -198,8 +219,9 @@ function createDriveStorage(): DriveStorage {
           pushedCount: pushed.length,
         };
       } catch (error) {
-        console.log("Sending this to sentry", error);
-        sentry.captureException(error);
+        const id = sentry.captureException(error);
+        console.log("Sent this to sentry", error, id);
+
         return {
           success: false,
           tweets: [],

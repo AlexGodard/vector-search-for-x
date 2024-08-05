@@ -53,7 +53,7 @@ const formSchema = z.object({
   ]),
   maxNumberOfResults: z.number(),
   hideResultsUnder: z.number(),
-  sendUsageStatistics: z.boolean(),
+  //sendUsageStatistics: z.boolean(),
 });
 
 const tweetsRepo = getTweetsRepo();
