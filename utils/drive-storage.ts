@@ -199,6 +199,7 @@ function createDriveStorage(): DriveStorage {
             duration: performance.now() - t0,
           },
           {
+            app: "vector-search-for-x",
             datasetName: import.meta.env.VITE_AXIOM_DATASET,
             token: import.meta.env.VITE_AXIOM_TOKEN,
             environment: import.meta.env.MODE,
