@@ -13,11 +13,11 @@ export const settingsItemDefaultValue = {
 };
 
 export const settingsItem = storage.defineItem<Settings>("sync:settings", {
-  fallback: settingsItemDefaultValue,
+  defaultValue: settingsItemDefaultValue,
 });
 
 export const themeItem = storage.defineItem<Theme>("local:theme", {
-  fallback: "rgb(0, 0, 0)",
+  defaultValue: "rgb(0, 0, 0)",
 });
 
 export const lastSyncedAtItem = storage.defineItem<number | undefined>(
@@ -29,7 +29,7 @@ export const popupStateItem = storage.defineItem<{
   searchQuery?: string;
   nameFilter?: string;
 }>("local:popupState", {
-  fallback: {
+  defaultValue: {
     contentFilter: undefined,
     searchQuery: undefined,
     nameFilter: undefined,
@@ -37,5 +37,5 @@ export const popupStateItem = storage.defineItem<{
 });
 
 export const countItem = storage.defineItem<number>("local:count", {
-  fallback: 0,
+  defaultValue: 0,
 });
