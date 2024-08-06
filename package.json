@@ -36,7 +36,7 @@
     "@radix-ui/react-select": "^2.1.1",
     "@radix-ui/react-slot": "^1.1.0",
     "@sentry/cli": "^2.33.1",
-    "@sentry/react": "^8.22.0",
+    "@sentry/react": "^8.24.0",
     "@tanstack/react-query": "^5.51.21",
     "@uidotdev/usehooks": "^2.4.1",
     "@webext-core/proxy-service": "^1.2.0",
@@ -72,10 +72,10 @@
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.40",
+    "postcss": "^8.4.41",
     "prettier": "^3.3.3",
     "typescript": "^5.5.4",
-    "wxt": "^0.18.15"
+    "wxt": "0.18.15"
   },
   "prettier": "@acme/prettier-config",
   "manifest": {
