@@ -5,7 +5,7 @@ import { defineConfig } from "wxt";
 export default defineConfig({
   imports: false,
   analysis: {
-    enabled: false,
+    enabled: true,
   },
   manifest: {
     permissions: ["storage", "identity"],
