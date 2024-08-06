@@ -445,7 +445,8 @@ const SettingsDialog = ({
                     </div>
                     {sync.data?.error && (
                       <div className="text-xs text-red-500">
-                        {sync.data.error}
+                        An error occurred while syncing. We have been notified
+                        and will promptly fix it.
                       </div>
                     )}
                   </div>
