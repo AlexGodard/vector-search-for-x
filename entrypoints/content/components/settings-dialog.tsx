@@ -54,6 +54,7 @@ const formSchema = z.object({
   maxNumberOfResults: z.number(),
   hideResultsUnder: z.number(),
   //sendUsageStatistics: z.boolean(),
+  showOriginalThumbnailSizes: z.boolean(),
 });
 
 const tweetsRepo = getTweetsRepo();
@@ -396,6 +397,30 @@ const SettingsDialog = ({
                         </div>
                       )}
                     />*/}
+                    <FormField
+                      control={form.control}
+                      name="showOriginalThumbnailSizes"
+                      render={({ field }) => (
+                        <div>
+                          <FormItem className="flex h-8 flex-row items-center justify-between space-y-0">
+                            <FormLabel>
+                              Display thumbnails in original size
+                            </FormLabel>
+                            <FormControl className="">
+                              <Checkbox
+                                onCheckedChange={field.onChange}
+                                checked={field.value}
+                              />
+                            </FormControl>
+                          </FormItem>
+                          <div className="text-xs text-muted-foreground">
+                            This will more closely match the look of X.com, but
+                            will decrease your ability to scan through search
+                            results quickly.
+                          </div>
+                        </div>
+                      )}
+                    />
                   </div>
                 </div>
                 {meta.data && (

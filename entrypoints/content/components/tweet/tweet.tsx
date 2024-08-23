@@ -260,7 +260,8 @@ export const Tweet = ({
                   </div>
                 </div>
               </div>
-              {mainTweetHasMedia ? (
+              {mainTweetHasMedia ||
+              !settings.data?.showOriginalThumbnailSizes ? (
                 <div className="mt-[8px] flex items-start px-[12px] pb-[12px]">
                   <QuoteTweetMedia tweet={tweet} />
                   <div className="line-clamp-5 whitespace-pre-wrap">

@@ -3,12 +3,17 @@ import invariant from "tiny-invariant";
 
 import { cn } from "@acme/ui";
 
+import { useStorage } from "../../../../hooks/useStorage";
 import type { Tweet } from "../../../../shared/tweets";
+import { settingsItem } from "../../../../utils/storage";
 import { MediaElement } from "./media-element";
 
 export const QuoteTweetMedia = ({ tweet }: { tweet: Tweet }) => {
+  const [settings] = useStorage("settings", settingsItem);
   invariant(tweet.quoteTweet, "Quote tweet is required");
-  const isCompact = tweet.mediaElements.length > 0;
+  const isCompact =
+    tweet.mediaElements.length > 0 ||
+    !settings.data?.showOriginalThumbnailSizes;
   const mediaElements = tweet.quoteTweet.mediaElements;
   if (mediaElements.length === 0) return null;
 
@@ -19,6 +24,7 @@ export const QuoteTweetMedia = ({ tweet }: { tweet: Tweet }) => {
     "grid-auto-flow-row": mediaElements.length === 4,
   });
 
+  console.log(isCompact);
   const containerClassName = isCompact
     ? "mr-[12px] size-[100px] flex-shrink-0 rounded-2xl overflow-hidden border"
     : cn(
@@ -70,6 +76,7 @@ export const QuoteTweetMedia = ({ tweet }: { tweet: Tweet }) => {
                   mediaElement.type === "photo" &&
                   "[&_img]:w-full [&_img]:object-cover",
                 mediaElement.type === "video" &&
+                  settings.data?.showOriginalThumbnailSizes &&
                   "[&_img]:max-h-[290px] [&_img]:object-contain",
               )}
             />

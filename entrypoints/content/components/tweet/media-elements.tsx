@@ -2,27 +2,36 @@ import React from "react";
 
 import { cn } from "@acme/ui";
 
+import { useStorage } from "../../../../hooks/useStorage";
 import type { Tweet } from "../../../../shared/tweets";
+import { settingsItem } from "../../../../utils/storage";
 import { MediaElement } from "./media-element";
 
 export const MediaElements = ({ tweet }: { tweet: Tweet }) => {
+  const [settings] = useStorage("settings", settingsItem);
   const mediaElements = tweet.mediaElements;
-  if (mediaElements.length === 0) return null;
+  if (mediaElements.length === 0 || !settings.data) return null;
 
-  const className = cn(
-    "grid gap-0.5 overflow-hidden rounded-2xl mt-[12px] border",
-    {
-      "grid-cols-1": mediaElements.length === 1,
-      "grid-cols-2": mediaElements.length >= 2,
-      "grid-rows-2": mediaElements.length >= 3,
-      "grid-auto-flow-row": mediaElements.length === 4,
-      "w-fit": mediaElements.length === 1 && mediaElements[0]?.type === "photo",
-    },
-    mediaElements.length === 1 ? "max-h-[510px]" : "max-h-[320px]",
-  );
+  const className = cn("grid gap-0.5 overflow-hidden rounded-2xl border", {
+    "grid-cols-1": mediaElements.length === 1,
+    "grid-cols-2": mediaElements.length >= 2,
+    "grid-rows-2": mediaElements.length >= 3,
+    "grid-auto-flow-row": mediaElements.length === 4,
+    "w-fit": mediaElements.length === 1 && mediaElements[0]?.type === "photo",
+    "max-h-[510px]":
+      mediaElements.length === 1 && settings.data.showOriginalThumbnailSizes,
+    "max-h-[320px]":
+      mediaElements.length !== 1 && settings.data.showOriginalThumbnailSizes,
+    "max-h-[120px]": !settings.data.showOriginalThumbnailSizes,
+  });
+
+  const isCompact = !settings.data.showOriginalThumbnailSizes;
+  const containerClassName = isCompact
+    ? "mr-[12px] size-[100px] flex-shrink-0 rounded-2xl overflow-hidden border"
+    : "";
 
   return (
-    <div className={className}>
+    <div className={cn(className, containerClassName)}>
       {mediaElements.length === 3 ? (
         <>
           <MediaElement
@@ -56,8 +65,15 @@ export const MediaElements = ({ tweet }: { tweet: Tweet }) => {
               key={index}
               mediaElement={mediaElement}
               tweet={tweet}
-              isCompact={mediaElements.length > 1}
-              className="[&_img]:w-full [&_img]:object-cover"
+              isCompact={
+                mediaElements.length > 1 ||
+                !settings.data.showOriginalThumbnailSizes
+              }
+              className={cn(
+                settings.data.showOriginalThumbnailSizes
+                  ? "[&_img]:w-full [&_img]:object-cover"
+                  : undefined,
+              )}
             />
           ))
       )}

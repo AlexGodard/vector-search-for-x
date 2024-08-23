@@ -17,13 +17,16 @@ export const MediaElement = ({
   isCompact?: boolean;
   className?: string;
 }) => {
+  console.log("mediaElement", mediaElement, isCompact);
   const img = (
     <img
       src={mediaElement.src}
       className={cn("h-full", {
         "max-h-[510px] object-contain": !isCompact,
-        "w-full object-cover": isCompact || mediaElement.type === "video",
-        "w-full bg-black object-contain": mediaElement.type === "video",
+        "min-h-0 w-full min-w-0 object-cover":
+          isCompact || mediaElement.type === "video",
+        "w-full bg-black object-contain":
+          mediaElement.type === "video" && !isCompact,
       })}
       alt=""
     />
@@ -33,14 +36,24 @@ export const MediaElement = ({
     <>
       {mediaElement.type === "video" && (
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="flex size-16 items-center justify-center rounded-full bg-secondary/50">
+          <div
+            className={cn(
+              "flex items-center justify-center rounded-full bg-secondary/50",
+              isCompact ? "size-8" : "size-16",
+            )}
+          >
             <PlayButton />
           </div>
         </div>
       )}
       {img}
       {mediaElement.caption && (
-        <div className="absolute bottom-[12px] left-[12px] right-[12px]">
+        <div
+          className={cn(
+            "absolute right-[12px]",
+            isCompact ? "bottom-[4px] left-[4px]" : "bottom-[12px] left-[12px]",
+          )}
+        >
           <span className="inline-block h-[20px] whitespace-nowrap break-words rounded bg-black/70 px-1.5 text-[13px] text-white">
             {mediaElement.caption}
           </span>
@@ -50,7 +63,7 @@ export const MediaElement = ({
   );
 
   return (
-    <div className={cn("relative h-full w-full", className)}>
+    <div className={cn("relative h-full min-h-0 w-full min-w-0", className)}>
       {mediaElement.type === "photo" ? (
         <AnchorNoPropagation href={"https://x.com" + mediaElement.url}>
           {content}

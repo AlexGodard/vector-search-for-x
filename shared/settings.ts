@@ -10,6 +10,7 @@ export const settingsSchema = z.object({
   hideResultsUnder: z.number(),
   // sendUsageStatistics: z.boolean(),
   cloudSyncEnabled: z.boolean(),
+  showOriginalThumbnailSizes: z.boolean(),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
