@@ -17,7 +17,6 @@ export const MediaElement = ({
   isCompact?: boolean;
   className?: string;
 }) => {
-  console.log("mediaElement", mediaElement, isCompact);
   const img = (
     <img
       src={mediaElement.src}

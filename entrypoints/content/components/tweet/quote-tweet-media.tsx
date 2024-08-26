@@ -24,7 +24,6 @@ export const QuoteTweetMedia = ({ tweet }: { tweet: Tweet }) => {
     "grid-auto-flow-row": mediaElements.length === 4,
   });
 
-  console.log(isCompact);
   const containerClassName = isCompact
     ? "mr-[12px] size-[100px] flex-shrink-0 rounded-2xl overflow-hidden border"
     : cn(
