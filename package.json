@@ -10,7 +10,7 @@
     "build": "tsc && wxt build",
     "zip": "wxt zip",
     "submit": "wxt submit --chrome-zip .output/*-chrome.zip",
-    "clean": "rm -rf .turbo node_modules dist",
+    "clean": "git clean -xdf .cache .turbo dist node_modules",
     "lint": "eslint",
     "format": "prettier --check \"**/*.{js,ts,json}\"",
     "sentry:sourcemaps": "pnpm with-env:dev sentry-cli sourcemaps inject --org alexandre-godard --project vector-search-for-x ./build/chrome-mv3-prod && pnpm with-env:dev sentry-cli sourcemaps upload --org alexandre-godard --project vector-search-for-x ./build/chrome-mv3-prod",
