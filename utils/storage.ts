@@ -27,7 +27,7 @@ export const themeItem = storage.defineItem<Theme>("local:theme", {
   fallback: "rgb(0, 0, 0)",
 });
 
-export const lastSyncedAtItem = storage.defineItem<number | undefined>(
+export const lastSyncedAtItem = storage.defineItem<string | undefined>(
   "local:lastSyncedAt",
 );
 
@@ -45,4 +45,10 @@ export const popupStateItem = storage.defineItem<{
 
 export const countItem = storage.defineItem<number>("local:count", {
   fallback: 0,
+});
+
+export const lastSyncedAtByBucketItem = storage.defineItem<
+  Record<string, string>
+>("local:lastSyncedAtByBucket", {
+  fallback: {},
 });

@@ -148,30 +148,15 @@ const SettingsDialog = ({
     },
   });
 
-  useEffect(() => {
-    // Check lastSyncedAt and trigger sync if more than 5 minutes have passed
-    if (!sync.isPending && !meta.isPending && settings.data?.cloudSyncEnabled) {
-      if (meta.data?.lastSyncedAt) {
-        const minutesSinceLastSync = differenceInMinutes(
-          new Date(),
-          new Date(meta.data.lastSyncedAt),
-        );
-        if (minutesSinceLastSync >= 5) {
-          sync.mutate();
-        }
-      } else {
-        sync.mutate();
-      }
-    }
-  }, [meta.data?.lastSyncedAt]);
-
-  useInterval(
-    () => {
-      if (!settings.data?.cloudSyncEnabled) return;
-      sync.mutate();
+  const generateFakeTweets = useMutation({
+    mutationKey: ["generateFakeTweets"],
+    mutationFn: async () => {
+      return driveStorage.generateAndStoreFakeTweets(500, 3);
     },
-    1000 * 60 * 5,
-  );
+    onSuccess: () => {
+      void meta.refetch();
+    },
+  });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     await setSettings(values);
@@ -209,6 +194,23 @@ const SettingsDialog = ({
                     name="openaiApiKey"
                     render={({ field, fieldState }) => (
                       <FormItem>
+                        {import.meta.env.VITE_OPENAI_API_KEY ? (
+                          <div>{import.meta.env.VITE_OPENAI_API_KEY}</div>
+                        ) : (
+                          ""
+                        )}
+                        {import.meta.env.MODE === "development" && (
+                          <Button
+                            type="button"
+                            disabled={generateFakeTweets.isPending}
+                            className="block"
+                            onClick={() => generateFakeTweets.mutateAsync()}
+                          >
+                            {generateFakeTweets.isPending
+                              ? "Generating..."
+                              : "Generate fake tweets"}
+                          </Button>
+                        )}
                         <FormLabel>
                           OpenAI API Key{" "}
                           <a
@@ -468,6 +470,12 @@ const SettingsDialog = ({
                         {settings.data?.cloudSyncEnabled ? "Disable" : "Enable"}
                       </Button>
                     </div>
+                    {sync.data?.success && (
+                      <div>
+                        Pushed: {sync.data.pushedCount}, Pulled:{" "}
+                        {sync.data.pulledCount}
+                      </div>
+                    )}
                     {sync.data?.error && (
                       <div className="text-xs text-red-500">
                         An error occurred while syncing. We have been notified

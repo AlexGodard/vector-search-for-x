@@ -518,7 +518,10 @@ async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
     }
 
     // Validate the data
-    const tweet = tweetSchema.parse(tweetData);
+    const tweet = tweetSchema.parse({
+      ...tweetData,
+      savedAt: new Date().toISOString(),
+    });
     // console.log({
     //   took: Number((performance.now() - t0).toFixed(3)),
     //   content: tweet.content,

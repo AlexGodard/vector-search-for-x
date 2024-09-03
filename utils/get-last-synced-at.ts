@@ -17,69 +17,51 @@ export function getAuthToken() {
 }
 
 export async function deleteAllTweetsFromCloud() {
+  const baseUrl = "https://www.googleapis.com/drive/v3";
+
   try {
     const token = z.string().parse(await getAuthToken());
 
-    // 1. Fetch existing file from Google Drive
+    // List files in the appDataFolder
     const listResponse = await fetch(
-      "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='tweets.zip'&fields=files(id)",
+      `${baseUrl}/files?spaces=appDataFolder&fields=files(id)&pageSize=1000`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       },
     );
+
     const listResult = z
       .object({
         files: z.array(z.object({ id: z.string() })),
       })
       .parse(await listResponse.json());
-    const existingFileId = listResult.files[0]?.id;
 
-    if (!existingFileId) {
-      // console.log("No existing tweets file found. Nothing to delete.");
-      return { success: true };
-    }
+    console.log(`Found ${listResult.files.length} files in appDataFolder`);
 
-    // 2. Create an empty zip file
-    const zipWriter = new ZipWriter(new BlobWriter("application/zip"));
-    await zipWriter.add(
-      "tweets.json",
-      new BlobReader(new Blob([JSON.stringify([])])),
-    );
-    const emptyZipContent = await zipWriter.close();
+    // Delete each file
+    const deletePromises = listResult.files.map(async (file) => {
+      const deleteResponse = await fetch(`${baseUrl}/files/${file.id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-    // 3. Update the existing file with empty content
-    const updateUrl = `https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=multipart`;
-    const metadata = {
-      name: "tweets.zip",
-      mimeType: "application/zip",
-    };
-
-    const formData = new FormData();
-    formData.append(
-      "metadata",
-      new Blob([JSON.stringify(metadata)], { type: "application/json" }),
-    );
-    formData.append("file", emptyZipContent);
-
-    const updateResponse = await fetch(updateUrl, {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      body: formData,
+      if (!deleteResponse.ok) {
+        throw new Error(
+          `Failed to delete file ${file.id}: HTTP error! status: ${deleteResponse.status}`,
+        );
+      }
     });
 
-    if (!updateResponse.ok) {
-      throw new Error("Failed to update Drive file with empty content");
-    }
+    // Wait for all delete operations to complete
+    await Promise.all(deletePromises);
 
-    // 4. Update last synced time
-    await lastSyncedAtItem.setValue(new Date().getTime());
+    console.log("All files deleted successfully");
 
-    // console.log("All tweets deleted from cloud storage successfully");
-    return { success: true };
+    return { success: true, deletedCount: listResult.files.length };
   } catch (error) {
     console.error("Failed to delete tweets from cloud:", error);
     return {
@@ -87,4 +69,32 @@ export async function deleteAllTweetsFromCloud() {
       error: error instanceof Error ? error.message : String(error),
     };
   }
+}
+
+interface BatchRequest {
+  method: string;
+  path: string;
+  headers: {
+    "Content-Type": string;
+    "Content-ID": string;
+    [key: string]: string;
+  };
+  body?: string;
+}
+
+function createBatchRequestBody(requests: BatchRequest[]): string {
+  let body = "";
+  requests.forEach((req) => {
+    body += "--batch_boundary\r\n";
+    body += "Content-Type: application/http\r\n";
+    body += `Content-ID: ${req.headers["Content-ID"]}\r\n\r\n`;
+    body += `${req.method} ${req.path}\r\n`;
+    Object.entries(req.headers).forEach(([key, value]) => {
+      body += `${key}: ${value}\r\n`;
+    });
+    body += "\r\n";
+    if (req.body) body += req.body + "\r\n";
+  });
+  body += "--batch_boundary--";
+  return body;
 }

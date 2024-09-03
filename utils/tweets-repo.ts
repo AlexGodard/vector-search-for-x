@@ -5,7 +5,7 @@ import type { IDBPDatabase } from "idb";
 import { MemoryVectorStore } from "langchain/vectorstores/memory";
 import invariant from "tiny-invariant";
 import type { SetRequired } from "type-fest";
-import { z } from "zod";
+import { map, z } from "zod";
 
 import type { Settings } from "../shared/settings";
 import type { Tweet } from "../shared/tweets";
@@ -21,6 +21,7 @@ export interface SearchOptions {
 
 export interface TweetsRepo {
   createOrUpdate(tweet: Tweet): Promise<void>;
+  createOrUpdateBatch(tweets: Tweet[]): Promise<void>;
   createEmbeddings(
     embeddingModel: "text-embedding-3-small" | "text-embedding-3-large",
   ): Promise<void>;
@@ -29,6 +30,7 @@ export interface TweetsRepo {
   getOne(id: Tweet["tweetId"]): Promise<Tweet | undefined>;
   getOneOrThrow(id: Tweet["tweetId"]): Promise<Tweet>;
   getAll(): Promise<Tweet[]>;
+  getCount(): Promise<number>;
   getMany(ids: Tweet["tweetId"][]): Promise<Tweet[]>;
   getMeta(): Promise<{
     count: number;
@@ -49,6 +51,10 @@ export interface TweetsRepo {
 
 function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
   return {
+    getCount: async () => {
+      const result = await (await db).count("tweets");
+      return result;
+    },
     async createOrUpdate(tweet) {
       const settings = await settingsItem.getValue();
       const existingTweet = await this.getOne(tweet.tweetId);
@@ -98,6 +104,76 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
         }
       }
     },
+    async createOrUpdateBatch(tweets: Tweet[]) {
+      const settings = await settingsItem.getValue();
+      const embeddingModel = settings.openaiEmbeddingModel;
+
+      // Get all existing tweets in one query
+      const existingTweets = await this.getMany(tweets.map((t) => t.tweetId));
+      const existingTweetsMap = new Map(
+        existingTweets.filter(Boolean).map((t) => [t.tweetId, t]),
+      );
+
+      const tweetsToUpdate: Tweet[] = [];
+      const tweetsNeedingEmbeddings: Tweet[] = [];
+      let newTweetsCount = 0;
+
+      for (const tweet of tweets) {
+        const existingTweet = existingTweetsMap.get(tweet.tweetId);
+
+        if (!existingTweet) {
+          newTweetsCount++;
+          if (embeddingModel && tweet.content) {
+            tweetsNeedingEmbeddings.push(tweet);
+          } else {
+            tweetsToUpdate.push(tweet);
+          }
+        } else if (embeddingModel) {
+          if (
+            !existingTweet[embeddingModel] ||
+            existingTweet.content !== tweet.content
+          ) {
+            tweetsNeedingEmbeddings.push(tweet);
+          } else {
+            tweetsToUpdate.push({ ...existingTweet, ...tweet });
+          }
+        } else {
+          tweetsToUpdate.push({ ...existingTweet, ...tweet });
+        }
+      }
+
+      // Generate embeddings in batch if needed
+      if (tweetsNeedingEmbeddings.length > 0 && embeddingModel) {
+        const embeddings = new OpenAIEmbeddings({
+          openAIApiKey: settings.openaiApiKey,
+          modelName: embeddingModel,
+        });
+        const contents = tweetsNeedingEmbeddings.map((t) => t.content!);
+        const embeddingResults = await embeddings.embedDocuments(contents);
+
+        tweetsNeedingEmbeddings.forEach((tweet, index) => {
+          tweetsToUpdate.push({
+            ...tweet,
+            [embeddingModel]: embeddingResults[index],
+          });
+        });
+      }
+
+      // Perform batch update
+      const dbInstance = await db;
+      const tx = dbInstance.transaction("tweets", "readwrite");
+      const store = tx.objectStore("tweets");
+
+      await Promise.all([
+        ...tweetsToUpdate.map((tweet) => store.put(tweet)),
+        tx.done,
+      ]);
+
+      // Update count
+      if (newTweetsCount > 0) {
+        await countItem.setValue((await countItem.getValue()) + newTweetsCount);
+      }
+    },
     async createEmbeddings(
       embeddingModel: "text-embedding-3-small" | "text-embedding-3-large",
     ) {
@@ -133,7 +209,7 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
       await (await db).clear("tweets");
       // Also delete everything on cloud
       await deleteAllTweetsFromCloud();
-      await lastSyncedAtItem.setValue(new Date().getTime());
+      await lastSyncedAtItem.setValue(new Date().toISOString());
       await countItem.setValue(0);
     },
     async getOne(id) {
@@ -159,7 +235,7 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
 
       const tweetsWithContent = allTweets.filter((tweet) => tweet.content);
       const lastSyncedAt = await lastSyncedAtItem.getValue();
-      return {
+      const value = {
         count: allTweets.length,
         tweetsWithContent: tweetsWithContent.length,
         "text-embedding-3-large": tweetsWithContent.filter(
@@ -170,6 +246,8 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
         ).length,
         lastSyncedAt: lastSyncedAt ? new Date(lastSyncedAt) : undefined,
       };
+      console.log(value);
+      return value;
     },
     async search({ q, nameFilter, contentFilter, settings }: SearchOptions) {
       const model = settings.openaiEmbeddingModel;
