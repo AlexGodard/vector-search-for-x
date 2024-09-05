@@ -75,6 +75,7 @@ const RecreateEmbeddings = ({
     },
     onSuccess: () => {
       onClose(true);
+      return driveStorage.sync();
     },
   });
 
@@ -99,8 +100,8 @@ const RecreateEmbeddings = ({
     mutationFn: async () => {
       return driveStorage.sync();
     },
-    onSuccess: () => {
-      void meta.refetch();
+    onSuccess: async () => {
+      await meta.refetch();
     },
   });
 

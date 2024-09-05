@@ -5,7 +5,7 @@ import type { IDBPDatabase } from "idb";
 import { MemoryVectorStore } from "langchain/vectorstores/memory";
 import invariant from "tiny-invariant";
 import type { SetRequired } from "type-fest";
-import { map, z } from "zod";
+import { z } from "zod";
 
 import type { Settings } from "../shared/settings";
 import type { Tweet } from "../shared/tweets";
@@ -65,6 +65,7 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
         const embeddings = new OpenAIEmbeddings({
           openAIApiKey: settings.openaiApiKey,
           modelName: embeddingModel,
+          dimensions: 256,
         });
         invariant(tweet.content, "Tweet content is required");
         const documentRes = await embeddings.embedDocuments([tweet.content]);
@@ -147,6 +148,7 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
         const embeddings = new OpenAIEmbeddings({
           openAIApiKey: settings.openaiApiKey,
           modelName: embeddingModel,
+          dimensions: 256,
         });
         const contents = tweetsNeedingEmbeddings.map((t) => t.content!);
         const embeddingResults = await embeddings.embedDocuments(contents);
@@ -186,6 +188,7 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
       const embeddings = new OpenAIEmbeddings({
         openAIApiKey: settings.openaiApiKey,
         modelName: embeddingModel,
+        dimensions: 256,
       });
       const documentRes = await embeddings.embedDocuments(
         allTweetsWithContent.map((tweet) => tweet.content),
@@ -193,6 +196,7 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
 
       const tweetsToUpsert = allTweetsWithContent.map((tweet, i) => ({
         ...tweet,
+        embeddingsUpdatedAt: new Date().toISOString(),
         [embeddingModel]: documentRes[i],
       }));
 
@@ -223,7 +227,15 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
       return tweet;
     },
     async getAll() {
-      return (await (await db).getAll("tweets")) as Tweet[];
+      const start = performance.now();
+
+      const tweets = (await (await db).getAll("tweets")) as Tweet[];
+
+      const end = performance.now();
+      console.log(`getAll took ${end - start} milliseconds`);
+      console.log(`Retrieved ${tweets.length} tweets`);
+
+      return tweets;
     },
     async getMany(ids: Tweet["tweetId"][]) {
       return Promise.all(
@@ -250,9 +262,12 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
       return value;
     },
     async search({ q, nameFilter, contentFilter, settings }: SearchOptions) {
+      const startTotal = performance.now();
+
       const model = settings.openaiEmbeddingModel;
       invariant(model, "Model must be defined");
 
+      const startGetAllAndFilter = performance.now();
       const allTweets = (await this.getAll()).filter(
         (
           tweet,
@@ -264,12 +279,18 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
           | "contentRaw"
         > => Boolean(tweet[model]),
       );
+      const endGetAllAndFilter = performance.now();
+      console.log(
+        `getAll-and-filter took ${endGetAllAndFilter - startGetAllAndFilter} milliseconds`,
+      );
 
       const embeddings = new OpenAIEmbeddings({
         openAIApiKey: settings.openaiApiKey,
         modelName: settings.openaiEmbeddingModel,
+        dimensions: 256,
       });
 
+      const startVectorStoreCreation = performance.now();
       const vectorStore = new MemoryVectorStore(embeddings);
       await vectorStore.addVectors(
         allTweets.map((tweet) => tweet[model]),
@@ -286,16 +307,25 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
             }),
         ),
       );
+      const endVectorStoreCreation = performance.now();
+      console.log(
+        `vectorStore-creation took ${endVectorStoreCreation - startVectorStoreCreation} milliseconds`,
+      );
 
       let embeddedSearchTerm: number[];
+      const startEmbedQuery = performance.now();
       try {
         embeddedSearchTerm = await embeddings.embedQuery(q);
       } catch (e) {
         console.error("Failed to embed query", e);
         throw e;
       }
+      const endEmbedQuery = performance.now();
+      console.log(
+        `embedQuery took ${endEmbedQuery - startEmbedQuery} milliseconds`,
+      );
 
-      // Retrieve relevant tweets based on the user-provided search query
+      const startSimilaritySearch = performance.now();
       const relevantDocuments =
         await vectorStore.similaritySearchVectorWithScore(
           embeddedSearchTerm,
@@ -325,15 +355,19 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
             return conditions.every((condition) => condition);
           },
         );
+      const endSimilaritySearch = performance.now();
+      console.log(
+        `similaritySearch took ${endSimilaritySearch - startSimilaritySearch} milliseconds`,
+      );
 
+      const startGetManyAndReorder = performance.now();
       const relevantTweets = (await this.getMany(
         relevantDocuments.map(([document]) =>
           z.string().parse(document.metadata.tweetId),
         ),
       )) as SetRequired<Tweet, "content" | "contentRaw">[];
 
-      // Reorder the tweets based on the order of the relevantTweetsMeta
-      return relevantDocuments
+      const result = relevantDocuments
         .map(([tweet, score]) => {
           const foundTweet = relevantTweets.find(
             (t) => t.tweetId === tweet.metadata.tweetId,
@@ -345,6 +379,15 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
           };
         })
         .filter((tweet) => tweet.score >= settings.hideResultsUnder);
+      const endGetManyAndReorder = performance.now();
+      console.log(
+        `getMany-and-reorder took ${endGetManyAndReorder - startGetManyAndReorder} milliseconds`,
+      );
+
+      const endTotal = performance.now();
+      console.log(`search-total took ${endTotal - startTotal} milliseconds`);
+
+      return result;
     },
   };
 }

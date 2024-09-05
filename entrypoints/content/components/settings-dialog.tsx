@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckIcon } from "@radix-ui/react-icons";
+import { CheckIcon, ReloadIcon } from "@radix-ui/react-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { differenceInMinutes, formatDistanceToNow } from "date-fns";
 import { useForm, useWatch } from "react-hook-form";
@@ -92,8 +92,10 @@ const SettingsDialog = ({
   const resetBrowsingHistory = useMutation({
     mutationKey: ["reset-browsing-history"],
     mutationFn: () => tweetsRepo.deleteAll(),
-    onSuccess: () => {
-      return client.invalidateQueries();
+    onSuccess: async () => {
+      await client.invalidateQueries();
+      setShowAreYouSure(false);
+      void countItem.setValue(0);
     },
   });
 
@@ -151,7 +153,7 @@ const SettingsDialog = ({
   const generateFakeTweets = useMutation({
     mutationKey: ["generateFakeTweets"],
     mutationFn: async () => {
-      return driveStorage.generateAndStoreFakeTweets(500, 3);
+      return driveStorage.generateAndStoreFakeTweets(5000, 3);
     },
     onSuccess: () => {
       void meta.refetch();
@@ -427,7 +429,7 @@ const SettingsDialog = ({
                 </div>
                 {meta.data && (
                   <div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="flex items-center space-x-1 text-xs text-muted-foreground">
                       <span>
                         Last cloud sync:{" "}
                         {meta.data.lastSyncedAt &&
@@ -441,7 +443,7 @@ const SettingsDialog = ({
                         {!settings.data?.cloudSyncEnabled && " disabled"} •{" "}
                       </span>
                       {settings.data?.cloudSyncEnabled && (
-                        <>
+                        <div className="flex items-center space-x-1">
                           <Button
                             type="button"
                             onClick={() => sync.mutate()}
@@ -450,9 +452,12 @@ const SettingsDialog = ({
                             disabled={sync.isPending}
                           >
                             {sync.isPending ? "Syncing..." : "Sync Now"}
-                          </Button>{" "}
-                          •{" "}
-                        </>
+                          </Button>
+                          {sync.isPending && (
+                            <ReloadIcon className="ml-1 inline-block size-3 animate-spin text-[rgb(29,155,240)]" />
+                          )}
+                          <div>•</div>
+                        </div>
                       )}
                       <Button
                         type="button"
@@ -499,25 +504,33 @@ const SettingsDialog = ({
                   ) : (
                     <div className="space-x-2">
                       <span className="text-xs">{`Clear ${data?.tweetsWithContent.toLocaleString()} posts?`}</span>
-                      <Button
-                        variant="link"
-                        className="h-auto p-0 text-[rgb(29,155,240)]"
-                        onClick={() => {
-                          resetBrowsingHistory.mutate();
-                          void countItem.setValue(0);
-                          setShowAreYouSure(false);
-                        }}
-                      >
-                        Yes
-                      </Button>
-                      <span>/</span>
-                      <Button
-                        variant="link"
-                        className="h-auto p-0 text-[rgb(29,155,240)]"
-                        onClick={() => setShowAreYouSure(false)}
-                      >
-                        No
-                      </Button>
+                      {resetBrowsingHistory.isPending ? (
+                        <span className="text-muted-foreground">
+                          Deleting...
+                        </span>
+                      ) : (
+                        <>
+                          <Button
+                            type="button"
+                            variant="link"
+                            className="h-auto p-0 text-[rgb(29,155,240)]"
+                            onClick={() => {
+                              resetBrowsingHistory.mutate();
+                            }}
+                          >
+                            Yes
+                          </Button>
+                          <span>/</span>
+                          <Button
+                            type="button"
+                            variant="link"
+                            className="h-auto p-0 text-[rgb(29,155,240)]"
+                            onClick={() => setShowAreYouSure(false)}
+                          >
+                            No
+                          </Button>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>

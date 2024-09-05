@@ -517,10 +517,12 @@ async function handleTweet(tweetNode: Element, tweetsRepo: TweetsRepo) {
       return;
     }
 
+    const now = new Date().toISOString();
     // Validate the data
     const tweet = tweetSchema.parse({
       ...tweetData,
-      savedAt: new Date().toISOString(),
+      savedAt: now,
+      embeddingsUpdatedAt: now,
     });
     // console.log({
     //   took: Number((performance.now() - t0).toFixed(3)),
