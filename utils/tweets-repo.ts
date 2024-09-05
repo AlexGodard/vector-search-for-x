@@ -243,6 +243,7 @@ function createTweetsRepo(db: Promise<IDBPDatabase>): TweetsRepo {
       );
     },
     async getMeta() {
+      console.log("Getting meta");
       const allTweets = await this.getAll();
 
       const tweetsWithContent = allTweets.filter((tweet) => tweet.content);

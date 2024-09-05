@@ -11,6 +11,7 @@ export const settingsItemDefaultValue = {
   hideResultsUnder: 0.2,
   cloudSyncEnabled: false,
   showOriginalThumbnailSizes: false,
+  tweetsMigrated: true,
 };
 
 export const settingsItem = storage.defineItem<Settings>("sync:settings", {
@@ -19,6 +20,9 @@ export const settingsItem = storage.defineItem<Settings>("sync:settings", {
   migrations: {
     2: (settingsV1: Omit<Settings, "showOriginalThumbnailSizes">): Settings => {
       return { ...settingsV1, showOriginalThumbnailSizes: false };
+    },
+    3: (settingsV2: Omit<Settings, "tweetsMigrated">): Settings => {
+      return { ...settingsV2, tweetsMigrated: false };
     },
   },
 });
