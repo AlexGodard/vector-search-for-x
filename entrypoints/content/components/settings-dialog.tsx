@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckIcon, ReloadIcon } from "@radix-ui/react-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { differenceInMinutes, formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow } from "date-fns";
 import { useForm, useWatch } from "react-hook-form";
+import { omit } from "remeda";
 import invariant from "tiny-invariant";
 import { z } from "zod";
 
-import { useInterval } from "@acme/hooks";
+import { axiomIngest } from "@acme/hooks/utils";
 import { cn } from "@acme/ui";
 import { Button } from "@acme/ui/button";
 import { Checkbox } from "@acme/ui/checkbox";
@@ -161,6 +162,23 @@ const SettingsDialog = ({
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    invariant(import.meta.env.VITE_AXIOM_DATASET, "AXIOM_DATASET is required");
+    invariant(import.meta.env.VITE_AXIOM_TOKEN, "AXIOM_TOKEN is required");
+    void axiomIngest(
+      {
+        msg: "Saved settings",
+        data: JSON.stringify({
+          ...values,
+          openaiApiKey: values.openaiApiKey ? "<redacted>" : undefined,
+        }),
+      },
+      {
+        app: "vector-search-for-x",
+        datasetName: import.meta.env.VITE_AXIOM_DATASET,
+        token: import.meta.env.VITE_AXIOM_TOKEN,
+        environment: import.meta.env.MODE,
+      },
+    );
     await setSettings(values);
     onClose(false);
   }

@@ -1,7 +1,4 @@
-import { BlobReader, BlobWriter, ZipWriter } from "@zip.js/zip.js";
 import { z } from "zod";
-
-import { lastSyncedAtItem } from "./storage";
 
 export function getAuthToken() {
   return new Promise((resolve, reject) => {
