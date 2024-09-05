@@ -1,3 +1,4 @@
+import { sentryVitePlugin } from "@sentry/vite-plugin";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "wxt";
 
@@ -26,19 +27,34 @@ export default defineConfig({
     keepProfileChanges: true,
     startUrls: ["https://x.com"],
   },
-  vite: () => ({
-    build: {
-      sourcemap: false,
-      rollupOptions: {
-        onwarn(warning, defaultHandler) {
-          if (warning.code === "SOURCEMAP_ERROR") {
-            return;
-          }
+  zip: {
+    exclude: ["**/*.js.map"],
+  },
+  vite: () => {
+    return {
+      build: {
+        sourcemap: true,
+        rollupOptions: {
+          onwarn(warning, defaultHandler) {
+            if (warning.code === "SOURCEMAP_ERROR") {
+              return;
+            }
 
-          defaultHandler(warning);
+            defaultHandler(warning);
+          },
         },
       },
-    },
-    plugins: [react()],
-  }),
+      plugins: [
+        react(),
+        sentryVitePlugin({
+          authToken: import.meta.env.VITE_SENTRY_AUTH_TOKEN,
+          sourcemaps: {
+            filesToDeleteAfterUpload: ["**/*.js.map"],
+          },
+          org: "alexandre-godard",
+          project: "vector-search-for-x",
+        }),
+      ],
+    };
+  },
 });
