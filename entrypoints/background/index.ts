@@ -69,5 +69,35 @@ export default defineBackground(() => {
         },
       );
     }
+    if (!value.tweetsMigrated2) {
+      const tweetsRepo = getTweetsRepo();
+      const allTweets = await tweetsRepo.getAll();
+
+      const newTweets = allTweets.map((tweet) => {
+        return {
+          ...tweet,
+          savedAt: tweet.savedAt ?? new Date().toISOString(),
+        };
+      });
+      await tweetsRepo.createOrUpdateBatch(newTweets);
+      invariant(
+        import.meta.env.VITE_AXIOM_DATASET,
+        "AXIOM_DATASET is required",
+      );
+      invariant(import.meta.env.VITE_AXIOM_TOKEN, "AXIOM_TOKEN is required");
+      await settingsItem.setValue({ ...value, tweetsMigrated2: true });
+      void axiomIngest(
+        {
+          msg: "Migrated tweets 2",
+          tweets: newTweets.length,
+        },
+        {
+          app: "vector-search-for-x",
+          datasetName: import.meta.env.VITE_AXIOM_DATASET,
+          token: import.meta.env.VITE_AXIOM_TOKEN,
+          environment: import.meta.env.MODE,
+        },
+      );
+    }
   });
 });

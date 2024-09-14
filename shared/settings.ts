@@ -12,6 +12,7 @@ export const settingsSchema = z.object({
   cloudSyncEnabled: z.boolean(),
   showOriginalThumbnailSizes: z.boolean(),
   tweetsMigrated: z.boolean(),
+  tweetsMigrated2: z.boolean(),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

@@ -10,7 +10,7 @@ const mediaElementSchema = z.object({
 });
 export const tweetSchema = z
   .object({
-    savedAt: z.string(),
+    savedAt: z.string().optional(),
     href: z.string(),
     tweetId: z.string(),
     avatarUrl: z.string().url(),
