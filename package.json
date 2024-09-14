@@ -43,7 +43,7 @@
     "@zip.js/zip.js": "^2.7.52",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
-    "date-fns": "4.0.0-beta.1",
+    "date-fns": "^3.6.0",
     "dexie": "^4.0.8",
     "html-react-parser": "^5.1.16",
     "idb": "^8.0.0",
