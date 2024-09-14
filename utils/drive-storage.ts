@@ -81,10 +81,11 @@ async function syncToDrive(localTweets: Tweet[]) {
   // Compare local tweets with sync cache and remote buckets
   const localBuckets = new Map<string, Date>();
   for (const tweet of localTweets) {
-    invariant(tweet.savedAt, "Saved at is required");
-    const bucketDate = formatDate(parseISO(tweet.savedAt));
+    const bucketDate = formatDate(
+      parseISO(tweet.savedAt ?? new Date().toISOString()),
+    );
     const lastUpdateTime = max([
-      parseISO(tweet.savedAt),
+      parseISO(tweet.savedAt ?? new Date().toISOString()),
       parseISO(tweet.embeddingsUpdatedAt),
     ]);
     // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
@@ -148,8 +149,10 @@ async function syncToDrive(localTweets: Tweet[]) {
     console.log(`Syncing bucket for ${bucketDate}. Reason: ${syncReason}`);
 
     const localBucketTweets = localTweets.filter((tweet) => {
-      invariant(tweet.savedAt, "Saved at is required");
-      return isSameDay(parseISO(tweet.savedAt), parseISO(bucketDate));
+      return isSameDay(
+        parseISO(tweet.savedAt ?? new Date().toISOString()),
+        parseISO(bucketDate),
+      );
     });
     const remoteBucketFile = listResult.files.find(
       (file) => file.name === `tweets_${bucketDate}.zip`,
