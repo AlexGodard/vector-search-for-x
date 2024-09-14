@@ -81,11 +81,13 @@ async function syncToDrive(localTweets: Tweet[]) {
   // Compare local tweets with sync cache and remote buckets
   const localBuckets = new Map<string, Date>();
   for (const tweet of localTweets) {
+    invariant(tweet.savedAt, "Saved at is required");
     const bucketDate = formatDate(parseISO(tweet.savedAt));
     const lastUpdateTime = max([
       parseISO(tweet.savedAt),
       parseISO(tweet.embeddingsUpdatedAt),
     ]);
+    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
     const currentLatest = localBuckets.get(bucketDate) || new Date(0);
     if (isAfter(lastUpdateTime, currentLatest)) {
       localBuckets.set(bucketDate, lastUpdateTime);
@@ -145,9 +147,10 @@ async function syncToDrive(localTweets: Tweet[]) {
     const bucketStartTime = performance.now();
     console.log(`Syncing bucket for ${bucketDate}. Reason: ${syncReason}`);
 
-    const localBucketTweets = localTweets.filter((tweet) =>
-      isSameDay(parseISO(tweet.savedAt), parseISO(bucketDate)),
-    );
+    const localBucketTweets = localTweets.filter((tweet) => {
+      invariant(tweet.savedAt, "Saved at is required");
+      return isSameDay(parseISO(tweet.savedAt), parseISO(bucketDate));
+    });
     const remoteBucketFile = listResult.files.find(
       (file) => file.name === `tweets_${bucketDate}.zip`,
     );
@@ -229,6 +232,8 @@ function mergeTweets(localTweets: Tweet[], remoteTweets: Tweet[]): Tweet[] {
       mergedMap.set(localTweet.tweetId, localTweet);
     } else {
       const mergedTweet = { ...existingTweet };
+      invariant(localTweet.savedAt, "Saved at is required");
+      invariant(existingTweet.savedAt, "Saved at is required");
       if (
         isAfter(parseISO(localTweet.savedAt), parseISO(existingTweet.savedAt))
       ) {
