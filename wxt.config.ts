@@ -11,7 +11,6 @@ export default defineConfig({
   manifest: {
     permissions: ["storage", "identity"],
     name: "Vector Search for X (formerly Twitter)",
-    // @ts-expect-error https://github.com/wxt-dev/wxt/issues/521
     oauth2: {
       client_id:
         process.env.NODE_ENV === "development"
