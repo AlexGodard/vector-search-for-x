@@ -13,6 +13,7 @@ export const settingsSchema = z.object({
   showOriginalThumbnailSizes: z.boolean(),
   tweetsMigrated: z.boolean(),
   tweetsMigrated2: z.boolean(),
+  tweetsMigrated3: z.boolean(),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

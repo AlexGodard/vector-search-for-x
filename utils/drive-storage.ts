@@ -86,7 +86,7 @@ async function syncToDrive(localTweets: Tweet[]) {
     );
     const lastUpdateTime = max([
       parseISO(tweet.savedAt ?? new Date().toISOString()),
-      parseISO(tweet.embeddingsUpdatedAt),
+      parseISO(tweet.embeddingsUpdatedAt ?? new Date().toISOString()),
     ]);
     // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
     const currentLatest = localBuckets.get(bucketDate) || new Date(0);

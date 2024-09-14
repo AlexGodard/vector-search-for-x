@@ -1,7 +1,7 @@
 {
   "name": "@acme/vector-search-for-x",
   "appName": "Vector Search for X (formerly Twitter)",
-  "version": "0.0.19",
+  "version": "0.0.20",
   "description": "Automatically vectorize tweets you've seen so you can actually find them later.",
   "author": "Alexandre Godard <alexandre@godard.me>",
   "type": "module",

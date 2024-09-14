@@ -81,7 +81,7 @@ export const tweetSchema = z
     "text-embedding-3-small": z.array(z.number()).optional(),
     "text-embedding-3-large": z.array(z.number()).optional(),
     isAd: z.boolean(),
-    embeddingsUpdatedAt: z.string(),
+    embeddingsUpdatedAt: z.string().optional(),
   })
   .strict();
 
