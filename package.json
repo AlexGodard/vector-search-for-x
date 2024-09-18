@@ -15,8 +15,7 @@
     "format": "prettier --check \"**/*.{js,ts,json}\"",
     "with-env:dev": "dotenv -e ../../.env.local -e .env.local --",
     "with-env:test": "dotenv -e ../../.env.local -e ../../.env.test -e .env.local -o --",
-    "with-env:prod": "dotenv -e ../../.env.production -e .env.production --",
-    "postinstall": "wxt prepare"
+    "with-env:prod": "dotenv -e ../../.env.production -e .env.production --"
   },
   "dependencies": {
     "@acme/ts-utils": "workspace:*",
