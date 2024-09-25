@@ -154,7 +154,7 @@ const SettingsDialog = ({
   const generateFakeTweets = useMutation({
     mutationKey: ["generateFakeTweets"],
     mutationFn: async () => {
-      return driveStorage.generateAndStoreFakeTweets(5000, 3);
+      return driveStorage.generateAndStoreFakeTweets(100, 3);
     },
     onSuccess: () => {
       void meta.refetch();
