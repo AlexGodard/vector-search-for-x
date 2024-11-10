@@ -73,7 +73,7 @@
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.47",
     "prettier": "^3.3.3",
-    "typescript": "^5.6.2",
+    "typescript": "^5.6.3",
     "wxt": "0.19.10"
   },
   "prettier": "@acme/prettier-config",
