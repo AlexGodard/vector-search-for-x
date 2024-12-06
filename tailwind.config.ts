@@ -1,5 +1,3 @@
-import type { Config } from "tailwindcss";
-
 import uiConfig from "@acme/ui/config";
 
 export default {
@@ -26,4 +24,4 @@ export default {
       },
     },
   },
-} satisfies Config;
+};
