@@ -47,7 +47,7 @@
     "html-react-parser": "^5.2.1",
     "idb": "^8.0.1",
     "langchain": "^0.3.7",
-    "lucide-react": "^0.468.0",
+    "lucide-react": "^0.469.0",
     "qs": "^6.13.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
