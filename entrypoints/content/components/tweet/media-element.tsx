@@ -37,7 +37,7 @@ export const MediaElement = ({
         <div className="absolute inset-0 flex items-center justify-center">
           <div
             className={cn(
-              "flex items-center justify-center rounded-full bg-secondary/50",
+              "bg-secondary/50 flex items-center justify-center rounded-full",
               isCompact ? "size-8" : "size-16",
             )}
           >
@@ -53,7 +53,7 @@ export const MediaElement = ({
             isCompact ? "bottom-[4px] left-[4px]" : "bottom-[12px] left-[12px]",
           )}
         >
-          <span className="inline-block h-[20px] whitespace-nowrap break-words rounded bg-black/70 px-1.5 text-[13px] text-white">
+          <span className="inline-block h-[20px] rounded-sm bg-black/70 px-1.5 text-[13px] break-words whitespace-nowrap text-white">
             {mediaElement.caption}
           </span>
         </div>

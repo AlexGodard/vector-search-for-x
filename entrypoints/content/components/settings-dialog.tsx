@@ -333,7 +333,7 @@ const SettingsDialog = ({
                     )}
                   />
                   <div className="p-0"></div>
-                  <div className="space-y-2 rounded-lg border p-3 shadow-sm">
+                  <div className="space-y-2 rounded-lg border p-3 shadow-xs">
                     <FormField
                       control={form.control}
                       name="displayScores"
@@ -435,7 +435,7 @@ const SettingsDialog = ({
                               />
                             </FormControl>
                           </FormItem>
-                          <div className="text-xs text-muted-foreground">
+                          <div className="text-muted-foreground text-xs">
                             This will more closely match the look of X.com, but
                             will decrease your ability to scan through search
                             results quickly.
@@ -447,7 +447,7 @@ const SettingsDialog = ({
                 </div>
                 {meta.data && (
                   <div>
-                    <div className="flex items-center space-x-1 text-xs text-muted-foreground">
+                    <div className="text-muted-foreground flex items-center space-x-1 text-xs">
                       <span>
                         Last cloud sync:{" "}
                         {meta.data.lastSyncedAt &&

@@ -133,7 +133,7 @@ export const Tweet = ({
 
   return (
     <div
-      className="font-chirp flex px-4 pt-4 transition hover:cursor-pointer hover:bg-primary/[0.03]"
+      className="font-chirp hover:bg-primary/[0.03] flex px-4 pt-4 transition hover:cursor-pointer"
       onClick={() =>
         window.open(
           "https://x.com/" + tweet.handle + "/status/" + tweet.tweetId,
@@ -154,17 +154,17 @@ export const Tweet = ({
         </a>
       </div>
       <div className="w-full min-w-[0] grow basis-0 pb-[12px] text-[15px] leading-[20px]">
-        <div className="mb-0.5 flex w-full min-w-[0] flex-shrink flex-row align-baseline text-muted-foreground">
+        <div className="text-muted-foreground mb-0.5 flex w-full min-w-[0] shrink flex-row align-baseline">
           <AnchorNoPropagation
             href={"https://x.com/" + tweet.handle}
-            className="min-w-[0] shrink overflow-hidden whitespace-nowrap break-words font-bold text-primary hover:[&_span]:underline"
+            className="text-primary min-w-[0] shrink overflow-hidden font-bold break-words whitespace-nowrap hover:[&_span]:underline"
           >
             {renderDisplayName(tweet.displayNameRaw, tweet)}
           </AnchorNoPropagation>
           <div className="flex min-w-[0] shrink">
             <AnchorNoPropagation
               href={"https://x.com/" + tweet.handle}
-              className="ml-1 min-w-[0] shrink overflow-hidden whitespace-nowrap break-words text-muted-foreground"
+              className="text-muted-foreground ml-1 min-w-[0] shrink overflow-hidden break-words whitespace-nowrap"
               style={{ fontFeatureSettings: '"ss01"' }}
             >
               @{tweet.handle}
@@ -174,7 +174,7 @@ export const Tweet = ({
               href={
                 "https://x.com/" + tweet.handle + "/status/" + tweet.tweetId
               }
-              className="whitespace-nowrap break-words hover:underline"
+              className="break-words whitespace-nowrap hover:underline"
             >
               {formatCompactTimeAgo(new Date(tweet.timestamp))}
             </AnchorNoPropagation>
@@ -188,7 +188,7 @@ export const Tweet = ({
             )}
           </div>
         </div>
-        <div className="inline whitespace-pre-wrap font-normal [&>a>span:last-child:nth-child(1)]:text-[0.001px] [&>a>span:nth-last-child(n+2)]:text-[0.001px] [&>div]:inline-flex [&>div]:leading-3">
+        <div className="inline font-normal whitespace-pre-wrap [&>a>span:last-child:nth-child(1)]:text-[0.001px] [&>a>span:nth-last-child(n+2)]:text-[0.001px] [&>div]:inline-flex [&>div]:leading-3">
           {parse(tweet.contentRaw, contentOptions)}
           {tweet.isLongTweet && (
             <AnchorNoPropagation
@@ -205,7 +205,7 @@ export const Tweet = ({
           <MediaElements tweet={tweet} />
           {tweet.quoteTweet && (
             <div
-              className="overflow-hidden rounded-2xl border transition hover:cursor-pointer hover:bg-primary/[0.02]"
+              className="hover:bg-primary/[0.02] overflow-hidden rounded-2xl border transition hover:cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();
                 return window.open(
@@ -214,27 +214,27 @@ export const Tweet = ({
                 );
               }}
             >
-              <div className="flex w-full items-center p-[12px] pb-0 text-muted-foreground">
+              <div className="text-muted-foreground flex w-full items-center p-[12px] pb-0">
                 <img
                   src={tweet.quoteTweet.avatarUrl}
                   className="mr-1 size-7 rounded-full"
                 />
-                <div className="flex w-full min-w-[0] max-w-full shrink">
+                <div className="flex w-full max-w-full min-w-[0] shrink">
                   <AnchorNoPropagation
                     href={"https://x.com/" + tweet.quoteTweet.handle}
                     className="min-w-[0] shrink overflow-hidden overflow-x-clip whitespace-nowrap"
                   >
-                    <span className="break-words font-bold text-primary group-hover:underline">
+                    <span className="text-primary font-bold break-words group-hover:underline">
                       {renderDisplayName(
                         tweet.quoteTweet.displayNameRaw,
                         tweet.quoteTweet,
                       )}
                     </span>
                   </AnchorNoPropagation>
-                  <div className="flex min-w-[0] max-w-full shrink">
+                  <div className="flex max-w-full min-w-[0] shrink">
                     <AnchorNoPropagation
                       href={"https://x.com/" + tweet.quoteTweet.handle}
-                      className="min-w-[0] shrink overflow-hidden whitespace-nowrap break-words"
+                      className="min-w-[0] shrink overflow-hidden break-words whitespace-nowrap"
                     >
                       <span
                         className="ml-1"
@@ -251,7 +251,7 @@ export const Tweet = ({
                         "/status/" +
                         tweet.tweetId
                       }
-                      className="flex-shrink-0 whitespace-nowrap break-words hover:underline"
+                      className="shrink-0 break-words whitespace-nowrap hover:underline"
                     >
                       {formatCompactTimeAgo(
                         new Date(tweet.quoteTweet.timestamp),
@@ -306,8 +306,8 @@ export const Tweet = ({
                 className="relative mt-[12px] block max-h-[270px] w-fit overflow-hidden rounded-2xl border"
               >
                 {tweet.embeddedLink.captionRaw && (
-                  <div className="absolute bottom-[12px] left-[12px] right-[12px]">
-                    <span className="inline-block h-[20px] whitespace-nowrap break-words rounded bg-black/70 px-1.5 text-[13px]">
+                  <div className="absolute right-[12px] bottom-[12px] left-[12px]">
+                    <span className="inline-block h-[20px] rounded-sm bg-black/70 px-1.5 text-[13px] break-words whitespace-nowrap">
                       {parse(tweet.embeddedLink.captionRaw, contentOptions)}
                     </span>
                   </div>
@@ -318,14 +318,14 @@ export const Tweet = ({
                 />
                 {tweet.embeddedLink.isVideo && (
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="flex size-16 items-center justify-center rounded-full bg-secondary/50">
+                    <div className="bg-secondary/50 flex size-16 items-center justify-center rounded-full">
                       <PlayButton />
                     </div>
                   </div>
                 )}
               </AnchorNoPropagation>
               <AnchorNoPropagation
-                className="text-sm text-muted-foreground hover:cursor-pointer hover:underline"
+                className="text-muted-foreground text-sm hover:cursor-pointer hover:underline"
                 href={tweet.embeddedLink.href ?? ""}
               >
                 From {tweet.embeddedLink.domain}
@@ -345,7 +345,7 @@ export const Tweet = ({
                   href={tweet.embeddedLink.href ?? ""}
                   className="overflow-hidden bg-blue-500 transition"
                 >
-                  <div className="relative flex h-full w-full items-center justify-center bg-primary/10">
+                  <div className="bg-primary/10 relative flex h-full w-full items-center justify-center">
                     {tweet.embeddedLink.thumbnail ? (
                       <div className="relative h-full w-full">
                         <img
@@ -360,7 +360,7 @@ export const Tweet = ({
                       <svg
                         viewBox="0 0 24 24"
                         aria-hidden="true"
-                        className="size-[30px] max-w-full fill-current text-muted-foreground"
+                        className="text-muted-foreground size-[30px] max-w-full fill-current"
                       >
                         <g>
                           <path d="M1.998 5.5c0-1.38 1.119-2.5 2.5-2.5h15c1.381 0 2.5 1.12 2.5 2.5v13c0 1.38-1.119 2.5-2.5 2.5h-15c-1.381 0-2.5-1.12-2.5-2.5v-13zm2.5-.5c-.276 0-.5.22-.5.5v13c0 .28.224.5.5.5h15c.276 0 .5-.22.5-.5v-13c0-.28-.224-.5-.5-.5h-15zM6 7h6v6H6V7zm2 2v2h2V9H8zm10 0h-4V7h4v2zm0 4h-4v-2h4v2zm-.002 4h-12v-2h12v2z"></path>
@@ -370,7 +370,7 @@ export const Tweet = ({
                   </div>
                 </AnchorNoPropagation>
               </div>
-              <div className="flex grow items-center transition hover:bg-primary/[0.02]">
+              <div className="hover:bg-primary/[0.02] flex grow items-center transition">
                 <AnchorNoPropagation
                   href={tweet.embeddedLink.href ?? ""}
                   className="transition"
@@ -381,19 +381,19 @@ export const Tweet = ({
                   >
                     <div
                       dir="auto"
-                      className="text-[15px] leading-5 text-muted-foreground"
+                      className="text-muted-foreground text-[15px] leading-5"
                     >
                       {tweet.embeddedLink.domain}
                     </div>
                     <div
                       dir="auto"
-                      className="overflow-hidden whitespace-nowrap text-[15px] leading-5"
+                      className="overflow-hidden text-[15px] leading-5 whitespace-nowrap"
                     >
                       {tweet.embeddedLink.title}
                     </div>
                     <div
                       dir="auto"
-                      className="line-clamp-2 text-[15px] leading-5 text-muted-foreground"
+                      className="text-muted-foreground line-clamp-2 text-[15px] leading-5"
                     >
                       {tweet.embeddedLink.description}
                     </div>

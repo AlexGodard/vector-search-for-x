@@ -27,7 +27,7 @@ export const MediaElements = ({ tweet }: { tweet: Tweet }) => {
 
   const isCompact = !settings.data.showOriginalThumbnailSizes;
   const containerClassName = isCompact
-    ? "mr-[12px] size-[100px] flex-shrink-0 rounded-2xl overflow-hidden border"
+    ? "mr-[12px] size-[100px] shrink-0 rounded-2xl overflow-hidden border"
     : "";
 
   return (

@@ -162,7 +162,7 @@ const RecreateEmbeddings = ({
               <label
                 htmlFor="create-embeddings"
                 className={cx(
-                  "flex items-center justify-between rounded border p-4 hover:cursor-pointer hover:border-accent-foreground hover:bg-accent hover:text-accent-foreground",
+                  "hover:border-accent-foreground hover:bg-accent hover:text-accent-foreground flex items-center justify-between rounded-sm border p-4 hover:cursor-pointer",
                   {
                     "border-popover-foreground bg-popover text-popover-foreground":
                       choice === "create-embeddings",
@@ -178,7 +178,7 @@ const RecreateEmbeddings = ({
                   </Label>
                   <Label
                     htmlFor="create-embeddings"
-                    className="block font-medium text-muted-foreground hover:cursor-pointer"
+                    className="text-muted-foreground block font-medium hover:cursor-pointer"
                   >
                     Will cost around ${calculateCost(missingEmbeddings ?? 0)}
                   </Label>
@@ -191,7 +191,7 @@ const RecreateEmbeddings = ({
               <label
                 htmlFor="clear-history"
                 className={cx(
-                  "flex items-center justify-between rounded border p-4 hover:cursor-pointer hover:border-accent-foreground hover:bg-accent hover:text-accent-foreground",
+                  "hover:border-accent-foreground hover:bg-accent hover:text-accent-foreground flex items-center justify-between rounded-sm border p-4 hover:cursor-pointer",
                   {
                     "border-popover-foreground bg-popover text-popover-foreground":
                       choice === "clear-history",
@@ -207,7 +207,7 @@ const RecreateEmbeddings = ({
                   </Label>
                   <Label
                     htmlFor="clear-history"
-                    className="block font-medium text-muted-foreground hover:cursor-pointer"
+                    className="text-muted-foreground block font-medium hover:cursor-pointer"
                   >
                     You will lose to ability to search{" "}
                     {meta.data?.tweetsWithContent} posts
