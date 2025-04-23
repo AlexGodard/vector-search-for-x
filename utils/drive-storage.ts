@@ -21,7 +21,6 @@ import { z } from "zod";
 import { axiomIngest } from "@acme/hooks/utils";
 import { getErrorMessage } from "@acme/ts-utils";
 
-import { sentry } from "../entrypoints/lib/sentry";
 import { tweetSchema } from "../shared/tweets";
 import type { Tweet } from "../shared/tweets";
 import { getAuthToken } from "./get-last-synced-at";
@@ -488,7 +487,7 @@ function createDriveStorage() {
         if (import.meta.env.MODE === "development") {
           console.error(error);
         }
-        sentry.captureException(error);
+        /*         sentry.captureException(error); */
 
         return {
           success: false,

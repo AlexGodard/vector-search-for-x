@@ -10,7 +10,6 @@ import { useDebounce } from "@uidotdev/usehooks";
 import { cn } from "@acme/ui";
 import { Input } from "@acme/ui/input";
 
-import { sentry } from "../lib/sentry";
 import Fallback from "./components/error-boundary-fallback";
 import { ThemeProvider } from "./components/theme-provider";
 import { VectorSearch } from "./components/vector-search";
@@ -33,9 +32,9 @@ function App({ className }: { className?: string }) {
   return (
     <ErrorBoundary
       FallbackComponent={Fallback}
-      onError={(error) => {
+      /*  onError={(error) => {
         sentry.captureException(error);
-      }}
+      }} */
     >
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
@@ -45,7 +44,7 @@ function App({ className }: { className?: string }) {
             <div className="p-4 text-xl font-semibold">Vector Search for X</div>
             <div className="px-4">
               <Input
-                className="h-12 rounded-full border-none bg-primary/5 text-[14px]"
+                className="bg-primary/5 h-12 rounded-full border-none text-[14px]"
                 onChange={(event) => setSearchQuery(event.target.value)}
                 value={searchQuery ?? ""}
                 placeholder="Search"

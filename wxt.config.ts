@@ -1,4 +1,3 @@
-import { sentryVitePlugin } from "@sentry/vite-plugin";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "wxt";
 
@@ -42,17 +41,7 @@ export default defineConfig({
           },
         },
       },
-      plugins: [
-        react(),
-        sentryVitePlugin({
-          authToken: import.meta.env.VITE_SENTRY_AUTH_TOKEN,
-          sourcemaps: {
-            filesToDeleteAfterUpload: ["**/*.js.map"],
-          },
-          org: "alexandre-godard",
-          project: "vector-search-for-x",
-        }),
-      ],
+      plugins: [react()],
     };
   },
 });

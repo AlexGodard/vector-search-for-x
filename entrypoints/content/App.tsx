@@ -14,7 +14,6 @@ import {
 } from "@acme/ui/accordion";
 
 import useIsTopTab from "../../hooks/useIsTopTab";
-import { sentry } from "../lib/sentry";
 import Fallback from "./components/error-boundary-fallback";
 import { ThemeProvider, useTheme } from "./components/theme-provider";
 import { VectorSearch } from "./components/vector-search";
@@ -124,7 +123,7 @@ const AppWithProviders = () => {
   return (
     <ErrorBoundary
       FallbackComponent={Fallback}
-      onError={(error) => sentry.captureException(error)}
+      /*  onError={(error) => sentry.captureException(error)}*/
     >
       <QueryClientProvider client={queryClient}>
         <ThemeProvider detectTheme>

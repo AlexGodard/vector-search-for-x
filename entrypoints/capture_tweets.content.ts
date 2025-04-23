@@ -8,7 +8,6 @@ import { tweetSchema } from "../shared/tweets";
 import { throttle, waitForElementInsideParent } from "../utils";
 import type { TweetsRepo } from "../utils/tweets-repo";
 import { getTweetsRepo } from "../utils/tweets-repo";
-import { sentry } from "./lib/sentry";
 
 function waitForProgressBarToDisappear(tweetElement: Element) {
   return new Promise<void>((resolve) => {
@@ -419,11 +418,11 @@ const parseTweetElement = async (tweetElement: Element) => {
         cardWrapper,
         "img[draggable=true]",
       ).catch((error) => {
-        sentry.captureException(
+        /*         sentry.captureException(
           new Error("Error waiting for large media thumbnails", {
             cause: error,
           }),
-        );
+        ); */
       });
       const thumbnail =
         cardWrapper
