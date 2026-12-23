@@ -78,3 +78,7 @@ Built with [WXT](https://wxt.dev), React and Tailwind CSS.
 This code comes from a private monorepo. The commits that touched the extension
 were kept, without environment files, API keys, build output and X's Chirp
 font, so some old commits do not build on their own.
+
+## License
+
+[MIT](LICENSE)

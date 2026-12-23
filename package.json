@@ -4,6 +4,7 @@
   "private": true,
   "description": "Automatically vectorize tweets you've seen so you can actually find them later.",
   "author": "Alexandre Godard <alexandre@godard.me>",
+  "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.14.0",
   "engines": {
