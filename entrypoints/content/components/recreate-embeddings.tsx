@@ -4,7 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { cx } from "class-variance-authority";
 import invariant from "tiny-invariant";
 
-import { Button } from "@acme/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -12,10 +12,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@acme/ui/dialog";
-import { Label } from "@acme/ui/label";
-import { RadioGroup, RadioGroupItem } from "@acme/ui/radio-group";
-import { NonIdealState } from "@acme/ui/shared/non-ideal-state";
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { NonIdealState } from "@/components/ui/non-ideal-state";
 
 import { useStorage } from "../../../hooks/useStorage";
 import type { Settings } from "../../../shared/settings";
@@ -162,7 +162,7 @@ const RecreateEmbeddings = ({
               <label
                 htmlFor="create-embeddings"
                 className={cx(
-                  "hover:border-accent-foreground hover:bg-accent hover:text-accent-foreground flex items-center justify-between rounded-sm border p-4 hover:cursor-pointer",
+                  "flex items-center justify-between rounded border p-4 hover:cursor-pointer hover:border-accent-foreground hover:bg-accent hover:text-accent-foreground",
                   {
                     "border-popover-foreground bg-popover text-popover-foreground":
                       choice === "create-embeddings",
@@ -178,7 +178,7 @@ const RecreateEmbeddings = ({
                   </Label>
                   <Label
                     htmlFor="create-embeddings"
-                    className="text-muted-foreground block font-medium hover:cursor-pointer"
+                    className="block font-medium text-muted-foreground hover:cursor-pointer"
                   >
                     Will cost around ${calculateCost(missingEmbeddings ?? 0)}
                   </Label>
@@ -191,7 +191,7 @@ const RecreateEmbeddings = ({
               <label
                 htmlFor="clear-history"
                 className={cx(
-                  "hover:border-accent-foreground hover:bg-accent hover:text-accent-foreground flex items-center justify-between rounded-sm border p-4 hover:cursor-pointer",
+                  "flex items-center justify-between rounded border p-4 hover:cursor-pointer hover:border-accent-foreground hover:bg-accent hover:text-accent-foreground",
                   {
                     "border-popover-foreground bg-popover text-popover-foreground":
                       choice === "clear-history",
@@ -207,7 +207,7 @@ const RecreateEmbeddings = ({
                   </Label>
                   <Label
                     htmlFor="clear-history"
-                    className="text-muted-foreground block font-medium hover:cursor-pointer"
+                    className="block font-medium text-muted-foreground hover:cursor-pointer"
                   >
                     You will lose to ability to search{" "}
                     {meta.data?.tweetsWithContent} posts

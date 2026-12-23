@@ -7,8 +7,8 @@ import { CrossCircledIcon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useDebounce } from "@uidotdev/usehooks";
 
-import { cn } from "@acme/ui";
-import { Input } from "@acme/ui/input";
+import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
 
 import Fallback from "./components/error-boundary-fallback";
 import { ThemeProvider } from "./components/theme-provider";

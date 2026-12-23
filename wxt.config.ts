@@ -7,17 +7,21 @@ export default defineConfig({
   analysis: {
     enabled: false,
   },
-  manifest: {
+  // A function, so that .env is loaded by the time it runs.
+  manifest: () => ({
     permissions: ["storage", "identity"],
     name: "Vector Search for X (formerly Twitter)",
     oauth2: {
-      client_id:
-        process.env.NODE_ENV === "development"
+      // Google ties a client ID to one extension ID, so a copy you load
+      // yourself needs its own for Drive sync (README § Google Drive sync).
+      client_id: process.env.GOOGLE_OAUTH_CLIENT_ID
+        ? process.env.GOOGLE_OAUTH_CLIENT_ID
+        : process.env.NODE_ENV === "development"
           ? "20578513448-hg657aocmoe7bastbgj4g50g2pk9ot3k.apps.googleusercontent.com"
           : "20578513448-grsunfgq680dfh5886am1fp1e24vvcr9.apps.googleusercontent.com",
       scopes: ["https://www.googleapis.com/auth/drive.appdata"],
     },
-  },
+  }),
   runner: {
     disabled: false,
     // chromiumProfile: "./.profile",

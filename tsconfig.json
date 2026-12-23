@@ -1,13 +1,9 @@
 {
-  "extends": "@acme/tsconfig/base.json",
-  "exclude": ["node_modules"],
-  "include": ["./**/*.ts", "./**/*.tsx"],
+  "extends": "./.wxt/tsconfig.json",
   "compilerOptions": {
-    "lib": ["dom", "dom.iterable", "ES2022"],
-    "jsx": "preserve",
-    "paths": {
-      "~*": ["./src/*"]
-    },
-    "baseUrl": "."
+    "allowJs": true,
+    "jsx": "react-jsx",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "noUncheckedIndexedAccess": true
   }
 }

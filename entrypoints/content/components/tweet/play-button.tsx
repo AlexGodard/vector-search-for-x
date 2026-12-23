@@ -1,4 +1,4 @@
-import { cn } from "@acme/ui";
+import { cn } from "@/lib/utils";
 
 export const PlayButton = ({ className }: { className?: string }) => {
   return (

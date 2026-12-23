@@ -8,17 +8,17 @@ import { omit } from "remeda";
 import invariant from "tiny-invariant";
 import { z } from "zod";
 
-import { axiomIngest } from "@acme/hooks/utils";
-import { cn } from "@acme/ui";
-import { Button } from "@acme/ui/button";
-import { Checkbox } from "@acme/ui/checkbox";
+import { logEvent } from "@/lib/log-event";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@acme/ui/dialog";
+} from "@/components/ui/dialog";
 import {
   Form,
   FormControl,
@@ -27,8 +27,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@acme/ui/form";
-import { Input } from "@acme/ui/input";
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -37,7 +37,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "@acme/ui/select";
+} from "@/components/ui/select";
 
 import { useStorage } from "../../../hooks/useStorage";
 import { getDriveStorage } from "../../../utils/drive-storage";
@@ -162,23 +162,13 @@ const SettingsDialog = ({
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    invariant(import.meta.env.VITE_AXIOM_DATASET, "AXIOM_DATASET is required");
-    invariant(import.meta.env.VITE_AXIOM_TOKEN, "AXIOM_TOKEN is required");
-    void axiomIngest(
-      {
-        msg: "Saved settings",
-        data: JSON.stringify({
-          ...values,
-          openaiApiKey: values.openaiApiKey ? "<redacted>" : undefined,
-        }),
-      },
-      {
-        app: "vector-search-for-x",
-        datasetName: import.meta.env.VITE_AXIOM_DATASET,
-        token: import.meta.env.VITE_AXIOM_TOKEN,
-        environment: import.meta.env.MODE,
-      },
-    );
+    logEvent({
+      msg: "Saved settings",
+      data: JSON.stringify({
+        ...values,
+        openaiApiKey: values.openaiApiKey ? "<redacted>" : undefined,
+      }),
+    });
     await setSettings(values);
     onClose(false);
   }
@@ -333,7 +323,7 @@ const SettingsDialog = ({
                     )}
                   />
                   <div className="p-0"></div>
-                  <div className="space-y-2 rounded-lg border p-3 shadow-xs">
+                  <div className="space-y-2 rounded-lg border p-3 shadow-sm">
                     <FormField
                       control={form.control}
                       name="displayScores"
@@ -435,7 +425,7 @@ const SettingsDialog = ({
                               />
                             </FormControl>
                           </FormItem>
-                          <div className="text-muted-foreground text-xs">
+                          <div className="text-xs text-muted-foreground">
                             This will more closely match the look of X.com, but
                             will decrease your ability to scan through search
                             results quickly.
@@ -447,7 +437,7 @@ const SettingsDialog = ({
                 </div>
                 {meta.data && (
                   <div>
-                    <div className="text-muted-foreground flex items-center space-x-1 text-xs">
+                    <div className="flex items-center space-x-1 text-xs text-muted-foreground">
                       <span>
                         Last cloud sync:{" "}
                         {meta.data.lastSyncedAt &&

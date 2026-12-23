@@ -1,7 +1,6 @@
-import invariant from "tiny-invariant";
 import { defineBackground } from "wxt/sandbox";
 
-import { axiomIngest } from "@acme/hooks/utils";
+import { logEvent } from "@/lib/log-event";
 
 import {
   getDriveStorage,
@@ -50,24 +49,11 @@ export default defineBackground(() => {
         };
       });
       await tweetsRepo.createOrUpdateBatch(newTweets);
-      invariant(
-        import.meta.env.VITE_AXIOM_DATASET,
-        "AXIOM_DATASET is required",
-      );
-      invariant(import.meta.env.VITE_AXIOM_TOKEN, "AXIOM_TOKEN is required");
       await settingsItem.setValue({ ...value, tweetsMigrated: true });
-      void axiomIngest(
-        {
-          msg: "Migrated tweets",
-          tweets: newTweets.length,
-        },
-        {
-          app: "vector-search-for-x",
-          datasetName: import.meta.env.VITE_AXIOM_DATASET,
-          token: import.meta.env.VITE_AXIOM_TOKEN,
-          environment: import.meta.env.MODE,
-        },
-      );
+      logEvent({
+        msg: "Migrated tweets",
+        tweets: newTweets.length,
+      });
     }
     if (!value.tweetsMigrated2) {
       const tweetsRepo = getTweetsRepo();
@@ -80,24 +66,11 @@ export default defineBackground(() => {
         };
       });
       await tweetsRepo.createOrUpdateBatch(newTweets);
-      invariant(
-        import.meta.env.VITE_AXIOM_DATASET,
-        "AXIOM_DATASET is required",
-      );
-      invariant(import.meta.env.VITE_AXIOM_TOKEN, "AXIOM_TOKEN is required");
       await settingsItem.setValue({ ...value, tweetsMigrated2: true });
-      void axiomIngest(
-        {
-          msg: "Migrated tweets 2",
-          tweets: newTweets.length,
-        },
-        {
-          app: "vector-search-for-x",
-          datasetName: import.meta.env.VITE_AXIOM_DATASET,
-          token: import.meta.env.VITE_AXIOM_TOKEN,
-          environment: import.meta.env.MODE,
-        },
-      );
+      logEvent({
+        msg: "Migrated tweets 2",
+        tweets: newTweets.length,
+      });
     }
     if (!value.tweetsMigrated3) {
       const tweetsRepo = getTweetsRepo();
@@ -111,24 +84,11 @@ export default defineBackground(() => {
         };
       });
       await tweetsRepo.createOrUpdateBatch(newTweets);
-      invariant(
-        import.meta.env.VITE_AXIOM_DATASET,
-        "AXIOM_DATASET is required",
-      );
-      invariant(import.meta.env.VITE_AXIOM_TOKEN, "AXIOM_TOKEN is required");
       await settingsItem.setValue({ ...value, tweetsMigrated3: true });
-      void axiomIngest(
-        {
-          msg: "Migrated tweets 3",
-          tweets: newTweets.length,
-        },
-        {
-          app: "vector-search-for-x",
-          datasetName: import.meta.env.VITE_AXIOM_DATASET,
-          token: import.meta.env.VITE_AXIOM_TOKEN,
-          environment: import.meta.env.MODE,
-        },
-      );
+      logEvent({
+        msg: "Migrated tweets 3",
+        tweets: newTweets.length,
+      });
     }
   });
 });

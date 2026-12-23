@@ -5,13 +5,13 @@ import { cx } from "class-variance-authority";
 import qs from "qs";
 import { ErrorBoundary } from "react-error-boundary";
 
-import { cn } from "@acme/ui";
+import { cn } from "@/lib/utils";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@acme/ui/accordion";
+} from "@/components/ui/accordion";
 
 import useIsTopTab from "../../hooks/useIsTopTab";
 import Fallback from "./components/error-boundary-fallback";

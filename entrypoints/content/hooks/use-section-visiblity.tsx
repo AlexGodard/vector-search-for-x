@@ -17,7 +17,6 @@ export const useSectionVisibility = (opened: boolean) => {
     let timeoutId: NodeJS.Timeout | undefined;
 
     if (opened) {
-      // @ts-expect-error Bad Types
       timeoutId = setTimeout(() => {
         section.style.visibility = "hidden";
         section.style.height = "0px";

@@ -5,12 +5,12 @@ import { useDebounce } from "@uidotdev/usehooks";
 import { TextIcon, ZapIcon } from "lucide-react";
 import invariant from "tiny-invariant";
 
-import { cn } from "@acme/ui";
-import { Button } from "@acme/ui/button";
-import { Checkbox } from "@acme/ui/checkbox";
-import { Input } from "@acme/ui/input";
-import { NonIdealState } from "@acme/ui/shared/non-ideal-state";
-import { ToasterReact } from "@acme/ui/sonner-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { NonIdealState } from "@/components/ui/non-ideal-state";
+import { ToasterReact } from "@/components/ui/sonner-react";
 
 import { useStorage } from "../../../hooks/useStorage";
 import {

@@ -1,7 +1,7 @@
 import React from "react";
 import invariant from "tiny-invariant";
 
-import { cn } from "@acme/ui";
+import { cn } from "@/lib/utils";
 
 import { useStorage } from "../../../../hooks/useStorage";
 import type { Tweet } from "../../../../shared/tweets";
@@ -25,7 +25,7 @@ export const QuoteTweetMedia = ({ tweet }: { tweet: Tweet }) => {
   });
 
   const containerClassName = isCompact
-    ? "mr-[12px] size-[100px] shrink-0 rounded-2xl overflow-hidden border"
+    ? "mr-[12px] size-[100px] flex-shrink-0 rounded-2xl overflow-hidden border"
     : cn(
         "pt-2",
         mediaElements.length === 1 ? "max-h-[510px]" : "max-h-[300px] w-full",

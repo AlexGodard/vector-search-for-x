@@ -18,8 +18,8 @@ import {
 import invariant from "tiny-invariant";
 import { z } from "zod";
 
-import { axiomIngest } from "@acme/hooks/utils";
-import { getErrorMessage } from "@acme/ts-utils";
+import { logEvent } from "@/lib/log-event";
+import { getErrorMessage } from "@/lib/utils";
 
 import { tweetSchema } from "../shared/tweets";
 import type { Tweet } from "../shared/tweets";
@@ -457,26 +457,13 @@ function createDriveStorage() {
         await lastSyncedAtItem.setValue(new Date().toISOString());
         await countItem.setValue(await tweetsRepo.getCount());
 
-        invariant(
-          import.meta.env.VITE_AXIOM_DATASET,
-          "AXIOM_DATASET is required",
-        );
-        invariant(import.meta.env.VITE_AXIOM_TOKEN, "AXIOM_TOKEN is required");
-        void axiomIngest(
-          {
-            msg: "Synced successfully",
-            pulledCount: pulled.length,
-            pushedCount: pushed.length,
-            tweets: combinedTweets.length,
-            duration: performance.now() - t0,
-          },
-          {
-            app: "vector-search-for-x",
-            datasetName: import.meta.env.VITE_AXIOM_DATASET,
-            token: import.meta.env.VITE_AXIOM_TOKEN,
-            environment: import.meta.env.MODE,
-          },
-        );
+        logEvent({
+          msg: "Synced successfully",
+          pulledCount: pulled.length,
+          pushedCount: pushed.length,
+          tweets: combinedTweets.length,
+          duration: performance.now() - t0,
+        });
         return {
           success: true,
           tweets: combinedTweets.length,

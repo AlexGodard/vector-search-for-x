@@ -1,4 +1,4 @@
-import { NonIdealState } from "@acme/ui/shared/non-ideal-state";
+import { NonIdealState } from "@/components/ui/non-ideal-state";
 
 export default function Fallback({ error }: { error: Error }) {
   return (

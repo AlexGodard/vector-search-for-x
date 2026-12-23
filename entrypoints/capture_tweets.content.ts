@@ -2,7 +2,7 @@ import invariant from "tiny-invariant";
 import { defineContentScript } from "wxt/sandbox";
 import { z } from "zod";
 
-import { noop } from "@acme/ts-utils";
+import { noop } from "@/lib/utils";
 
 import { tweetSchema } from "../shared/tweets";
 import { throttle, waitForElementInsideParent } from "../utils";
